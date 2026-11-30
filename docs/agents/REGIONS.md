@@ -53,8 +53,8 @@ SHA-256 values are pinned in `tools/config/rom_regions.json`.
 
 ## Coverage and limitations
 
-The verified USA build contains 1,943 compiler-backed C intervals (16 same-address
-EU, 1,924 relocated EU, 3 region-only) totaling 614,248 bytes; Japan contains
+The verified USA build contains 1,944 compiler-backed C intervals (16 same-address
+EU, 1,925 relocated EU, 3 region-only) totaling 616,612 bytes; Japan contains
 1,272 (16, 1,229 and 27) totaling 164,414 bytes. Consult each generated report for the actual current counts, canonical EU symbols, addresses,
 sizes and per-function hashes. The admitted intervals include complete function
 literal pools. Top-level assembly and `INCLUDE_ASM` fallbacks receive no C credit.
