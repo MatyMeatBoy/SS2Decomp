@@ -2054,6 +2054,320 @@ static inline void DrawScaled624(struct Spr624 *p, s32 x, s32 y, u16 id, u16 fra
 void sub_080624D8_(void) asm("sub_080624D8");
 void sub_080624D8_(void)
 {
+#ifdef REGION_USA
+    struct Menu624 m;
+    u32 sel;
+    u16 k;
+    s16 scale, step;
+    u8 *win;
+    u16 i;
+    s32 t, u, t1;
+    s16 w;
+    s16 x;
+    s32 sx, sy;
+    struct TileSys *ts;
+    s16 *px, *py;
+    u32 ok;
+    u8 *p;
+    struct Pt624 *d;
+    s32 *dy;
+
+    if (sub_0800CD8C() || sub_0800D11C() || sub_0805EF90())
+        goto out;
+    Load624(0x50002, &m.spr, 0xB, -1, res624);
+    Scale624(&m.spr, 0x120, 0xE0, 8);
+    for (i = 0; i <= 3; i++)
+        m.text[i] = (u8 *)sub_08007290(msg624[i]);
+    while (sub_0801AC78() == 0)
+        sub_080003F0();
+    sub_0800CE40();
+    t1 = 0;
+    d = dst624;
+    dy = dstY624;
+    sub_0805865C(0x12);
+    do {
+        sub_08015C14();
+        for (i = 0; i <= 3; i++) {
+            u = 0x400 - t1;
+            Lerp624(&m.x[i], src624[i].x, d[i].x, t1, u);
+            Lerp624(&m.y[i], src624[i].y, dy[i * 2], t1, u);
+            if (i == 1 && (PLAYER_FLAGS() & 8))
+                Draw624(&m.spr, m.x[1] >> 8, m.y[1] >> 8, 7, 0);
+            else
+                Draw624(&m.spr, m.x[i] >> 8, m.y[i] >> 8, i, 0);
+        }
+        t1 += 0x80;
+        sub_080003F0();
+    } while (t1 <= 0x3FF);
+
+    sub_0801A664(0x12, 2);
+    win = window624(9, 0xF, 9, 1);
+    k = gUnk_03003170.curLevel;
+    sel = 1;
+    if (k != 0xC)
+        sel = 0;
+    step = 8;
+    scale = 0x100;
+    for (;;) {
+        sub_08015C14();
+        scale += step;
+        if (step > 0 && scale > 0x120)
+            step = -8;
+        if (step < 0 && scale < 0xE0)
+            step = 8;
+        for (i = 0; i <= 3; i++) {
+            Size624(&m.spr, i, &m.w[i], &m.h[i], 1);
+            if (sel == i) {
+                if (i == 1 && (PLAYER_FLAGS() & 8))
+                    DrawScaled624(&m.spr, dst624[1].x >> 8, dst624[1].y >> 8, 7, m.w[1]);
+                else
+                    DrawScaled624(&m.spr, dst624[i].x >> 8, dy[i * 2] >> 8, i, m.w[i]);
+            } else {
+                if (i == 1 && (PLAYER_FLAGS() & 8))
+                    Draw624(&m.spr, dst624[1].x >> 8, dst624[1].y >> 8, 7, m.w[1]);
+                else
+                    Draw624(&m.spr, dst624[i].x >> 8, dy[i * 2] >> 8, i, m.w[i]);
+            }
+        }
+        w = (u32)sub_0801A638(m.text[sel] + TEXT_HEADER) >> 1;
+        x = -w;
+        text624(m.text[sel] + TEXT_HEADER, (u16)(x + 15), 16);
+        sub_080003F0();
+        if (BUSY())
+            keys624 = 2;
+        if (sub_0800CD8C()) {
+            keys624 = 0;
+            held624 = 0;
+        }
+        if (keys624 & 1) {
+            if (sel > 2) {
+                u16 *c = (u16 *)(state624 + 0x14A);
+                u32 n = *c + 1;
+                u32 zero = 0;
+                *c = n;
+                if ((u16)n > 7)
+                    *c = zero;
+                sub_0805865C(0xF);
+                continue;
+            }
+            sub_0805865C(0xF);
+            goto confirm;
+        }
+        if (keys624 & 2) {
+            sub_0805865C(0x10);
+            if (sub_0800CDF8() == 0) {
+                t = 0x400;
+                do {
+                    for (i = 0; i <= 3; i++) {
+                        u = 0x400 - t;
+                        Lerp624(&m.x[i], src624[i].x, dst624[i].x, t, u);
+                        Lerp624(&m.y[i], src624[i].y, dst624[i].y, t, u);
+                        if (i == 1 && (PLAYER_FLAGS() & 8))
+                            Draw624(&m.spr, m.x[1] >> 8, m.y[1] >> 8, 7, 0);
+                        else
+                            Draw624(&m.spr, m.x[i] >> 8, m.y[i] >> 8, i, 0);
+                    }
+                    t -= 0x80;
+                    sub_080003F0();
+                } while (t > 0);
+            }
+            while (sub_0805EEDC(win) == 0)
+                sub_080003F0();
+            sub_0805F0F0(win);
+            while (sub_0805EEEC(win) == 0)
+                sub_080003F0();
+            if (sub_0800CD8C() == 0 && sub_0800D11C() == 0)
+                sub_08015C38();
+        out:
+            sub_0800CE54();
+            sub_0800D04C();
+            return;
+        }
+        if (keys624 & 0x40) {
+            if (gUnk_03003170.curLevel == 0xC)
+                goto buzz;
+            if (sel != 0)
+                sub_0805865C(0x62);
+            sel = 0;
+            continue;
+        }
+        if (keys624 & 0x20) {
+            if (sub_0800CDC0())
+                goto buzz;
+            if (sel != 1)
+                sub_0805865C(0x62);
+            sel = 1;
+            continue;
+        }
+        if (keys624 & 0x80) {
+            if (sub_0800CDC0() && !sub_0800CCCC())
+                goto buzz;
+            if (sub_08002204() == 0)
+                continue;
+            ok = 1;
+            switch (gUnk_03003170.curLevel) {
+            case 2:
+                if (gUnk_03003170.f90 == 4 || gUnk_03003170.f90 == 7)
+                    ok = 0;
+                break;
+            case 4:
+                if (gUnk_03003170.f90 == 6)
+                    ok = 0;
+                break;
+            case 5:
+                if (gUnk_03003170.f90 == 0 || gUnk_03003170.f90 == 10)
+                    ok = 0;
+                break;
+            case 1:
+            case 3:
+            case 7:
+                if (gUnk_03003170.f90 == 4)
+                    ok = 0;
+                break;
+            case 8:
+                if (gUnk_03003170.f90 == 0)
+                    ok = 0;
+                break;
+            case 19:
+                if (gUnk_03003170.f90 == 2)
+                    ok = 0;
+                break;
+            case 11:
+            case 12:
+            case 13:
+                ok = 0;
+                break;
+            }
+            if (ok == 0)
+                goto buzz;
+            if (sel != 2)
+                sub_0805865C(0x62);
+            sel = 2;
+            continue;
+        buzz:
+            sub_0805865C(0x61);
+            continue;
+        }
+        if (keys624 & 0x10) {
+            if (sel != 3)
+                sub_0805865C(0x62);
+            sel = 3;
+        }
+    }
+
+confirm:
+    while (sub_0805EEDC(win) == 0) {
+        if (BUSY())
+            sel = 4;
+        sub_080003F0();
+    }
+    if (BUSY())
+        sel = 4;
+    sub_080003F0();
+    if (BUSY())
+        sel = 4;
+    sub_080003F0();
+    if (BUSY())
+        sel = 4;
+    sub_0805F0F0(win);
+    if (sel != 2)
+        sub_0801ABE8(6);
+    t = 0x400;
+    do {
+        for (i = 0; i <= 3; i++) {
+            u = 0x400 - t;
+            Lerp624(&m.x[i], src624[i].x, dst624[i].x, t, u);
+            Lerp624(&m.y[i], src624[i].y, dst624[i].y, t, u);
+            if (i == 1 && (PLAYER_FLAGS() & 8))
+                Draw624(&m.spr, m.x[1] >> 8, m.y[1] >> 8, 7, 0);
+            else
+                Draw624(&m.spr, m.x[i] >> 8, m.y[i] >> 8, i, 0);
+        }
+        t -= 0x80;
+        if (BUSY2())
+            sel = 4;
+        sub_080003F0();
+    } while (t > 0 || sub_0801AAE0() == 0);
+    while (sub_0805EEEC(win) == 0) {
+        if (BUSY2())
+            sel = 4;
+        sub_080003F0();
+    }
+    switch (sel) {
+    case 0:
+        sub_0800BB54();
+        sub_080003F0();
+        sub_080003F0();
+        sub_080003F0();
+        sub_080003F0();
+        ts = &gUnk_03003170;
+        sx = (s16)ts->scrollX;
+        sy = (s16)ts->scrollY;
+        sub_0800CCA8();
+        sub_08084F24();
+        sub_080003F4(0x11201100);
+        ts->scrollX = sx;
+        ts->scrollY = sy;
+        for (i = 0; i <= 0x18; i++) {
+            p = party624; p += i * 16;
+            if (*(u16 *)(p + SAVE_FIELD(0x150)) == 7)
+                *(u16 *)(p + SAVE_FIELD(0x156)) = 0;
+        }
+        sub_0800CCB8();
+        goto reset;
+    case 1:
+        sub_0800BB54();
+        sub_080003F0();
+        sub_080003F0();
+        sub_080003F0();
+        sub_080003F0();
+        sub_0800CCA8();
+        ts = &gUnk_03003170;
+        px = (s16 *)&ts->scrollX;
+        sx = *px;
+        py = (s16 *)&ts->scrollY;
+        sy = *py;
+        sub_08084EAC();
+        goto restore;
+    case 2:
+        sub_08061E44(0);
+        break;
+    case 3:
+        sub_0800BB54();
+        sub_080003F0();
+        sub_080003F0();
+        sub_080003F0();
+        sub_080003F0();
+        sub_0800CCA8();
+        ts = &gUnk_03003170;
+        px = (s16 *)&ts->scrollX;
+        sx = *px;
+        py = (s16 *)&ts->scrollY;
+        sy = *py;
+    restore:
+        sub_080003F4(0x11201100);
+        *px = sx;
+        *py = sy;
+        sub_0800CCB8();
+        gUnk_03003CE0[sub_080020F4()].flags &= ~8;
+    reset:
+        sub_08000420(0x514C8);
+        break;
+    case 4:
+        sub_0801AB50(6);
+        break;
+    }
+    sub_080003F0();
+    sub_080003F0();
+    sub_080003F0();
+    sub_080003F0();
+    while (sub_0801AAE0() == 0)
+        sub_080003F0();
+    if (sub_0800CD8C() == 0 && sub_0800D11C() == 0 && sub_0800D060() == 0)
+        sub_08015C38();
+    sub_0800D04C();
+    sub_0800CE54();
+#else
     struct Menu624 m;
     u32 sel;
     u16 k;
@@ -2385,6 +2699,7 @@ confirm:
         sub_08015C38();
     sub_0800D04C();
     sub_0800CE54();
+#endif
 }
 struct T65Draw { u32 base; u32 unk4; u8 *data; u32 unkC; u8 pad[12]; u8 style; u8 rest[23]; };
 struct T65Level { u16 count; u8 pad[114]; };
