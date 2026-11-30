@@ -46,7 +46,7 @@ struct StatsA5D4 { s16 v[5]; u16 points; s16 rest[10]; };
 struct ResultA5D4 { s16 v[0x18]; };
 struct DataA5D4 {
     u8 *name;
-    u8 pad4[0xC];
+    u8 pad4[SAVE_FIELD(0x10) - 4];
     struct StatsA5D4 stats;  /* 0x10 */
     struct SkillsA5D4 skills; /* 0x30 */
 };
@@ -328,7 +328,7 @@ void sub_0807A5D4_v(void)
                         sub_0805865C(0x62);
                         break;
                     case 3:
-                        if (saved.v[3] > PLAYER_SIZE)
+                        if (saved.v[3] > 0x14C)
                             break;
                         stats.v[3]++;
                         saved.v[3]++;
@@ -514,12 +514,14 @@ void sub_0807A5D4_v(void)
                 case 3: if (stats.v[3] != 0) sub_08065230(mgrA5D4->sprite, 0x20, 0x47, 3, 2); break;
                 }
                 text = (u8 *)sub_08007290((mgrA5D4->cursor + 1000) | 0x140000);
-                p = text + 2;
+                p = text + TEXT_HEADER;
                 sub_0801A3D0(p, (u16)(15 - ((u32)sub_0801A638(p) >> 1)), 0x11);
                 dirty = 1;
                 break;
             case 3: {
+#ifndef REGION_USA
                 register u32 one asm("r5");
+#endif
                 if (mgrA5D4->cursor != mgrA5D4->prev) {
                     from = mgrA5D4->prev * 8 + 0x2F;
                     to = mgrA5D4->cursor * 8 + 0x2F;
@@ -544,9 +546,14 @@ void sub_0807A5D4_v(void)
                 case 6: text = (u8 *)sub_08007290((mgrA5D4->cursor + 0x41D) | 0x140000); break;
                 case 7: text = (u8 *)sub_08007290((mgrA5D4->cursor + 0x425) | 0x140000); break;
                 }
-                p = text + 2;
+                p = text + TEXT_HEADER;
+#ifdef REGION_USA
+                sub_0801A3D0(p, (u16)(15 - ((u32)sub_0801A638(p) >> 1)), 0x11);
+                sub_080659BC(mgrA5D4->sprite, 0x70, anim, 0x16, 1, 2);
+#else
                 { u16 x; w = sub_0801A638_s16(p); x = -(w / 2 + (w & ({ one = 1; one; }))); sub_0801A3D0(p, (u16)(x + 15), 0x11); }
                 sub_080659BC(mgrA5D4->sprite, 0x70, anim, 0x16, one, 2);
+#endif
                 dirty = 1;
                 break;
             }
@@ -567,8 +574,8 @@ void sub_0807A5D4_v(void)
             scroll += 0x40;
             gUnk_03001250[7] = scroll >> 8;
             sub_0801A3D0((u8 *)dataA5D4, 0x11, 0xE);
-            sub_0805FB7C(0xC, 0xB, *(s32 *)((u8 *)dataA5D4 + 0x20) + 1, 0);
-            sub_08065504(0x1C, 1, *(s32 *)((u8 *)dataA5D4 + 0x1C), 0, 10);
+            sub_0805FB7C(0xC, 0xB, *(s32 *)((u8 *)dataA5D4 + SAVE_FIELD(0x20)) + 1, 0);
+            sub_08065504(0x1C, 1, *(s32 *)((u8 *)dataA5D4 + SAVE_FIELD(0x1C)), 0, 10);
             {
             state = mgrA5D4->state;
             if (state != 3) {
