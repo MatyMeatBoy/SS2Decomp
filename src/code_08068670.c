@@ -3727,6 +3727,11 @@ void sub_0806DE94(struct T072DEArgs *arg) {
     u8 *delayDst, *delayPrev;
     u32 random;
     s16 *costEntry;
+#ifdef REGION_USA
+    u32 odd;
+    u16 *ready;
+    s32 active;
+#endif
     local = sub_080020F4();
     player = arg->player; bit = arg->bit;
     level = arg->level; originalLevel = level;
@@ -3788,7 +3793,13 @@ void sub_0806DE94(struct T072DEArgs *arg) {
         facing = (u16)(t072DEDirections[caster->direction] * 2);
     }
     selected = 0; total = 0;
+#ifdef REGION_USA
+    active = sub_0800CDF8();
+    ready = &p->ready;
+    if (active == 0) {
+#else
     if (sub_0800CDF8() == 0) {
+#endif
         if (arg->target <= 3) {
             nplayers = sub_08002164();
             for (i = 0; i < nplayers; i++) {
@@ -3817,6 +3828,9 @@ void sub_0806DE94(struct T072DEArgs *arg) {
             }
         } else {
             for (i = 0; i <= 4 && sub_0800CD8C() == 0; i++) {
+#ifdef REGION_USA
+                asm("" : : "r"(i));
+#endif
                 if (!((u32)gUnk_030056FC & (1 << i))) continue;
                 enemy = &t072DEEnemies[i];
                 if (enemy->state == 11 || enemy->active == 0) continue;
@@ -3839,7 +3853,7 @@ void sub_0806DE94(struct T072DEArgs *arg) {
         }
     }
     if ((local == player || player > 3) && sub_0800CCCC() == 0 && sub_0800CD34() == 0) sub_0805865C(level + 0x140);
-    t072DEInit(&sprite,0x5008B,8,-1,0);
+    t072DEInit(&sprite,RES_ID(0x5008B),8,-1,0);
     sprite.f1C = 7; sprite.f1D = 8;
     if (level > 6) level = 6;
     if (selected == 0) {
@@ -3903,11 +3917,19 @@ void sub_0806DE94(struct T072DEArgs *arg) {
                     } else if (delays[i] != 240) delays[i]--;
                 }
             }
+#ifdef REGION_USA
+            if (sub_0800CC98() == 0 && sub_0800CD8C() == 0 && sub_0800CCCC() == 0 && (gUnk_03002344 & 1) == (odd = player & 1)) sub_08000AF0(23,sprite.fC,2);
+#else
             if (sub_0800CC98() == 0 && sub_0800CD8C() == 0 && sub_0800CCCC() == 0 && (gUnk_03002344 & 1) == (player & 1)) sub_08000AF0(23,sprite.fC,2);
+#endif
             sub_080003F0();
         }
     }
+#ifdef REGION_USA
+    while (*ready == 0) sub_080003F0();
+#else
     while (p->ready == 0) sub_080003F0();
+#endif
     if (player <= 3 && player != local) p->counter++;
     t072DEFlags[player] &= ~(1 << bit);
 }
