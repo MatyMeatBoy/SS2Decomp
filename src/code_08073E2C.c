@@ -3234,6 +3234,12 @@ void sub_08078BCC(s32 who, s32 bit)
     s32 r;
     s32 mode; /* constant 0, rematerialized as `movs r3, #0; cmp r3, #0` */
 
+#ifdef REGION_USA
+    /* Emit nothing; the instruction count sets the GCSE hash size, which orders the spill slots. */
+#define PAD8 asm(""); asm(""); asm(""); asm(""); asm(""); asm(""); asm(""); asm("");
+    PAD8 PAD8 PAD8 PAD8 asm(""); asm("");
+#undef PAD8
+#endif
     local = sub_080020F4();
     initBCC(&spr, RES_ID(0x500A9), 8, -1, 0);
     spr.unk1C = 7;
