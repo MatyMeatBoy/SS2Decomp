@@ -2757,8 +2757,8 @@ void sub_0809CC2C_(u8 idx)
     ent->f202 = ent->f2;
     ent->f200 = 0xFF;
     ent->f1fd = 2;
-    initCC2C(&spr1, 0x5004C, 6, -1, 0);
-    initCC2C(&spr2, 0x5004B, 6, -1, 0);
+    initCC2C(&spr1, RES_ID(0x5004C), 6, -1, 0);
+    initCC2C(&spr2, RES_ID(0x5004B), 6, -1, 0);
     ent->f5c = ent->f1d6 = sub->f6 * 3;
     ent->f5e = ent->f1d4 = (sub->f4 << 1) * 10;
     ent->f6c = 0;
@@ -2777,7 +2777,9 @@ void sub_0809CC2C_(u8 idx)
     p6c = &ent->f6c;
     p6a = &ent->f6a;
     p68 = &ent->f68;
+#ifndef REGION_USA
     do {
+#endif
     if (r == 1) {
         limit = 90;
         speed = 0x100;
@@ -2948,7 +2950,9 @@ out:
             }
         }
     }
+#ifndef REGION_USA
     } while (0);
+#endif
 }
 struct PosD374 { u16 x, y; };
 struct PlayerD374 { u8 p0[PLAYER_FIELD(0x20)]; u16 state; u8 p22[PLAYER_FIELD(0x30) - PLAYER_FIELD(0x22)]; u32 flags; u8 p34[PLAYER_FIELD(0x68) - PLAYER_FIELD(0x34)]; u8 f68; u8 p69[PLAYER_FIELD(0x88) - PLAYER_FIELD(0x69)]; u16 f88; u8 p8a[PLAYER_FIELD(0xB0) - PLAYER_FIELD(0x8A)]; u16 fb0; u8 pb2[PLAYER_FIELD(0xE4) - PLAYER_FIELD(0xB2)]; u32 fe4[25]; struct PosD374 *pos; };
