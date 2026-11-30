@@ -17,13 +17,11 @@ extern u32 usaDialogueRowIndex asm("usa_gUnk_03003590");
 extern u32 usaLinkQueueCount asm("usa_gUnk_03006488");
 extern u8 *usaLinkQueue asm("usa_gUnk_03006450");
 extern u8 *usaEnemies asm("usa_gUnk_03005844");
-extern u32 usaDigitDivisors[] asm("usa_gUnk_08540B8C");
 
 extern u32 usaStartTextWindowTask(u32, u32, u32, u32) asm("usa_sub_0805D6E8");
 extern void usaInitSpriteResourceDescriptor(void *, u32, u32, u32, u32) asm("usa_sub_08064FC0");
 extern u32 usaResolveMainResourceById(u32) asm("usa_sub_08006E34");
 extern void usaTaskDialogueScriptWindow(void) asm("usa_sub_0805E1DC");
-extern u32 sub_08000498(s32 *, u32);
 
 /* [StartDialogueTaskAtLayout] Unreferenced in the USA ROM. Like EU StartFixedLayoutDialogueTask, but the
  * window position and size are arguments (height scaled by 13/8) and the stack is 0x1000 bytes without a retry
@@ -128,51 +126,4 @@ u32 usa_sub_08067CA4(u32 index)
     entry[1] = 2;
     usaLinkQueueCount++;
     return 1;
-}
-
-/* [ExpandEncodedTextUnsignedNumberToken16] USA 16-bit-text form of EU ExpandEncodedTextUnsignedNumberToken
- * (sub_080850C0): skips the two-halfword header, copies until 0xFFFD and replaces each 0xFFF7 token with the
- * decimal digits of value (leading zeros dropped, glyph = digit + 0x41). Returns the last written halfword. */
-u16 *usa_sub_080813D8(u16 *src, u16 value, u16 *dst)
-{
-    u16 n;
-    u16 c;
-    u16 *next;
-    src += 2;
-    n = 0;
-    while ((c = *src) != 0xFFFD) {
-        register u32 token asm("r1") = 0xFFF7;
-        if (c == token) {
-            s32 number;
-            u32 *divisor;
-            u16 *out;
-            u32 started;
-            u16 i;
-            register s32 copy asm("r0") = value;
-            asm("" : "+r"(copy));
-            number = copy;
-            divisor = usaDigitDivisors;
-            out = dst + n;
-            started = 0;
-            i = 0;
-            next = src + 1;
-            do {
-                u32 ch = sub_08000498(&number, *divisor) + 0x41;
-                *out = ch;
-                if (started != 0 || (u16)ch != 0x41 || i == 5) {
-                    out++;
-                    started = 1;
-                    n++;
-                }
-                i++;
-                divisor++;
-            } while (i <= 5);
-        } else {
-            dst[n++] = c;
-            next = src + 1;
-        }
-        src = next;
-    }
-    dst[n] = 0xFFFD;
-    return dst + (n - 1);
 }
