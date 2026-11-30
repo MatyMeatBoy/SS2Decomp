@@ -1178,7 +1178,11 @@ void sub_0805B688(u16 who, u16 itemId)
     struct B688Pos other;
     struct B688Size size;
     struct B688Size size2;
+#ifdef REGION_USA
+    struct B688Size *enemySize;
+#else
     register struct B688Size *enemySize asm("sl");
+#endif
     s32 x, y;
     struct B688Player *player;
     struct B688Obj *obj;
@@ -1198,7 +1202,11 @@ void sub_0805B688(u16 who, u16 itemId)
     u32 ok;
     u32 pal;
     s32 z;
+#ifdef REGION_USA
+    u32 lvl; u32 st;
+#else
     u32 lvl;
+#endif
 
     player = &b688Players[who];
     me = (u16)sub_080020F4();
@@ -1285,7 +1293,9 @@ void sub_0805B688(u16 who, u16 itemId)
             return;
         if (obj->hitMask & 0x3E) {
             i = 0;
+#ifndef REGION_USA
             enemySize = &size2;
+#endif
             for (; i <= 4; i++) {
                 if (((u32)gUnk_030056FC & (1 << i)) == 0)
                     continue;
@@ -1295,11 +1305,21 @@ void sub_0805B688(u16 who, u16 itemId)
                 if (enemy[0x1DC] == 0 && !(obj->hitMask & 0x3C))
                     continue;
                 {
+#ifdef REGION_USA
+                    struct B688Size *es = &size2;
+#else
                     struct B688Size *es;
+#endif
                     u8 w = enemy[ENEMY_FIELD(0x22E)];
 
+#ifndef REGION_USA
                     es = enemySize;
+#endif
                     es->w = w;
+#ifdef REGION_USA
+                    asm("" : : "r"(es));
+
+#endif
                     es->h = enemy[ENEMY_FIELD(0x22F)];
                     if (!b688_sub_08021FE0(&pos, enemy + 0x14, &size, es))
                         continue;
@@ -1316,25 +1336,41 @@ void sub_0805B688(u16 who, u16 itemId)
                     case 4:
                         if (!(obj->hitMask & 4))
                             continue;
+#ifdef REGION_USA
+                        st = 0xC; *(u16 *)(enemy + 0xC) = st;
+#else
                         *(u16 *)(enemy + 0xC) = 0xC;
+#endif
                         *(u16 *)(enemy + 0xE) = 8;
                         break;
                     case 5:
                         if (!(obj->hitMask & 8))
                             continue;
+#ifdef REGION_USA
+                        st = 0xC; *(u16 *)(enemy + 0xC) = st;
+#else
                         *(u16 *)(enemy + 0xC) = 0xC;
+#endif
                         *(u16 *)(enemy + 0xE) = 8;
                         break;
                     case 6:
                         if (!(obj->hitMask & 0x10))
                             continue;
+#ifdef REGION_USA
+                        st = 0xC; *(u16 *)(enemy + 0xC) = st;
+#else
                         *(u16 *)(enemy + 0xC) = 0xC;
+#endif
                         *(u16 *)(enemy + 0xE) = 8;
                         break;
                     case 7:
                         if (!(obj->hitMask & 0x20))
                             continue;
+#ifdef REGION_USA
+                        st = 0xC; *(u16 *)(enemy + 0xC) = st;
+#else
                         *(u16 *)(enemy + 0xC) = 0xC;
+#endif
                         *(u16 *)(enemy + 0xE) = 8;
                         break;
                     }
