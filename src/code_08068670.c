@@ -246,6 +246,200 @@ struct Position68 { s32 x, y; };
  * authority/history blocks processing. Local caster, or enemy caster on host path, may overwrite descriptor
  * target with enemy.id+4 and call 694AC; special kinds 4/7 instead call 29B98 directly. */
 s32 sub_08068A00(struct Position68 pos, u8 *attack) {
+#ifdef REGION_USA
+    struct Pl68 { u16 id; u8 p2[PLAYER_FIELD(0x20) - 2]; u16 state; u8 p22[PLAYER_FIELD(0x30) - PLAYER_FIELD(0x22)]; u32 flags; u8 p34[PLAYER_FIELD(0x68) - PLAYER_FIELD(0x34)]; u8 team; u8 p69[PLAYER_FIELD(0xDC) - PLAYER_FIELD(0x69)]; u32 counter; u8 pE0[4]; u32 ehist[5]; u32 phist[4]; u8 p108[PLAYER_FIELD(0x148) - PLAYER_FIELD(0x108)]; struct Po68 { u32 kind : 4, x : 12, y : 12, dir : 4; u8 flags : 6; } *pos; };
+    struct En68 { u16 id; u8 p2[10]; u16 state; u8 pE[6]; s32 x, y; u8 p1C[0x34]; u32 counter, lastHit; u16 owner, mask; u8 p5C[0x180]; u8 active; u8 p1DD[ENEMY_FIELD(0x226) - 0x1DD]; u8 kind; u8 p227[ENEMY_SIZE - ENEMY_FIELD(0x227)]; };
+    struct At68 { u32 owner, bit, target, kind, f10, level; };
+    void sub_08029A7C(u32, s32, s32);
+    void sub_08029B98(u32, u32, s32, s32, s32, s32);
+    s16 damage68_raw(void *, s32) asm("sub_08068F9C");
+    void sub_080694AC(void *);
+    void sub_08069A30(s32, s32, u32, u16, u16);
+    extern struct Pl68 pl68[] asm("gUnk_03003CE0");
+    extern struct En68 *en68 asm("gUnk_030056F4");
+    extern u8 gUnk_084EBF1C[];
+    extern u16 attackEffect asm("gUnk_084EBF7E");
+    extern u16 effects[] asm("gUnk_084EC14C");
+    extern u16 radii[] asm("gUnk_084EC17C");
+    extern u32 enemyActive asm("gUnk_030056FC");
+    struct At68 *at = (struct At68 *)attack;
+    struct En68 *srcEnemy;
+    struct Pl68 *src;
+    struct Pl68 *p;
+    struct En68 *e;
+    s16 radius;
+    u32 local;
+    u32 hit;
+    u32 i;
+    u32 count;
+    s16 dx, dy;
+    register s32 ax asm("r2");
+    s32 ay;
+    register s32 bx asm("r1");
+    u16 eff;
+
+    local = (u16)sub_080020F4();
+    if (sub_08058DB0() != 0 || sub_0800CDF8() != 0)
+        return 0;
+    if (at->owner <= 3)
+        src = &pl68[at->owner];
+    else
+        srcEnemy = &en68[at->owner - 4];
+    hit = 0;
+    switch (at->kind) {
+    case 13:
+        radius = 22;
+        break;
+    case 12:
+        radius = 32;
+        break;
+    default:
+        radius = radii[at->level];
+        break;
+    }
+    if (at->target > 3) {
+        for (i = 0; i <= 4; i++) {
+            if (!(enemyActive & (1 << i)))
+                continue;
+            e = &en68[i];
+            if (e->active == 0 || e->state == 11)
+                continue;
+            bx = (e->x - pos.x) << 8;
+            dy = (u32)((e->y - pos.y) << 8) >> 16;
+            bx >>= 16;
+            if (bx < 0) bx = -bx;
+            if (bx > radius) continue;
+            ay = dy;
+            if (ay < 0) ay = -ay;
+            if (ay > radius) continue;
+            if (local == at->owner) {
+                if (e->lastHit != src->counter) {
+                    at->target = e->id + 4;
+                    switch (at->kind) {
+                    case 4:
+                        if (e->kind == 1)
+                            { s32 dmg = damage68_raw(at, 0) * 15 / 10; u32 id = e->id; register u16 *ep asm("r3") = &attackEffect; u32 ef = *ep; sub_08029B98(id, ef, dmg, at->level, 0, 0); }
+                        else
+                            { s32 dmg = damage68_raw(at, 0); u32 id = e->id; register u16 *ep asm("r3") = &attackEffect; u32 ef = *ep; sub_08029B98(id, ef, dmg, at->level, 0, 0); }
+                        e->lastHit = src->counter;
+                        e->mask |= 1 << local;
+                        break;
+                    case 7:
+                        sub_08029B98(e->id, effects[at->level], damage68_raw(at, 0), at->level, 0, 0);
+                        e->lastHit = src->counter;
+                        e->mask |= 1 << local;
+                        break;
+                    default:
+                        sub_080694AC(at);
+                        break;
+                    }
+                    if (sub_0800CCCC() == 0 && sub_0800CD34() == 0)
+                        sub_0805865C(0x1A);
+                    sub_08069A30(pos.x, pos.y, at->owner, at->kind, at->level);
+                    hit = 2;
+                }
+            } else if (sub_08002204() != 0 && at->owner > 3 && e->state != 11 && e->lastHit != src->counter) {
+                e->owner = 0;
+                at->target = e->id + 4;
+                switch (at->kind) {
+                case 4:
+                    { s32 dmg = damage68_raw(at, 0); u32 id = e->id; register u16 *ep asm("r3") = &attackEffect; u32 ef = *ep; sub_08029B98(id, ef, dmg, at->level, 0, 0); }
+                    { register struct En68 *se asm("r1") = srcEnemy; asm("" : "+r"(se)); e->lastHit = se->counter; }
+                    e->mask |= 1 << local;
+                    break;
+                case 7:
+                    sub_08029B98(e->id, effects[at->level], damage68_raw(at, 0), at->level, 0, 0);
+                    e->lastHit = srcEnemy->counter;
+                    e->mask |= 1 << local;
+                    break;
+                default:
+                    sub_080694AC(at);
+                    break;
+                }
+                if (sub_0800CCCC() == 0 && sub_0800CD34() == 0)
+                    sub_0805865C(0x1A);
+                sub_08069A30(pos.x, pos.y, at->owner, at->kind, at->level);
+                hit = 2;
+            }
+            hit |= 1;
+        }
+    }
+    if (hit == 0) {
+        count = sub_08002164();
+        if (at->owner <= 3) {
+            for (i = 0; i < count; i++) {
+                p = &pl68[i];
+                if (p->team == src->team)
+                    continue;
+                if (p->pos->kind == 14 || p->pos->kind == 11 || p->pos->kind == 10 || p->team == 0 || (((u32)(((u8 *)p->pos)[4] << 26) >> 26) & 0x20))
+                    continue;
+                ax = p->pos->x - (pos.x >> 8);
+                dy = p->pos->y - (pos.y >> 8);
+                ax = (s16)ax;
+                if (ax < 0) ax = -ax;
+                if (ax > radius) continue;
+                ay = dy;
+                if (ay < 0) ay = -ay;
+                if (ay > radius) continue;
+                if (local == i && p->state != 11 && p->phist[src->id] != src->counter) {
+                    at->target = p->id;
+                    switch (at->kind) {
+                    case 4:
+                        { u8 *eb = gUnk_084EBF1C; eb += 0x62; eff = *(u16 *)eb; }
+                        sub_08029A7C(eff, damage68_raw(at, 0), at->level);
+                        break;
+                    case 7:
+                        eff = effects[at->level];
+                        sub_08029A7C(eff, damage68_raw(at, 0), at->level);
+                        break;
+                    default:
+                        sub_080694AC(at);
+                        break;
+                    }
+                    p->phist[src->id] = src->counter;
+                    if (sub_0800CCCC() == 0 && sub_0800CD34() == 0)
+                        sub_0805865C(0x1A);
+                    sub_08069A30(pos.x, pos.y, at->owner, at->kind, at->level);
+                    hit = 2;
+                }
+                hit |= 1;
+            }
+        } else {
+            for (i = 0; i < count; i++) {
+                p = &pl68[i];
+                if (p->flags & 0x2000)
+                    continue;
+                if (p->flags & 0x400)
+                    continue;
+                if (p->pos->kind == 14 || p->pos->kind == 11 || p->pos->kind == 10 || p->team == 0)
+                    continue;
+                ax = p->pos->x - (pos.x >> 8);
+                dy = p->pos->y - (pos.y >> 8);
+                ax = (s16)ax;
+                if (ax < 0) ax = -ax;
+                if (ax > radius) continue;
+                ay = dy;
+                if (ay < 0) ay = -ay;
+                if (ay > radius) continue;
+                if (local == i && sub_0800CCCC() == 0 && p->state != 11 && p->ehist[srcEnemy->id] != srcEnemy->counter) {
+                    at->target = p->id;
+                    if (at->kind == 4) {
+                        { u8 *eb = gUnk_084EBF1C; eb += 0x62; eff = *(u16 *)eb; }
+                        sub_08029A7C(eff, damage68_raw(at, 0), at->level);
+                    } else {
+                        sub_080694AC(at);
+                    }
+                    p->ehist[srcEnemy->id] = srcEnemy->counter;
+                    if (sub_0800CCCC() == 0 && sub_0800CD34() == 0)
+                        sub_0805865C(0x1A);
+                    hit = 2;
+                }
+                hit |= 1;
+            }
+        }
+    }
+    return hit;
+#else
     void sub_08029A7C(u32, s32, s32);
     void sub_08029B98(u32, u32, s32, s32, s32, s32);
     s16 damage68_raw(void *,s32) asm("sub_08068F9C");
@@ -648,6 +842,7 @@ nextEnemyPlayer:
     }
 
     return (s32) hitFlags;
+#endif
 }
 struct Attack69 {u32 attacker,unk4,unk8,kind,power,level;};
 struct AttackPlayer69 {u8 pad0[PLAYER_FIELD(0x3C)];s16 value;u8 pad3E[PLAYER_SIZE-PLAYER_FIELD(0x3E)];};
