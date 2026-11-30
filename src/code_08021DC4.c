@@ -4917,7 +4917,11 @@ skip:
     return 0;
 }
 struct T025Packet27C { u16 f0, f2; u32 rest[3]; };
-struct T025Resource27C { u16 f0; u8 p2[4]; u8 f6, f7; u16 f8; u8 pA[6]; u16 f10; u8 p12[14]; };
+struct T025Resource27C {
+#ifdef REGION_USA
+    u8 names[0x174];
+#endif
+    u16 f0; u8 p2[4]; u8 f6, f7; u16 f8; u8 pA[6]; u16 f10; u8 p12[14]; };
 struct T025Effect27C { struct V2W12 pos; u16 f8, fA, fC, fE, f10, f12, f14, f16, f18, f1A, f1C; u8 p1E[2]; struct T025Resource27C *res; };
 struct T025Entry27C { u16 x, y, kind, spawn; };
 struct T025Group27C { struct T025Entry27C e[4]; u32 tail; };
@@ -5015,14 +5019,28 @@ void t025Effects27C(u16 *arg0)
                 } else {
                     eff->pos = t025World27C->pos160[i];
                 }
+#ifdef REGION_USA
+                eff->res = &t025Resources27C[entry->kind];
+                eff->f10 = eff->res->f0 * 3;
+#else
                 res = &t025Resources27C[entry->kind];
                 eff->res = res;
                 eff->f10 = res->f0 * 3;
+#endif
                 eff->f16 = entry->spawn;
+#ifdef REGION_USA
+                if (eff->res->f8 > 1)
+                    t025Init27C(&sprites[i], t025Configs27C[eff->res->f8].f0, 0xD, 1, 0);
+#else
                 if (res->f8 > 1)
                     t025Init27C(&sprites[i], t025Configs27C[res->f8].f0, 0xD, 1, 0);
+#endif
                 else
+#ifdef REGION_USA
+                    t025Init27C(&sprites[i], t025Configs27C[eff->res->f8].f0, 0xD, -1, 0);
+#else
                     t025Init27C(&sprites[i], t025Configs27C[res->f8].f0, 0xD, -1, 0);
+#endif
                 eff->f14 = t025World27C->active22C[i];
                 eff->f8 = t025Configs27C[eff->res->f8].f4;
                 eff->fA = 0;
@@ -5062,19 +5080,39 @@ void t025Effects27C(u16 *arg0)
                 } else {
                     eff->pos = t025World27C->pos160[i];
                 }
+#ifdef REGION_USA
+                eff->res = &t025Resources27C[entry->kind];
+                eff->f10 = eff->res->f0 * 3;
+#else
                 res = &t025Resources27C[entry->kind];
                 eff->res = res;
                 eff->f10 = res->f0 * 3;
+#endif
                 eff->f16 = entry->spawn;
+#ifdef REGION_USA
+                if (eff->res->f8 > 1)
+                    t025Init27C(&sprites[i], t025Configs27C[eff->res->f8].f0, 0xD, 1, 0);
+#else
                 if (res->f8 > 1)
                     t025Init27C(&sprites[i], t025Configs27C[res->f8].f0, 0xD, 1, 0);
+#endif
                 else
+#ifdef REGION_USA
+                    t025Init27C(&sprites[i], t025Configs27C[eff->res->f8].f0, 0xD, -1, 0);
+#else
                     t025Init27C(&sprites[i], t025Configs27C[res->f8].f0, 0xD, -1, 0);
+#endif
                 eff->f14 = t025World27C->active22C[i];
                 eff->f8 = t025Configs27C[eff->res->f8].f4;
+#ifdef REGION_USA
+                eff->fA = 0;
+                eff->fC = 0;
+                eff->fE = 0;
+#else
                 eff->fA = zr;
                 eff->fC = zr;
                 eff->fE = zr;
+#endif
                 eff->f18 = 1;
                 eff->f1A = t025Configs27C[eff->res->f8].f8;
                 eff->f1C = t025Configs27C[eff->res->f8].fC;
@@ -5208,7 +5246,11 @@ void t025Effects27C(u16 *arg0)
                 if (z != 0) {
                     eff->f8 = t025Configs27C[res->f8].f4 + 2;
                 } else {
+#ifdef REGION_USA
+                    t025Init27C(&sprites[g], RES_ID(0x50053), 0xD, -1, z);
+#else
                     t025Init27C(&sprites[g], 0x50053, 0xD, -1, z);
+#endif
                     eff->f8 = 6;
                 }
                 mode = 0;
