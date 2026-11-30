@@ -1463,6 +1463,1063 @@ extern struct Resource3984 resource3984[] asm("gUnk_08479140");
  * class/palette presentation and editable name at supplied record+0x10. Cleanup normalizes name terminators,
  * marks record used and wakes the requesting task. No particular default name or encoding is claimed. This C
  * remains a NONMATCHING draft; the role is independently anchored by original ASM. */
+#ifdef REGION_USA
+struct NameRec3984 { u8 pad[0x10]; u16 name[12]; };
+extern u16 menuPos3984[][2] asm("gUnk_08366E0C");
+void sub_08003984(u8 *arg0, s32 arg1) {
+    u32 gridResultC5;
+    u32 gridResult2C5;
+    s32 language = 2;
+    s32 setupZero3984;
+    u32 vramBase3984;
+    s32 nextChar03984, nextChar13984, nextChar23984, nextChar33984, nextChar43984;
+    s32 drawOffset3984;
+    s32 cursorYStep3984;
+    u32 keyboardGap3984;
+    u32 drawOne3984, ninthZero3984;
+    u32 cleanupZero3984, cleanupMask3984, cleanupEnd3984;
+    u32 firstName3984;
+    u32 deleteChar3984;
+    u32 deleteMaskC6;
+    u32 selectionZeroC6;
+    u32 nameZero3984;
+    s32 textWidth3984;
+    u32 input3984;
+    u32 confirmKeys3984;
+    u16 widths[10], heights[10], x[10], y[4];
+    struct Sprite3984 icons[9], labels[9];
+    struct Sprite3984 cursor;
+    u8 panel[0x34]; u16 pair[2], buffer[0x21];
+    u16 lastWidth;
+    u16 lastHeight;
+    union Bg3984 bg;
+    u16 state;
+    u16 selection;
+    u16 current;
+    u16 next;
+    u16 index;
+    u16 substate;
+    u32 prev;
+    s32 cursorX;
+    s32 cursorY;
+    u8 *handle;
+    u16 *text;
+    u32 status;
+    s32 item;
+    s32 phase;
+    u32 count;
+    u32 oldCount;
+    u16 timer;
+    s32 targetX;
+    s32 targetY;
+    s32 offsetX;
+    s32 offsetY;
+    s32 newX;
+    s32 newY;
+    u16 *var_r1_8;
+    s32 temp_r0;
+    s32 temp_r1;
+    s32 temp_r1_6;
+    s32 temp_r2;
+    s32 temp_r3_2;
+    s32 temp_r3_4;
+    s32 temp_r3_5;
+    s32 temp_r4_11;
+    s32 temp_r4_15;
+    s32 temp_r4_16;
+    s32 temp_r4_18;
+    s32 temp_r4_9;
+    s32 temp_r6_6;
+    s32 var_r0_2;
+    s32 var_r0_7;
+    s32 var_r1_7;
+    s32 var_r3;
+    s32 var_r3_4;
+    s32 var_r5;
+    u16 var_r6;
+    u16 *temp_r4_10;
+    u16 *temp_r5_14;
+    u16 *temp_r5_3;
+    u16 *temp_r5_4;
+    u16 *temp_r5_5;
+    u16 *temp_r5_6;
+    u16 *var_r4_2;
+    u16 temp_r0_12;
+    u16 temp_r0_13;
+    u16 temp_r0_14;
+    u16 temp_r0_19;
+    u16 temp_r0_4;
+    u16 temp_r0_5;
+    u16 temp_r1_5;
+    u16 temp_r4_14;
+    u16 temp_r4_22;
+    u32 temp_r5_10;
+    u16 var_r0_10;
+    u16 var_r0_11;
+    u16 var_r0_12;
+    u16 var_r0_13;
+    u16 var_r0_14;
+    u16 var_r0_8;
+    u16 var_r0_9;
+    u16 var_r1_6;
+    u16 var_r2_3;
+    u16 var_r9;
+    u32 temp_r0_18;
+    u32 temp_r0_6;
+    u32 temp_r0_7;
+    u32 temp_r0_8;
+    u32 temp_r0_9;
+    u32 temp_r1_3;
+    u32 temp_r4_12;
+    u32 temp_r4_13;
+    u32 temp_r4_20;
+    u32 temp_r4_21;
+    u32 temp_r4_2;
+    u32 temp_r5_9;
+    u32 temp_r6;
+    u32 temp_r6_7;
+    u32 temp_r6_8;
+    u32 var_r3_3;
+    u32 var_r8;
+    u8 *temp_r0_15;
+    u16 *temp_r1_4;
+    u16 *temp_r1_7;
+    u8 *temp_r2_4;
+    u8 *temp_r2_5;
+    u16 *temp_r2_6;
+    u8 *temp_r3;
+    u16 *temp_r3_3;
+    u8 *temp_r4_19;
+    u8 *temp_r4_7;
+    u8 *temp_r5;
+    u16 *temp_r5_13;
+    u8 *temp_r5_2;
+    u16 *temp_r6_3;
+    u8 *temp_r6_4;
+    u8 *temp_r6_5;
+    u16 *var_r0_6;
+    u8 *var_r2_2;
+    u8 *var_r3_2;
+    u16 *var_r5_3;
+    struct NameText3984 { u16 n[12]; } *nm;
+    u16 *var_r7;
+    u32 temp_r0_10;
+    u32 temp_r0_11;
+    u8 temp_r0_16;
+    u16 temp_r0_17;
+    u16 temp_r0_22;
+    u8 var_r1_2;
+    void *temp_r0_3;
+
+    memcpy((u8 *)pair, &gUnk_080B99D4, 4);
+
+    sub_08065158(panel, 0x50002, 0, -1, setupZero3984 = 0);
+    sub_08065158((u8 *)&cursor, 0x50006, 0, -1, setupZero3984);
+    sub_0801A6D4(0);
+    reg3984.v0 = setupZero3984;
+    reg3984.h0 = setupZero3984;
+    reg3984.v1 = setupZero3984;
+    reg3984.h1 = setupZero3984;
+    reg3984.v2 = setupZero3984;
+    reg3984.h2 = setupZero3984;
+    reg3984.v3 = setupZero3984;
+    reg3984.h3 = setupZero3984;
+    sub_0801A664(2, 0x11);
+    bg.bits.cnt = 0x1B00;
+    sub_08000AA8(1U, &bg.half);
+    bg.half = 0x1F03;
+    sub_08000AA8(3U, &bg.half);
+        { u32 vramC7 = 0x06000000; register u32 paletteC7 asm("r5") = 0xF;
+        sub_0800BCDC(0x15, 3, vramC7, 0U, paletteC7);
+        sub_0800BCDC(0x16, 2, vramC7, 0U, paletteC7);
+        sub_0800B650(0x3B, 0x1B, vramC7, 0U, paletteC7);
+        sub_0800B650(0x40000017, 0x1A, vramC7, 0U, paletteC7);
+        sub_0800B650(0x12, 0x19, vramC7, 0U, paletteC7);
+        sub_0800B650(0x18, 0x18, vramC7, 0U, paletteC7); }
+    sub_0800903C(4, 8, 1, 8, 0x10, setupZero3984);
+    sub_080009F8(0x200, 0, 1);
+    handle = ((u8 *(*)(s32))sub_08007290)(0x10008);
+    var_r6 = 0;
+    do {
+        temp_r5 = (u8 *)&icons[var_r6];
+        sub_08065158(temp_r5, var_r6 + RES_ID(0x5006B), 0, 1, setupZero3984);
+        sub_08065158((u8 *)&labels[var_r6], resource3984[var_r6].id, 0, 1, setupZero3984);
+        M2C_FIELD(temp_r5, s8 *, 0x1C) = var_r6;
+        x[var_r6] = setupZero3984;
+        widths[var_r6] = setupZero3984;
+        heights[var_r6] = setupZero3984;
+        var_r6 = (u16) (var_r6 + 1);
+    } while ((u32) var_r6 <= 8U);
+    sub_080003F0();
+    sub_080003F0();
+    sub_0801AB50(3);
+    ((u16 *(*)(s32))sub_08007290)(0x140441);
+    substate = 0;
+    index = 0;
+    state = 0;
+    selection = 0xA;
+    prev = 8;
+    timer = 0;
+    lastHeight = (u16) state;
+    lastWidth = (u16) state;
+    temp_r3 = ((u8 *)&y[2]);
+    M2C_FIELD(temp_r3, u16 *, 0) = (u16) state;
+    temp_r5_2 = ((u8 *)&y[0]);
+    M2C_FIELD(temp_r5_2, u16 *, 0) = (u16) state;
+    M2C_FIELD(temp_r3, u16 *, 2) = (u16) state;
+    M2C_FIELD(temp_r5_2, u16 *, 2) = (u16) state;
+    current = 0;
+    cursorX = 0;
+    cursorY = 0;
+    phase = 0;
+    item = 0;
+    status = 0;
+    oldCount = 0;
+    newX = (s32) M2C_FIELD(((u8 *)&gUnk_08366E0C), u16 *, 0);
+    newY = (s32) M2C_FIELD(((u8 *)&gUnk_08366E0C), u16 *, 2);
+    targetX = (s32) M2C_FIELD(((u8 *)&gUnk_08366E0C), u16 *, 0);
+    targetY = newY;
+    sub_08058688(0x71);
+    vramBase3984 = 0x06000000;
+    while (1) {
+    temp_r0 = sub_0801AAE0();
+    if (temp_r0 == 0) {
+        keys3984 = (u16) temp_r0;
+    }
+    sub_08000AF0(0x19U, cursor.data + 0x120, 1U);
+    temp_r4_2 = timer;
+    if (temp_r4_2 > 6U) goto block_374;
+    switch (temp_r4_2) {                            /* switch 2 */
+    case 0:                                         /* switch 2 */
+        if (keys3984 == 1) {
+            sub_0805865C(0xF);
+            reg3984.h0 = 0;
+            timer = 1;
+            sub_0801A664(0, 5);
+            sub_08001108(0x1FU);
+            sub_0800115C((u32) sub_080066A8);
+            bg.half = 0x1B00;
+            sub_08000AA8(1U, &bg.half);
+            sub_080009C0(0x200, 0, 1);
+            sub_08000D8C();
+        } else {
+            var_r7 = ((u16 *(*)(s32))sub_08007290)(0x140441);
+            sub_0801A3D0((u8 *)(var_r7 + 2), 0U, 0U);
+            if (status++ <= 0x1DU) {
+                item = 1;
+            } else if ((u32) status > 0x1DU) {
+                item = 0;
+            }
+            if ((u32) status > 0x28U) {
+                status = 0;
+            }
+            if (item == 0) {
+
+            } else {
+                var_r0_6 = pair;
+                var_r1_6 = 0x1C;
+                asm("");
+                goto block_206;
+            }
+        }
+        goto block_374;
+    case 1:                                         /* switch 2 */
+        switch (state) {                            /* menu cursor */
+        case 0:
+            if ((u16)(gUnk_03001308 & 0x10)) {
+                state = 1;
+                sub_0805865C(0xE);
+                widths[state] = heights[state] = 0;
+            } else if ((u16)(gUnk_03001308 & 0x60)) {
+                state = 6;
+                if (arg1 != 0)
+                    state = 8;
+                widths[state] = heights[state] = 0;
+                sub_0805865C(0xE);
+            } else if ((u16)(gUnk_03001308 & 0x80)) {
+                state = 4;
+                sub_0805865C(0xE);
+                widths[state] = heights[state] = 0;
+            }
+            break;
+        case 1:
+            if ((u16)(gUnk_03001308 & 0x10)) {
+                state = 5;
+                sub_0805865C(0xE);
+                widths[state] = heights[state] = 0;
+            } else if ((u16)(gUnk_03001308 & 0x20)) {
+                state = 0;
+                sub_0805865C(0xE);
+                widths[state] = heights[state] = 0;
+            } else if ((u16)(gUnk_03001308 & 0x80)) {
+                state = 7;
+                sub_0805865C(0xE);
+                widths[state] = heights[state] = 0;
+            }
+            break;
+        case 2:
+            if ((u16)(gUnk_03001308 & 0x50)) {
+                state = 6;
+                sub_0805865C(0xE);
+                widths[state] = heights[state] = 0;
+            } else if ((u16)(gUnk_03001308 & 0x80)) {
+                state = 3;
+                sub_0805865C(0xE);
+                widths[state] = heights[state] = 0;
+            }
+            break;
+        case 3:
+            if ((u16)(gUnk_03001308 & 0x10)) {
+                state = 4;
+                sub_0805865C(0xE);
+                widths[state] = heights[state] = 0;
+            } else if ((u16)(gUnk_03001308 & 0x20)) {
+                state = 2;
+                sub_0805865C(0xE);
+                widths[state] = heights[state] = 0;
+            } else if ((u16)(gUnk_03001308 & 0x40)) {
+                state = 4;
+                sub_0805865C(0xE);
+                widths[state] = heights[state] = 0;
+            }
+            break;
+        case 4:
+            if ((u16)(gUnk_03001308 & 0x10)) {
+                state = 0;
+                sub_0805865C(0xE);
+                widths[state] = heights[state] = 0;
+            } else if ((u16)(gUnk_03001308 & 0x20)) {
+                state = 2;
+                sub_0805865C(0xE);
+                widths[state] = heights[state] = 0;
+            } else if ((u16)(gUnk_03001308 & 0x40)) {
+                state = 6;
+                if (arg1 != 0)
+                    state = 8;
+                sub_0805865C(0xE);
+                widths[state] = heights[state] = 0;
+            } else if ((u16)(gUnk_03001308 & 0x80)) {
+                state = 3;
+                sub_0805865C(0xE);
+                widths[state] = heights[state] = 0;
+            }
+            break;
+        case 5:
+            if ((u16)(gUnk_03001308 & 0x20)) {
+                state = 1;
+                sub_0805865C(0xE);
+                widths[state] = heights[state] = 0;
+            } else if ((u16)(gUnk_03001308 & 0x80)) {
+                state = 7;
+                sub_0805865C(0xE);
+                widths[state] = heights[state] = 0;
+            }
+            break;
+        case 6:
+            if ((u16)(gUnk_03001308 & 0x20)) {
+                state = 2;
+                sub_0805865C(0xE);
+                widths[state] = heights[state] = 0;
+            } else if ((u16)(gUnk_03001308 & 0x10)) {
+                state = arg1 != 0 ? 8 : 0;
+                sub_0805865C(0xE);
+                widths[state] = heights[state] = 0;
+            } else if ((u16)(gUnk_03001308 & 0x80)) {
+                state = 4;
+                sub_0805865C(0xE);
+                widths[state] = heights[state] = 0;
+            }
+            break;
+        case 7:
+            if ((u16)(gUnk_03001308 & 0x20)) {
+                state = 1;
+                sub_0805865C(0xE);
+                widths[state] = heights[state] = 0;
+            } else if ((u16)(gUnk_03001308 & 0x40)) {
+                state = 5;
+                sub_0805865C(0xE);
+                widths[state] = heights[state] = 0;
+            }
+            break;
+        case 8:
+            if ((u16)(gUnk_03001308 & 0x10)) {
+                state = 0;
+                sub_0805865C(0xE);
+                widths[state] = heights[state] = 0;
+            } else if ((u16)(gUnk_03001308 & 0x20)) {
+                state = 6;
+                sub_0805865C(0xE);
+                widths[state] = heights[state] = 0;
+            } else if ((u16)(gUnk_03001308 & 0x80)) {
+                state = 4;
+                sub_0805865C(0xE);
+                widths[state] = heights[state] = 0;
+            }
+            break;
+        }
+        confirmKeys3984 = keys3984;
+        if (confirmKeys3984 == 1) {
+            sub_0805865C(0xF);
+            selectionZeroC6 = 0;
+            M2C_FIELD(arg0, u8 *, 1) = (u8) state;
+            reg3984.h0 = selectionZeroC6;
+            gUnk_03003474 = selectionZeroC6;
+            sub_0801A664(0, 0xA);
+            timer = 3;
+            var_r7 = ((u16 *(*)(s32))sub_08007290)((state + 0x454) | 0x140000);
+            var_r7 += 2;
+            var_r6 = 0;
+            if (*var_r7 == 0xFFFF) {
+                ((struct NameRec3984 *)arg0)->name[0] = 0xFFFD;
+            } else {
+loop_107:
+                ((struct NameRec3984 *)arg0)->name[var_r6] = *(var_r7 + var_r6);
+                var_r6 += 1;
+                if ((u32) var_r6 <= 8U) {
+                    if (*(var_r7 + var_r6) == 0xFFFF) {
+                        ((struct NameRec3984 *)arg0)->name[var_r6] = 0xFFFD;
+                    } else {
+                        goto loop_107;
+                    }
+                }
+            }
+            ((struct NameRec3984 *)arg0)->name[var_r6 + 1] = 0;
+            selection = 0xA;
+            sub_08000E48();
+            sub_080009F8(0x200, 0, 1);
+            if (state != 8) {
+
+            } else {
+                sub_0801A664(0, 2);
+                reg3984.h0 = 0;
+                var_r9 = (u16) sub_0801A638((u8 *)((struct NameRec3984 *)arg0)->name);
+                next = var_r9;
+                current = 0;
+                bg.half = 0xD800;
+                sub_08000AA8(1U, &bg.half);
+                sub_080009C0(0x200, 0, 1);
+                sub_0800903C(0xC, 0x28, 1, 8, 6, (s32) current);
+                sub_08006550(0x10, 9, 0x32);
+                timer = 5;
+            }
+            goto block_374;
+        } else if (confirmKeys3984 == 2) {
+            sub_080009F8(0x200, 0, 1);
+            sub_0805865C(0x10);
+            sub_0801A664(0, 0xA);
+            sub_0801ABE8(6);
+            while (sub_0801AAE0() == 0) {
+                sub_080003F0();
+            }
+            sub_08000E48();
+            sub_080003F0();
+            sub_080003F0();
+            ((void (*)(unsigned long long))sub_08000420)(0x25A112EBFULL);
+            goto epilogue3984;
+        } else {
+            var_r7 = ((u16 *(*)(s32))sub_08007290)((state + 0x454) | 0x140000);
+            var_r7 += 2;
+            {
+                u32 titleWidthC8;
+                u32 titleBaseC8;
+                s32 titleIndexC8;
+                u16 *titleXC8;
+                u16 *titleYC8;
+                s32 titleXValueC8;
+                titleWidthC8 = sub_0801A638((u8 *)var_r7);
+                titleBaseC8 = (u32)&gUnk_08366E0C;
+                titleIndexC8 = state * 4;
+                titleXC8 = (u16 *)(titleIndexC8 + titleBaseC8);
+                titleXValueC8 = *titleXC8 - titleWidthC8 * 4;
+                titleBaseC8 += 2;
+                titleIndexC8 = titleIndexC8 + titleBaseC8;
+                titleYC8 = (u16 *)titleIndexC8;
+                ((void (*)(const u8 *, s32, s32))sub_0801A764)((u8 *)var_r7, titleXValueC8, *titleYC8 - 0x28);
+                newX = *titleXC8;
+                newY = *titleYC8;
+            }
+            temp_r4_11 = state * 2;
+            asm("" : : "r"(temp_r4_11));
+            var_r7 = ((u16 *(*)(s32))sub_08007290)((temp_r4_11 + 0x42F) | 0x140000);
+            var_r7 += 2;
+            sub_0801A3D0((u8 *)var_r7, (u16) (0xF - ((u32) sub_0801A638((u8 *)var_r7) >> 1)), 1U);
+            temp_r1_3 = substate;
+            substate = (u32) (u16) (temp_r1_3 + 1);
+            if ((u32) prev <= temp_r1_3) {
+                substate = 0;
+                temp_r0_5 = index + 1;
+                index = (u32) temp_r0_5;
+                if ((u32) temp_r0_5 > 7U) {
+                    index = 0;
+                    prev = sub_080008C8();
+                    prev &= 7;
+                    prev += 1;
+                }
+            }
+            if (substate == 0) {
+                { u32 off; sub_08001348(handle + ((index << 7) + (off = 0x7000)), (void *)(vramBase3984 + off), 0x80U); }
+            }
+            temp_r5_9 = newX - targetX;
+            if (selection != state) {
+                count = 0;
+                phase = 0;
+                status = 0;
+                oldCount = 0;
+                gUnk_03003474 = (s32) status;
+                var_r6 = 0;
+                do {
+                    buffer[var_r6] = 0xFFFD;
+                    var_r6 += 1;
+                } while ((u32) var_r6 <= 0x1FU);
+                text = ((u16 *(*)(s32))sub_08007290)((temp_r4_11 + 0x430) | 0x140000);
+                text += 2;
+                selection = state;
+            }
+            temp_r0_6 = status;
+            status = temp_r0_6 + 1;
+            if (temp_r0_6 > 2U) {
+                status = 0;
+                temp_r1_4 = text;
+                if (*temp_r1_4 == 0xFFFF) {
+                    text = temp_r1_4 + 1;
+                }
+                temp_r3_3 = text;
+                if (*temp_r3_3 == 0xFFFE) {
+                    text = temp_r3_3 + 3;
+                }
+                if (*text == 0xFFFD) {
+                    text = ((u16 *(*)(s32))sub_08007290)((temp_r4_11 + 0x430) | 0x140000);
+                    text += 2;
+                }
+                temp_r4_12 = oldCount;
+                temp_r6_3 = text;
+                ((struct NameText3984 *)buffer)->n[temp_r4_12] = *temp_r6_3;
+                text = temp_r6_3 + 1;
+                temp_r4_13 = temp_r4_12 + 1;
+                oldCount = temp_r4_13;
+                if (temp_r4_13 > 0x1FU) {
+                    oldCount = 0;
+                    buffer[0x20] = 0xFFFD;
+                    phase = 1;
+                }
+            }
+            if (phase != 0) {
+                gUnk_03003474 += 1;
+                temp_r0_7 = count + 1;
+                count = temp_r0_7;
+                if (temp_r0_7 > 7U) {
+                    count = 0;
+                    status = 0xA;
+                } else {
+                    status = 0;
+                }
+            }
+            sub_0801A3D0((u8 *)buffer, 0U, 4U);
+            targetX = targetX + ((s32) (temp_r5_9 + (temp_r5_9 >> 0x1F)) >> 1);
+            temp_r3_4 = targetY;
+            temp_r0_8 = newY - temp_r3_4;
+            targetY = temp_r3_4 + ((s32) (temp_r0_8 + (temp_r0_8 >> 0x1F)) >> 1);
+            if (__builtin_abs(newX - targetX) <= 1) {
+                targetX = newX;
+            }
+            if (__builtin_abs(newY - targetY) <= 1) {
+                targetY = newY;
+            }
+            if (state == 7) {
+                sub_08065230(&cursor, targetX - 0xA, targetY - 4, 0x15U, 0);
+            } else {
+                sub_08065230(&cursor, targetX, targetY, 0xBU, 0);
+            }
+            goto block_374;
+        }
+        break;
+    case 2:                                         /* switch 2 */
+        if (keys3984 == 1) {
+            sub_0805865C(0xF);
+            reg3984.h0 = 0;
+            timer = 3;
+            sub_0801A664(0, 5);
+        } else {
+            temp_r0_9 = status;
+            status = temp_r0_9 + 1;
+            if (temp_r0_9 <= 0x1DU) {
+                item = 1;
+            } else if ((u32) status > 0x1DU) {
+                item = 0;
+            }
+            if ((u32) status > 0x28U) {
+                status = 0;
+            }
+            if (item == 0) {
+
+            } else {
+                var_r0_6 = pair;
+                var_r1_6 = 0x1C;
+                goto block_206;
+            }
+        }
+        goto block_374;
+    case 3:                                         /* switch 2 */
+        temp_r5_10 = 0x20 & gUnk_03001308;
+        if (temp_r5_10 != 0) {
+            cursorX = 5;
+            sub_0805865C(0xE);
+            temp_r6_4 = arg0;
+            temp_r0_10 = M2C_FIELD(temp_r6_4, u8 *, 2) - 1;
+            M2C_FIELD(temp_r6_4, u8 *, 2) = temp_r0_10;
+            if (!(temp_r0_10 & 0x80)) {
+
+            } else {
+                M2C_FIELD(temp_r6_4, u8 *, 2) = 9U;
+            }
+            goto block_175;
+        }
+        temp_r4_14 = 0x10 & gUnk_03001308;
+        if (temp_r4_14 != 0) {
+            cursorY = 5;
+            sub_0805865C(0xE);
+            temp_r6_5 = arg0;
+            temp_r0_11 = M2C_FIELD(temp_r6_5, u8 *, 2) + 1;
+            M2C_FIELD(temp_r6_5, u8 *, 2) = temp_r0_11;
+            if ((u32) (u8) temp_r0_11 > 9U) {
+                M2C_FIELD(temp_r6_5, u8 *, 2) = (u8) temp_r5_10;
+            }
+            goto block_175;
+        }
+        if (keys3984 == 1) {
+            sub_0805865C(0xF);
+            sub_0801A664(0, 2);
+            reg3984.h0 = temp_r4_14;
+            asm("" : "=r"(var_r9) : "0"(0));
+            temp_r0_12 = (u16) sub_0801A638(arg0 + 0x10);
+            next = (u32) temp_r0_12;
+            if ((u32) temp_r0_12 > 7U) {
+                next = 7;
+            }
+            bg.half = 0xD800;
+            sub_08000AA8(1U, &bg.half);
+            sub_080009C0(0x200, 0, 1);
+            sub_0800903C(0xC, 0x28, 1, 8, 6, var_r9);
+            sub_08006550(0x10, 9, 0x32);
+            timer = 5;
+            current = var_r9;
+        } else {
+            if (keys3984 == 2) {
+                sub_0805865C(0x10);
+                timer = 0;
+                M2C_FIELD(arg0, s8 *, 2) = 0;
+            }
+block_175:
+            var_r7 = ((u16 *(*)(s32))sub_08007290)((M2C_FIELD(arg0, u8 *, 2) + 0x4C5) | 0x140000);
+            if (state != 2) {
+                if ((u32) M2C_FIELD(arg0, u8 *, 2) <= 8U) {
+                    var_r7 += 2;
+                    textWidth3984 = sub_0801A638((u8 *)var_r7);
+        ((void (*)(const u8 *, s32, s32))sub_0801A764)((u8 *)(var_r7), menuPos3984[state][0] - textWidth3984 * 4, menuPos3984[state][1] - 0x28);
+        sub_08065230(&cursor, menuPos3984[state][0] - (drawOffset3984 = cursorX + 35), menuPos3984[state][1] - 0x20, 3U, 2);
+        sub_08065230(&cursor, (drawOffset3984 = cursorY + 29) + menuPos3984[state][0], menuPos3984[state][1] - 0x20, 3U, 1);
+                } else {
+                    var_r7 += 2;
+                    textWidth3984 = sub_0801A638((u8 *)var_r7);
+        ((void (*)(const u8 *, s32, s32))sub_0801A764)((u8 *)(var_r7), menuPos3984[state][0] - textWidth3984 * 4, menuPos3984[state][1] - 0x28);
+        sub_08065230(&cursor, menuPos3984[state][0] - (drawOffset3984 = cursorX + 40), menuPos3984[state][1] - 0x20, 3U, 2);
+        sub_08065230(&cursor, (drawOffset3984 = cursorY + 34) + menuPos3984[state][0], menuPos3984[state][1] - 0x20, 3U, 1);
+                }
+            } else {
+                if ((u32) M2C_FIELD(arg0, u8 *, 2) <= 8U) {
+                    textWidth3984 = sub_0801A638((u8 *)(var_r7 + 2));
+        ((void (*)(const u8 *, s32, s32))sub_0801A764)((u8 *)(var_r7 + 2), menuPos3984[2][0] - (drawOffset3984 = textWidth3984 * 4 - 19), menuPos3984[2][1] - 0x28);
+        sub_08065230(&cursor, menuPos3984[2][0] - (drawOffset3984 = cursorX + 16), menuPos3984[2][1] - 0x20, 3U, 2);
+        sub_08065230(&cursor, (drawOffset3984 = cursorY + 48) + menuPos3984[2][0], menuPos3984[2][1] - 0x20, 3U, 1);
+                } else {
+                    textWidth3984 = sub_0801A638((u8 *)(var_r7 + 2));
+        ((void (*)(const u8 *, s32, s32))sub_0801A764)((u8 *)(var_r7 + 2), menuPos3984[2][0] - (drawOffset3984 = textWidth3984 * 4 - 24), menuPos3984[2][1] - 0x28);
+        sub_08065230(&cursor, menuPos3984[2][0] - (drawOffset3984 = cursorX + 16), menuPos3984[2][1] - 0x20, 3U, 2);
+        sub_08065230(&cursor, (drawOffset3984 = cursorY + 56) + menuPos3984[2][0], menuPos3984[2][1] - 0x20, 3U, 1);
+                }
+            }
+            if (!(gUnk_03002344 & 3)) {
+                temp_r6_6 = cursorX;
+                if (temp_r6_6 != 0) {
+                    cursorX = (s32) (u16) (temp_r6_6 - 1);
+                }
+                temp_r3_5 = cursorY;
+                if (temp_r3_5 != 0) {
+                    cursorY = (s32) (u16) (temp_r3_5 - 1);
+                }
+            }
+            var_r7 = ((u16 *(*)(s32))sub_08007290)(0x140442);
+            var_r0_6 = var_r7 + 2;
+            var_r1_6 = 0;
+block_206:
+            sub_0801A3D0((u8 *)var_r0_6, var_r1_6, 0U);
+        }
+        goto block_374;
+    case 4:                                         /* switch 2 */
+        if (keys3984 & 0x20) {
+            if (current != 0)
+                sub_0805865C(0xC6);
+            current = 0;
+        } else if (keys3984 & 0x10) {
+            if (current == 0)
+                sub_0805865C(0xC7);
+            current = 1;
+        } else if (keys3984 == 1) {
+            sub_0805865C(0xF);
+            timer = 5;
+            if (current == 0)
+                timer = 6;
+            sub_0801A664(0x12, 2);
+            goto block_374;
+        } else if (keys3984 == 2) {
+            sub_0805865C(0x10);
+            timer = 5;
+            sub_0801A664(0x12, 2);
+            goto block_374;
+        }
+        sub_08065370(&panel[0], 4U, (s32) &y[0], (s32) &y[2], 1);
+        sub_08065370(&panel[0], 5U, (s32) &y[1], (s32) &y[3], 1);
+        if (current != 0) {
+            sub_08065230(&panel[0], 0xD2, 0x8E, 9U, 0);
+            sub_08065264(&panel[0], 0xE2, 0x8E, 5, y[1]);
+            sub_08065230(&panel[0], 0xC2, 0x8E, 4U, y[0]);
+        } else {
+            sub_08065230(&panel[0], 0xD2, 0x8E, 8U, current);
+            sub_08065230(&panel[0], 0xE2, 0x8E, 5U, y[1]);
+            sub_08065264(&panel[0], 0xC2, 0x8E, 4, y[0]);
+        }
+        sub_0801A3D0((u8 *)(((u16 *(*)(s32))sub_08007290)(0x140443) + 2), 2U, 0x12U);
+        ((void (*)(const u8 *, s32, s32))sub_0801A764)(arg0 + 0x10, 0x58U, 0x10U);
+        goto block_374;
+    case 5:                                         /* switch 2 */
+        sub_08000C08(8, 2);
+        if (keys3984 & 0x100) {
+            
+            if (var_r9 <= 6) {
+                /* Keep the test and store addresses separate through GCSE. */
+                if (next == var_r9 || ((struct NameRec3984 *)arg0)->name[var_r9] == 0xFFFD) {
+                    ((struct NameRec3984 *)arg0)->name[var_r9] = 0x51;
+                    ((struct NameRec3984 *)arg0)->name[var_r9 + 1] = 0xFFFD;
+                    var_r9++;
+                    next = var_r9;
+                } else {
+                    var_r9++;
+                }
+                sub_0805865C(0xE);
+            }
+        } else if (keys3984 & 0x200) {
+            
+            if (var_r9 != 0) {
+                var_r9--;
+                sub_0805865C(0xE);
+            }
+        } else if (gUnk_03001308 & 0x40) {
+            sub_0805865C(0x62);
+            
+            switch (language) {
+            case 0:
+            case 1:
+                if (current < 20)
+                    current += 80;
+                else
+                    current -= 20;
+                break;
+            case 2:
+                if (current < 14)
+                    current += 56;
+                else
+                    current -= 14;
+                break;
+            }
+        } else if (gUnk_03001308 & 0x80) {
+            sub_0805865C(0x62);
+            
+            switch (language) {
+            case 0:
+            case 1:
+                if (current >= 80)
+                    current -= 80;
+                else
+                    current += 20;
+                break;
+            case 2:
+                if (current >= 56)
+                    current -= 56;
+                else
+                    current += 14;
+                break;
+            }
+        } else if (gUnk_03001308 & 0x10) {
+            sub_0805865C(0x62);
+            
+            switch (language) {
+            case 0:
+            case 1:
+                if ((u16)(current % 20) == 19)
+                    current -= 19;
+                else
+                    current++;
+                break;
+            case 2:
+                if ((u16)(current % 14) > 12)
+                    current -= 13;
+                else
+                    current++;
+                break;
+            }
+        } else if ((u16)(gUnk_03001308 & 0x20)) {
+            sub_0805865C(0x62);
+            
+            switch (language) {
+            case 0:
+            case 1:
+                if ((u16)(current % 20) == 0)
+                    current += 19;
+                else
+                    current--;
+                break;
+            case 2:
+                if ((u16)(current % 14) == 0)
+                    current += 13;
+                else
+                    current--;
+                break;
+            }
+        } else if (keys3984 == 1) {
+            sub_0805865C(0xF);
+            switch (language) {
+            case 0:
+                ((struct NameRec3984 *)arg0)->name[var_r9] = gUnk_08366E34[current];
+                break;
+            case 1:
+                ((struct NameRec3984 *)arg0)->name[var_r9] = gUnk_08366EFC[current];
+                break;
+            case 2:
+                ((struct NameRec3984 *)arg0)->name[var_r9] = gUnk_08366FC4[current];
+                break;
+            }
+            
+            if (var_r9 <= 6) {
+                var_r9++;
+                if (var_r9 > next) {
+                    ((struct NameRec3984 *)arg0)->name[var_r9] = 0xFFFD;
+                    next = var_r9;
+                }
+            } else {
+                ((struct NameRec3984 *)arg0)->name[var_r9 + 1] = 0xFFFD;
+            }
+        } else if (keys3984 == 2) {
+            sub_0805865C(0x10);
+            if (var_r9 == next) {
+                
+                ((struct NameRec3984 *)arg0)->name[var_r9] = 0xFFFD;
+                ((struct NameRec3984 *)arg0)->name[var_r9 + 1] = 0;
+                var_r9--;
+                deleteMaskC6 = var_r9 & 0x8000;
+                
+                if (deleteMaskC6) {
+                    var_r9 = 0;
+                    if (((struct NameRec3984 *)arg0)->name[0] == 0xFFFD) {
+                        timer = 3;
+                        sub_080009F8(0x200, 0, 1);
+                        sub_0800903C(4, 8, 1, 8, 0x10, var_r9);
+                        sub_08006544();
+                        if (arg0[1] == 8) {
+                            sub_0801A664(0, 2);
+                            timer = 0;
+                            sub_08000C08(0x10, 8);
+                        }
+                    }
+                }
+                next = var_r9;
+            } else {
+                
+                u16 c = ((struct NameRec3984 *)arg0)->name[var_r9];
+                
+                if (c == 0x51) {
+                    var_r9--;
+                    if (var_r9 & 0x8000) {
+                        timer = 3;
+                        sub_080009F8(0x200, 0, 1);
+                        sub_0800903C(4, 8, 1, 8, 0x10, 0);
+                        sub_08006544();
+                        if (arg0[1] == 8) {
+                            sub_0801A664(0, 2);
+                            timer = 0;
+                            sub_08000C08(0x10, 8);
+                        }
+                        var_r9 = 0;
+                    }
+                } else {
+                    ((struct NameRec3984 *)arg0)->name[var_r9] = 0x51;
+                    if (var_r9 == 0) {
+                        timer = 3;
+                        sub_080009F8(0x200, 0, 1);
+                        sub_0800903C(4, 8, 1, 8, 0x10, var_r9);
+                        sub_08006544();
+                        if (arg0[1] == 8) {
+                            sub_0801A664(0, 2);
+                            timer = 0;
+                            sub_08000C08(0x10, 8);
+                        }
+                    }
+                }
+            }
+        } else {
+            
+            if (keys3984 == 8) {
+                if (sub_0801A638((u8 *)((struct NameRec3984 *)arg0)->name) != 0) {
+                    var_r3_3 = 0;
+                    var_r6 = 0;
+                    if (((struct NameRec3984 *)arg0)->name[0] != 0x51) {
+                        var_r3_3 = ((struct NameRec3984 *)arg0)->name[0] != 0xFFFD;
+                    } else {
+                    loop8_3984:
+                        var_r6++;
+                        if (var_r6 <= 7) {
+                            
+                            temp_r0_17 = ((struct NameRec3984 *)arg0)->name[var_r6];
+                            if (temp_r0_17 == 0x51)
+                                goto loop8_3984;
+                            if (temp_r0_17 != 0xFFFD)
+                                var_r3_3++;
+                        }
+                    }
+                    if (({ register u32 flagC11 asm("r3") = var_r3_3; asm("" : "=r"(flagC11) : "0"(flagC11)); flagC11; }) != 0) {
+                        sub_08000C08(0x10, 8);
+                        timer = 4;
+                        current = 0;
+                        sub_0805865C(0xDC);
+                    } else {
+                        sub_0805865C(0x61);
+                    }
+                } else {
+                    sub_0805865C(0x61);
+                }
+            }
+        }
+        switch (language) {                                /* switch 8; irregular */
+        case 0:                                     /* switch 8 */
+            reg3984.h1 = language;
+            reg3984.v1 = language;
+            break;
+        case 1:                                     /* switch 8 */
+            reg3984.h1 = 0x100;
+            reg3984.v1 = 0;
+            break;
+        case 2:                                     /* switch 8 */
+            reg3984.h1 = 0;
+            reg3984.v1 = 0x100;
+            break;
+        }
+        switch (language) {
+        case 0:
+        case 1:
+                temp_r0_19 = (u16) ((u32) current % 20U);
+                newX = (temp_r0_19 * 8) + (keyboardGap3984 = (((u32) ((temp_r0_19 / 5U) << 0x10) >> 0xC) + 0xF));
+                newY = ((u32) (((u32) current / 20U) << 0x10) >> 0xC) + 0x30;
+            break;
+        case 2:
+                    temp_r0_19 = (u16) ((u32) current % 14U);
+                    newX = (temp_r0_19 * 8) + (keyboardGap3984 = (((u32) ((temp_r0_19 / 7U) << 0x10) >> 0xC) + 0x37));
+                    newY = ((u32) (((u32) current / 14U) << 0x10) >> 0xC) + 0x30;
+            break;
+        }
+        ((void (*)(const u8 *, s32, s32))sub_0801A764)((u8 *)((struct NameRec3984 *)arg0)->name, 0x58U, 0x10U);
+        sub_08065370(&cursor, 5U, (s32) &lastWidth, (s32) &lastHeight, 1);
+        sub_080659BC(&cursor, (var_r9 * 8) + 0x58, 0x18, 5U, (s32) lastWidth, 1);
+        targetX += (newX - targetX) / 2;
+        targetY += (newY - targetY) / 2;
+        if (__builtin_abs(newX - targetX) <= 1) {
+            targetX = newX;
+        }
+        if (__builtin_abs(newY - targetY) <= 1) {
+            targetY = newY;
+        }
+        sub_08065230(&cursor, targetX, targetY, 0x10U, 0);
+        goto block_374;
+    case 6:                                         /* switch 2 */
+        var_r3_4 = 0;
+        var_r6 = 8;
+        nm = (void *)(arg0 + 0x10);
+        cleanupEnd3984 = 0xFFFD;
+        cleanupZero3984 = 0;
+        cleanupMask3984 = 0x8000;
+loop_363:
+        if (nm->n[var_r6] == cleanupEnd3984) {
+            var_r3_4 = 1;
+            asm("" : : "r"(var_r3_4));
+            goto block_368;
+        }
+        if (var_r3_4 == 1) {
+            if (nm->n[var_r6] == 0x51) {
+                nm->n[var_r6] = cleanupEnd3984;
+                nm->n[var_r6 + 1] = cleanupZero3984;
+                goto block_368;
+            }
+        } else {
+block_368:
+            var_r6 -= 1;
+            if (!(var_r6 & cleanupMask3984)) {
+                goto loop_363;
+            }
+        }
+        sub_0801ABE8(6);
+        sub_080003F0();
+        sub_080003F0();
+        while (sub_0801AAE0() == 0) {
+            sub_080003F0();
+        }
+        sub_080003F0();
+        sub_080003F0();
+        sub_080003F0();
+        sub_08006544();
+        sub_0801A664(0, 0x13);
+        sub_080003F0();
+        *arg0 = 1;
+        goto finish3984;
+    }
+finish3984:
+    /* Preserve caller ABI; the scheduler consumes only the low32 signal tag. */
+    ((void (*)(unsigned long long))sub_08000420)(0x25A112EBFULL);
+    goto epilogue3984;
+block_374:
+        for (var_r6 = 0; var_r6 <= 7; var_r6++) {
+        if ((u32) (u16) (timer - 4) > 2U) {
+            if (state == var_r6) {
+                x[var_r6] = 1;
+                sub_08000AF0(var_r6 + 0x10, labels[var_r6].data + (M2C_FIELD(arg0, u8 *, 2) << 5), 1U);
+                sub_08065370((u8 *)&icons[var_r6], x[var_r6], (s32) &widths[var_r6], (s32) &heights[var_r6], 0);
+            } else {
+                x[var_r6] = 0;
+                sub_08000AF0(var_r6 + 0x10, labels[var_r6].data, 1U);
+                sub_08065370((u8 *)&icons[var_r6], x[var_r6], (s32) &widths[var_r6], (s32) &heights[var_r6], 1);
+            }
+        }
+        sub_080659BC((u8 *)&icons[var_r6], menuPos3984[var_r6][0], menuPos3984[var_r6][1], x[var_r6], widths[var_r6], 1);
+        }
+        if (arg1 != 0) {
+        if ((u32) (u16) (timer - 4) > 2U) {
+            if (state == var_r6) {
+                x[var_r6] = 1;
+                sub_08000AF0(var_r6 + 0x10, labels[var_r6].data + (M2C_FIELD(arg0, u8 *, 2) << 5), 1U);
+                sub_08065370((u8 *)&icons[var_r6], x[var_r6], (s32) &widths[var_r6], (s32) &heights[var_r6], 0);
+            } else {
+                x[var_r6] = 0;
+                sub_08000AF0(var_r6 + 0x10, labels[var_r6].data, 1U);
+                sub_08065370((u8 *)&icons[var_r6], x[var_r6], (s32) &widths[var_r6], (s32) &heights[var_r6], 1);
+            }
+        }
+        sub_080659BC((u8 *)&icons[var_r6], menuPos3984[var_r6][0], menuPos3984[var_r6][1], x[var_r6], widths[var_r6], 1);
+        }
+        sub_080003F0();
+        continue;
+
+    }
+epilogue3984:
+    return;
+}
+#else
 void sub_08003984(u8 *arg0, s32 arg1) {
     u32 gridResultC5;
     u32 gridResult2C5;
@@ -2718,6 +3775,7 @@ block_374:
 epilogue3984:
     return;
 }
+#endif
 struct FadeColor5A24 { u32 red:5; u32 green:5; u32 blue:5; };
 struct FadeDest5A24 { u16 red:5; u16 green:5; u16 blue:5; };
 extern void fadeCopy5A24(const void *, void *, u32) asm("CpuSet");
