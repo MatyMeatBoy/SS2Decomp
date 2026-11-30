@@ -6277,6 +6277,230 @@ done:
 void sub_08083AE8(u32 input)
 
 {
+#ifdef REGION_USA
+    extern u32 gUnk_084ECC04[];
+    extern u16 sub_08057AE8(s32);
+    extern u16 keys83AE8 asm("gUnk_03001324");
+    struct Pan83 { u32 w0, w4, w8, pal; u8 p10[0x1A]; u8 f2A; u8 p2B[9]; };
+    struct Pan83 left;
+    struct Pan83 middle;
+    struct Pan83 right;
+    TextChar text[30];
+    u16 last;
+    u8 *msg;
+    u16 slide0, slide1, slide2;
+    u32 on;
+    s32 zr;
+    s32 e0, e1, e2;
+    struct Pan83 *rp;
+    u32 mode;
+    u16 i;
+    u8 *str;
+    asm("" : : "r"(input));
+    asm("" : : "r"(input));
+    asm("" : : "r"(input));
+    asm("" : : "r"(input));
+    asm("" : : "r"(input));
+    asm("" : : "r"(input));
+    if (gUnk_03003170.curLevel == 0)
+        mode = sub_08057AE8(0x15);
+    else
+        mode = 2;
+    switch ((s32)mode) {
+    case 1:
+        sub_08065158(&middle, RES_ID(0x500CB), 0, -1, 0);
+        sub_08000AF0(0x15, middle.pal + 0x1C0, 1);
+        slide1 = 0x77;
+        slide0 = 0x77;
+        break;
+    case 2:
+        sub_08065158(&right, RES_ID(0x500CA), 0, -1, 0);
+        sub_08000AF0(0x15, right.pal + 0x1C0, 1);
+        slide2 = 0x77;
+        slide0 = 0x77;
+        break;
+    case 0:
+        sub_08065158(&left, RES_ID(0x500CC), 0, -1, 0);
+        sub_08065158(&middle, RES_ID(0x500CB), 0, -1, 0);
+        sub_08065158(&right, RES_ID(0x500CA), 0, -1, 0);
+        sub_08000AF0(0x14, left.pal + 0x1C0, 1);
+        sub_08000AF0(0x15, middle.pal + 0x1C0, 1);
+        sub_08000AF0(0x1E, right.pal + 0x1C0, 1);
+        slide0 = 0x77;
+        slide1 = 0xAE;
+        slide2 = 0x40;
+        break;
+    }
+    left.f2A = 4;
+    middle.f2A = 5;
+    msg = (u8 *)sub_08007290(gUnk_084ECC04[input] | 0x140000);
+    *(u32 *)((u8 *)gUnk_03006440 + 0x28) |= 2;
+    while ((s16)slide0 > 0) {
+        if (sub_0800CDF8() != 0 || sub_080021A8() != 0)
+            goto done;
+        if ((s16)slide0 == 1) slide0 = 0;
+        { s32 sc = slide0 << 16; s32 v = sc >> 16; slide0 = v - (sc >> 17); }
+        if ((s16)slide1 == 1) slide1 = 0;
+        { s32 sc = slide1 << 16; s32 v = sc >> 16; slide1 = v - (sc >> 17); }
+        if ((s16)slide2 == 1) slide2 = 0;
+        { s32 sc = slide2 << 16; s32 v = sc >> 16; slide2 = v - (sc >> 17); }
+        switch ((s32)mode) {
+        case 1:
+            sub_08065230(&middle, (s16)slide1 + 0xB9, 0x88, 0, 0);
+            sub_08000AF0(0x15, middle.pal + 0x1C0, 1);
+            break;
+        case 2:
+            sub_08065230(&right, (s16)slide2 + 0xB9, 0x88, 0, 0);
+            sub_08000AF0(0x15, middle.pal + 0x1C0, 1);
+            break;
+        case 0:
+            sub_08000AF0(0x14, left.pal + 0x1C0, 1);
+            sub_08000AF0(0x15, middle.pal + 0x1C0, 1);
+            { register struct Pan83 *r4 asm("r4") = &right; asm("" : "+r"(r4)); rp = r4; }
+            sub_08000AF0(0x1E, rp->pal + 0x1C0, 1);
+            sub_08065230(rp, (s16)slide2 + 0xF0, 0x88, 0, 0);
+            sub_08065230(&middle, (s16)slide1 + 0x82, 0x88, 0, 0);
+            sub_08065230(&left, (s16)slide0 + 0xB9, 0x88, 0, 0);
+            break;
+        }
+        sub_080003F0();
+    }
+    i = 0;
+    str = msg + TEXT_HEADER;
+    goto check2;
+body2:
+        if (sub_0800CDF8() != 0 || sub_080021A8() != 0)
+            goto done;
+        switch ((s32)mode) {
+        case 1:
+            sub_08065230(&middle, 0xB9, 0x88, 0, 0);
+            sub_08000AF0(0x15, middle.pal + 0x1C0, 1);
+            break;
+        case 2:
+            sub_08065230(&right, 0xB9, 0x88, 0, 0);
+            sub_08000AF0(0x15, middle.pal + 0x1C0, 1);
+            break;
+        case 0:
+            sub_08000AF0(0x14, left.pal + 0x1C0, 1);
+            sub_08000AF0(0x15, middle.pal + 0x1C0, 1);
+            sub_08000AF0(0x1E, right.pal + 0x1C0, 1);
+            sub_08065230(&right, 0xF0, 0x88, 0, 0);
+            sub_08065230(&middle, 0x82, 0x88, 0, 0);
+            sub_08065230(&left, 0xB9, 0x88, 0, 0);
+            break;
+        }
+        { TextChar *dst = &text[i]; u32 k = (i + 2) * 2; *dst = *(TextChar *)((u32)msg + k); }
+        text[i + 1] = TEXT_CTRL(0xFD);
+        i++;
+        asm("" : : "r"(str));
+        sub_0801A3D0((u8 *)text, (u16)(0xF - ((u32)sub_0801A638(str) >> 1)), 0x12);
+        sub_080003F0();
+check2:
+    if (i <= (u32)sub_0801A638(str))
+        goto body2;
+    last = i - 1;
+    i = 0;
+    while ((keys83AE8 & 1) == 0) {
+        if (sub_0800CDF8() != 0 || sub_080021A8() != 0)
+            goto done;
+        if (i++ <= 0x1D)
+            on = 1;
+        else if (i > 0x1D)
+            on = 0;
+        if (i > 0x28)
+            i = 0;
+        if (on) {
+            text[last] = 0xFF;
+            text[last + 1] = -3;
+        } else {
+            text[last] = -3;
+        }
+        switch ((s32)mode) {
+        case 1:
+            sub_08065230(&middle, 0xB9, 0x88, 0, 0);
+            sub_08000AF0(0x15, middle.pal + 0x1C0, 1);
+            break;
+        case 2:
+            sub_08065230(&right, 0xB9, 0x88, 0, 0);
+            sub_08000AF0(0x15, middle.pal + 0x1C0, 1);
+            break;
+        case 0:
+            sub_08000AF0(0x14, left.pal + 0x1C0, 1);
+            sub_08000AF0(0x15, middle.pal + 0x1C0, 1);
+            sub_08000AF0(0x1E, right.pal + 0x1C0, 1);
+            sub_08065230(&right, 0xF0, 0x88, 0, 0);
+            sub_08065230(&middle, 0x82, 0x88, 0, 0);
+            sub_08065230(&left, 0xB9, 0x88, 0, 0);
+            break;
+        }
+        asm("" : : "r"(str));
+        sub_0801A3D0((u8 *)text, (u16)(0xF - ((u32)sub_0801A638(str) >> 1)), 0x12);
+        sub_080003F0();
+    }
+    slide0 = 0;
+    slide1 = 0;
+    slide2 = 0;
+    sub_0805865C(0xF);
+    switch ((s32)mode) {
+    case 1:
+        do {
+            if (sub_0800CDF8() != 0 || sub_080021A8() != 0)
+                goto done;
+            { s32 v = (s16)slide1; slide1 = v - ((v - 0x77) >> 1); }
+            sub_08000AF0(0x15, middle.pal + 0x1C0, 1);
+            sub_08065230(&middle, (s16)slide1 + 0xB9, 0x88, 0, 0);
+            sub_080003F0();
+        } while ((s16)slide1 != 0x77);
+        break;
+    case 2:
+        do {
+            if (sub_0800CDF8() != 0 || sub_080021A8() != 0)
+                goto done;
+            { s32 v = (s16)slide2; slide2 = v - ((v - 0x77) >> 1); }
+            sub_08000AF0(0x15, right.pal + 0x1C0, 1);
+            sub_08065230(&right, (s16)slide2 + 0xB9, 0x88, 0, 0);
+            sub_080003F0();
+        } while ((s16)slide2 != 0x77);
+        break;
+    case 0:
+        {
+            s32 d;
+        again:
+            if (sub_0800CDF8() != 0 || (zr = sub_080021A8()) != 0)
+                goto done;
+            { s32 v = (s16)slide0; slide0 = v - ((v - 0x77) >> 1); }
+            { s32 v = (s16)slide1; slide1 = v - ((v - 0xAE) >> 1); }
+            { s32 v = (s16)slide2; slide2 = v - ((v - 0x40) >> 1); }
+            d = (s16)slide0 - 0x77;
+            if (d < 0) d = -d;
+            if (d == 1) slide0 = 0x77;
+            d = (s16)slide1 - 0xAE;
+            if (d < 0) d = -d;
+            if (d == 1) slide1 = 0xAE;
+            d = (s16)slide2 - 0x40;
+            if (d < 0) d = -d;
+            if (d == 1) slide2 = 0x40;
+            sub_08000AF0(0x14, left.pal + 0x1C0, 1);
+            sub_08000AF0(0x15, middle.pal + 0x1C0, 1);
+            sub_08000AF0(0x1E, right.pal + 0x1C0, 1);
+            e2 = (s16)slide2;
+            sub_08065230(&right, e2 + 0xF0, 0x88, 0, zr);
+            e1 = (s16)slide1;
+            sub_08065230(&middle, e1 + 0x82, 0x88, 0, zr);
+            e0 = (s16)slide0;
+            sub_08065230(&left, e0 + 0xB9, 0x88, 0, zr);
+            asm("" : : "r"(e2));
+            sub_080003F0();
+            if (e0 != 0x77 || e1 != 0xAE || e2 != 0x40)
+                goto again;
+        }
+        break;
+    }
+    sub_080003F0();
+    sub_080003F0();
+done:
+    *(u32 *)((u8 *)gUnk_03006440 + 0x28) &= ~2;
+#else
     u32 param_1 = input;
     /* Preserve the original 208-byte frame, including its outgoing argument. */
     extern u32 gUnk_084ECC04[];
@@ -6869,6 +7093,7 @@ phase1Yield:
 LAB_080841de:
   *(u32 *)(*(int *)((u32)&gUnk_03006440) + 0x28) = *(u32 *)(*(int *)((u32)&gUnk_03006440) + 0x28) & 0xfffffffd;
   return;
+#endif
 }
 /* [ClassifyThreeItemSubtypePattern] r0 points to three16-byte item records. Requires unsigned kind halfwords
  * at+0/+16/+32 all9 or returns0. Reads subtype halfwords+2/+18/+34 and returns a pure ordered-pattern
