@@ -1095,6 +1095,338 @@ static inline s32 wait5778(struct Ply5778 *p, u32 n)
  * cumulatively adds 0x18 to attack byte+A9 on successful rolls. */
 void sub_08075778(struct Arg5778 *arg)
 {
+#ifdef REGION_USA
+    struct Spr5778 spr;
+    u8 atk[ITEM_FIELD(0xC4)];
+    s16 dx, dy;
+    u16 frame, timer;
+    u16 ang;
+    struct Pos5778 pos;
+    struct Pos5778 opos;
+    struct Box5778 box;
+    struct Box5778 box2;
+    struct Ene5778 *e;
+    u16 target;
+    u32 lo;
+    u32 serial;
+    u32 kind;
+    s32 x, y;
+    u32 n;
+    s32 iter;
+    u32 dirIdx;
+    u16 local;
+    u32 slot;
+    s32 power;
+    u32 big;
+    u32 who;
+    struct Ply5778 *p;
+    struct Ply5778 *q;
+    struct Ene5778 *e2;
+    u32 d;
+    u16 j;
+    u32 cnt;
+    s32 t;
+    s32 hit;
+    s32 ok;
+    u8 c;
+    u32 shade;
+    s32 sx, sy;
+    s32 spd;
+    u32 bit1;
+
+    spd = 45;
+    local = sub_080020F4();
+    target = arg->target;
+    who = arg->who;
+    slot = arg->slot;
+    kind = (u8)arg->flags;
+    n = arg->count;
+    ok = 0;
+    bit1 = 1;
+    timer = 0;
+    frame = 0;
+    big = (u32)-(arg->flags & 0x8000) >> 31;
+    init5778(&spr, RES_ID(0x5001E), 0, -1, 0);
+    spr.f20 = arg->who;
+    p = &p5778[who];
+    x = (p->entity->xRaw >> 4) << 8;
+    y = (u32)(p->entity->yRaw << 20) >> 12;
+    dirIdx = ((u8 *)p->entity)[3] >> 4;
+    lo = (u32)(((u8 *)p->entity)[0] << 28) >> 28;
+    if (who == local) {
+        serial = (u16)p->serial;
+        {
+            void *src = tmpl5778();
+            memcpy(atk, src, ITEM_FIELD(0xC4));
+        }
+        if (*(u16 *)(atk + ITEM_FIELD(0xBC)) == 0) {
+            u8 *b = inv5778;
+            b += *(u16 *)(b + SAVE_FIELD(0x68)) * 16;
+            *(u16 *)(atk + ITEM_FIELD(0xBC)) = b[SAVE_FIELD(0x77)];
+        }
+        if (kind != 0)
+            power = p->power * 3;
+        else
+            power = p->power;
+    }
+    if (target > 3) {
+        for (j = 0; j <= 4; j++) {
+            if (e5778Mask & (bit1 << j)) {
+                e = &e5778Base[j];
+                if (e->state != 11 && e->f2 == target)
+                    break;
+            }
+        }
+        if (j > 4)
+            target = 0xFFFF;
+    } else {
+        cnt = sub_08002164();
+        for (j = 0; j < cnt && (q = &p5778[j])->id != target; j++)
+            ;
+        if (j >= cnt || target == who)
+            target = 0xFFFF;
+    }
+    if (target != 0xFFFF) {
+        if (target > 3) {
+            dx = (e->x - x) >> 8;
+            dy = (e->y - y) >> 8;
+            d = (u16)atan5778(dx, dy) >> 8;
+            t = (u8)d;
+            if (t > 0x80)
+                d = (u16)(t - 0x100);
+            ang = d;
+            {
+                s16 sa = ang;
+                if (sa < 0)
+                    ang = sa + 0x100;
+            }
+            {
+                s16 sb = ang;
+                if (sb > 0x100)
+                    ang = sb - 0x100;
+            }
+        } else {
+            dx = (p5778[target].entity->xRaw >> 4) - (x >> 8);
+            dy = ((u32)(p5778[target].entity->yRaw << 20) >> 20) - (y >> 8);
+            d = (u16)atan5778(dx, dy) >> 8;
+            t = (u8)d;
+            if (t > 0x80)
+                d = (u16)(t - 0x100);
+            ang = d;
+            {
+                s16 sa = ang;
+                if (sa < 0)
+                    ang = sa + 0x100;
+            }
+            {
+                s16 sb = ang;
+                if (sb > 0x100)
+                    ang = sb - 0x100;
+            }
+        }
+    } else {
+        ang = dir5778[((u8 *)p->entity)[3] >> 4];
+    }
+    {
+        /* FAKE: an empty value held in r4 across the target check keeps r4 out of the reload
+           rotation there (the ROM reloads target into r6 and arg into r0). */
+        register u32 z asm("r4");
+        asm("" : "=r"(z));
+        if (target == 0xFFFF)
+            target = arg->target;
+        asm("" : : "r"(z));
+    }
+    x += move5778(sin5778[(s16)ang + 0x40] * 2, spd);
+    y += move5778(sin5778[(s16)ang] * 2, spd);
+    if (wait5778(p, 1))
+        goto end;
+    if (p->state != 13 && !sub_0800CCCC() && !sub_0800CD34())
+        sub_0805865C(0x17);
+    if (who == local)
+        pre5778(&p5778[who]);
+    iter = (s32)(n * 17) / 10 + 9;
+    while (iter-- != 0 && !sub_08056E90() && p->state != 11 && p->state != 12 && !sub_0800D11C()) {
+        hit = 0;
+        pos.x = x;
+        pos.y = y;
+        box.w = 8;
+        box.h = 8;
+        if (target <= 3) {
+            box2.w = 0x10;
+            box2.h = 0x10;
+            cnt = sub_08002164();
+            for (j = 0; j < cnt; j++) {
+                if (who == j)
+                    continue;
+                if (sub_0800CDF8())
+                    break;
+                q = &p5778[j];
+                if (q->team == p->team || q->team == 0)
+                    continue;
+                if (sub_0800CD8C())
+                    break;
+                if ((u32)(((u8 *)q->entity)[0] << 28) >> 28 == 14)
+                    continue;
+                opos.x = (q->entity->xRaw >> 4) << 8;
+                opos.y = (u32)(q->entity->yRaw << 20) >> 12;
+                if (!test5778(&pos, &opos, &box, &box2))
+                    continue;
+                if (q->state != 11 && q->hist[who] != serial && !(q->flags & 0x2000))
+                    ok = 1;
+                else
+                    ok = 0;
+                if (!ok)
+                    continue;
+                if (roll5778(power, q->power)) {
+                    if (big) {
+                        atk[ITEM_FIELD(0xA9)] += 0x18;
+                        sub_08022100(q->id);
+                        p->flags |= 0x200000;
+                    }
+                    if (who == local) {
+                        u16 s = p->state;
+                        u16 t;
+                        p->state = lo;
+                        t = p->f26;
+                        p->f26 = kind;
+                        hitP5778(p, q, atk, 0);
+                        p->state = s;
+                        p->f26 = t;
+                        q->hist[p->id] = serial;
+                        sub_0805865C(0x1A);
+                    }
+                    if (big)
+                        p->flags &= ~0x200000;
+                } else if (!(sub_0800086C() & 1)) {
+                    if (who == local) {
+                        u16 s = p->state;
+                        u16 t;
+                        p->state = lo;
+                        t = p->f26;
+                        p->f26 = kind;
+                        hitP5778(p, q, atk, 1);
+                        sub_0805865C(0x1A);
+                        p->state = s;
+                        p->f26 = t;
+                        q->hist[p->id] = serial;
+                    }
+                } else if (who == sub_080020F4()) {
+                    sub_080223F4(q->x, q->y);
+                    q->hist[p->id] = serial;
+                    if (!sub_0800CCCC() && !sub_0800CD34())
+                        sub_0805865C(0x55);
+                }
+                hit = 1;
+            }
+        } else {
+            for (j = 0; j <= 4 && !hit; j++) {
+                if (!(e5778Mask & (1 << j)))
+                    continue;
+                e2 = &e5778Base[j];
+                if (sub_0800CD8C())
+                    break;
+                if (sub_0800CDF8())
+                    break;
+                if (e2->team == p->team || e2->team == 0)
+                    continue;
+                box2.w = e2->w;
+                box2.h = e2->h;
+                if (!test5778(&pos, &e2->x, &box, &box2))
+                    continue;
+                {
+                    u16 st = e2->state;
+                    ok = 0;
+                    if (st != 11)
+                        ok = e2->serial != serial;
+                }
+                if (!ok)
+                    continue;
+                if (roll5778(power, e2->power)) {
+                    if (big) {
+                        atk[ITEM_FIELD(0xA9)] += 0x18;
+                        sub_08022100(e2->id + 4);
+                        p->flags |= 0x200000;
+                    }
+                    if (who == sub_080020F4()) {
+                        u16 s = p->state;
+                        u16 t;
+                        p->state = lo;
+                        t = p->f26;
+                        p->f26 = kind;
+                        hitE5778(p, e2, atk, 0);
+                        sub_0805865C(0x1A);
+                        p->state = s;
+                        p->f26 = t;
+                        e2->owner = local;
+                        e2->hitMask |= 1 << local;
+                    }
+                    if (big)
+                        p->flags &= ~0x200000;
+                } else {
+                    /* FAKE: the call result stays live in r0 (a hard reg), so reload copies the
+                       constant 1 (r7) into the and destination instead of the call result. */
+                    register u32 r asm("r0") = sub_0800086C();
+                    u32 b = r & 1;
+                    asm("" : : "r"(r));
+                    if (!b) {
+                        if (who == sub_080020F4()) {
+                            u16 s = p->state;
+                            u16 t;
+                            p->state = lo;
+                            t = p->f26;
+                            p->f26 = kind;
+                            hitE5778(p, e2, atk, 1);
+                            sub_0805865C(0x1A);
+                            p->state = s;
+                            p->f26 = t;
+                            e2->owner = local;
+                            e2->hitMask |= 1 << local;
+                        }
+                    } else if (who == sub_080020F4()) {
+                        sub_080223F4(e2->x, e2->y);
+                        e2->serial = serial;
+                        if (!sub_0800CCCC() && !sub_0800CD34())
+                            sub_0805865C(0x55);
+                    }
+                }
+                asm("" : : "g"(bit1));
+                hit = 1;
+                break;
+            }
+        }
+        if (who == local && wall5778(&pos, &box))
+            hit = 1;
+        if (hit)
+            break;
+        c = sub_0800AE50(x, y, 0);
+        if ((c & 0xF) && !(c & 0x10))
+            break;
+        /* FAKE: c stays live past the 0x10 test, so regmove ties that and to the constant. */
+        asm("" : : "r"(c));
+        x += move5778(sin5778[(s16)ang + 0x40], spd);
+        y += move5778(sin5778[(s16)ang], spd);
+        if (!sub_0800CC98() && !sub_0800CD8C() && !sub_0800CCCC()) {
+            pos5778((s16)(shade = x >> 8), (s16)(sy = y >> 8), &dx, &dy, 0x30, 0);
+            shade = (u8)sub_0800BC44(shade, sy, 0);
+            d = dirIdx;
+            /* FAKE: c (a global pseudo) holds the mode bit so d gets no r1 preference from the
+               step argument; otherwise ang inherits it at `ang = d` and takes r1 instead of r3. */
+            c = 0x40;
+            step5778(&spr, c | d, &frame, &timer, 1);
+            if (gUnk_03003170.curLevel == 4 && sub_0800CDC0())
+                shade = 0;
+            if (sub_0800CB9C()) {
+                if ((flags5778 & 1) == (who & 1))
+                    draw5778(&spr, dx + offX5778[(s16)d][0], dy + offX5778[(s16)d][1], (s16)d + 0x40, frame, shade);
+            } else {
+                draw5778(&spr, dx + offX5778[(s16)d][0], dy + offX5778[(s16)d][1], (s16)d + 0x40, frame, shade);
+            }
+        }
+        sub_080003F0();
+    }
+end:
+    m5778[who] &= ~(1 << slot);
+#else
     struct Spr5778 spr;
     u8 atk[0xC4];
     s16 dx, dy;
@@ -1425,6 +1757,7 @@ void sub_08075778(struct Arg5778 *arg)
     }
 end:
     m5778[who] &= ~(1 << slot);
+#endif
 }
 struct Task60E8 { u32 f0, f4, f8, fC, f10, f14, f18, f1C, f20, f24; };
 struct Info60E8 { u32 who, i, a, pad, c, b; };
