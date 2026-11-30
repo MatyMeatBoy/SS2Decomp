@@ -10149,6 +10149,117 @@ extern void fade087A5C(u32, u32, u32, u16, u16, u32) asm("sub_0800903C");
  * rows12,14,16,18; mode1 first2 on16,18; mode2 all8 on2..16. Other modes draw no text. */
 void sub_08087A5C(u32 msg, u32 arg1)
 {
+#ifdef REGION_USA
+    TextChar lines[8][32];
+    u32 mode;
+    s16 a;
+    s16 b;
+    u32 hi;
+    u32 row, col;
+    TextChar *s;
+    TextChar *d;
+    u8 *base;
+    u8 *name;
+    u8 *name0;
+    u32 ff, fd;
+    u32 c;
+    u32 t;
+    u32 code;
+
+    row = 0;
+    hi = arg1 >> 16;
+    for (; row <= 7; row++)
+        for (col = 0; col <= 0x1F; col++)
+            lines[row][col] = TEXT_CTRL(0xFD);
+    s = (TextChar *)((u8 *)sub_08007290(msg | 0x140000) + TEXT_HEADER);
+    row = 0;
+    col = 0;
+    if (*s != TEXT_CTRL(0xFD)) {
+        ff = 0xFFFF; asm("" : "+r"(ff));
+        fd = 0xFFFD;
+        base = (u8 *)gUnk_03003CE0;
+        name0 = base + 2; asm("" : "+r"(name0));
+        do {
+            c = *s;
+            code = c;asm("" : "+r"(code));
+            if (code == ff) {
+                lines[row][col] = fd;
+                row++;
+                col = 0;
+            } else if (code == TEXT_CTRL(0xFE)) {
+                lines[row][col] = fd;
+                row++;
+                col = 0;
+                s += 2;
+            } else if (code == TEXT_CTRL(0xF6)) {
+                d = (TextChar *)((u8 *)lines + (col * 2 + row * 64));
+                if ((t = (*d = *(TextChar *)(col * 2 + (u32)(name0)))) != 0 && t != fd) {
+                    col++;
+                    s--;
+                }
+            } else if (code == TEXT_CTRL(0xF4)) {
+                d = (TextChar *)((u8 *)lines + (col * 2 + row * 64));
+                name = base + 0x15a;
+                if ((t = (*d = *(TextChar *)(col * 2 + (u32)name))) != 0 && t != fd) {
+                    col++;
+                    s--;
+                }
+            } else if (code == TEXT_CTRL(0xF3)) {
+                d = (TextChar *)((u8 *)lines + (col * 2 + row * 64));
+                name = base + 0x2b2;
+                if ((t = (*d = *(TextChar *)(col * 2 + (u32)name))) != 0 && t != fd) {
+                    col++;
+                    s--;
+                }
+            } else if (code == TEXT_CTRL(0xF2)) {
+                d = (TextChar *)((u8 *)lines + (col * 2 + row * 64));
+                name = base + 0x40a;
+                if ((t = (*d = *(TextChar *)(col * 2 + (u32)name))) != 0 && t != fd) {
+                    col++;
+                    s--;
+                }
+            } else {
+                lines[row][col] = c;
+                col++;
+            }
+            s++;
+        } while (*s != fd);
+    }
+    lines[row][col] = TEXT_CTRL(0xFD);
+    mode = hi;
+    arg1 &= 0xFFFF;
+    a = 0;
+    b = 16;
+    while (--arg1 != -1) {
+        fade087A5C(1, 0x3F, 1, a, b, 0);
+        if (gUnk_03002344 & 0xF) {
+            if ((s16)++a > 15)
+                a = 16;
+            if ((s16)--b <= 0)
+                b = 0;
+        }
+        switch (mode) {
+        case 0:
+            text087A5C((u8 *)lines[0], (u16)(15 - ((u32)sub_0801A638((u8 *)lines[0]) >> 1)), 12);
+            text087A5C((u8 *)lines[1], (u16)(15 - ((u32)sub_0801A638((u8 *)lines[1]) >> 1)), 14);
+            text087A5C((u8 *)lines[2], (u16)(15 - ((u32)sub_0801A638((u8 *)lines[2]) >> 1)), 16);
+            text087A5C((u8 *)lines[3], (u16)(15 - ((u32)sub_0801A638((u8 *)lines[3]) >> 1)), 18);
+            break;
+        case 1:
+            text087A5C((u8 *)lines[0], (u16)(15 - ((u32)sub_0801A638((u8 *)lines[0]) >> 1)), 16);
+            text087A5C((u8 *)lines[1], (u16)(15 - ((u32)sub_0801A638((u8 *)lines[1]) >> 1)), 18);
+            break;
+        case 2:
+            for (row = 0; row <= 7; row++)
+                text087A5C((u8 *)lines[row], (u16)(15 - ((u32)sub_0801A638((u8 *)lines[row]) >> 1)), (u16)(row * 2 + 2));
+            break;
+        }
+        if (sub_080021A8() != 0 || sub_0801AAF8() != 0)
+            break;
+        sub_080003F0();
+    }
+    close087A5C(0, 0x14);
+#else
     u8 lines[8][32];
     s16 a;
     s16 b;
@@ -10253,4 +10364,5 @@ void sub_08087A5C(u32 msg, u32 arg1)
         sub_080003F0();
     }
     close087A5C(0, 0x14);
+#endif
 }
