@@ -3003,11 +3003,15 @@ void sub_0806CDF0(void *arg0)
       }
       if (sp1C == temp_r0)
       {
+#ifdef REGION_USA
+        temp_r0_6 = (var_r9->fC4 += t71Heal[temp_r2]);
+#else
         {
           u16 *hp = &var_r9->fC4;
           temp_r0_6 = t71Heal[temp_r2] + (var_r5_2 = *hp);
         }
         var_r9->fC4 = temp_r0_6;
+#endif
         if (((s32) ((s16) temp_r0_6)) > ((s32) ((s16) var_r9->f62)))
         {
           var_r9->fC4 = (u16) var_r9->f62;
@@ -3100,7 +3104,7 @@ void sub_0806CDF0(void *arg0)
               if (((u32) temp_r2) > 6U)
               {
                 var_r1_2 = var_r6->f62;
-                var_r0_6 = (((u8 *) var_r6) + 0x62) + 0x62;
+                var_r0_6 = (((u8 *) var_r6) + PLAYER_FIELD(0x62)) + (PLAYER_FIELD(0xC4) - PLAYER_FIELD(0x62));
               }
               else
               {
