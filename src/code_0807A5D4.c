@@ -7304,6 +7304,551 @@ u32 sub_08084200(const u8 *arg0)
  * with an inherited r9 path for unsupported kinds. */
 void sub_0808441C(u16 *param_1, u32 *param_2)
 {
+#ifdef REGION_USA
+    struct Triple8441C { u32 a, b, c; };
+    struct Pair8441C { u16 type, subtype; };
+    extern const struct Pair8441C table8441C_084EC1E0[][14] asm("gUnk_084EC1E0");
+    extern const struct Pair8441C table8441C_084EC288[][14] asm("gUnk_084EC288");
+    extern const struct Pair8441C table8441C_084EC330[][14] asm("gUnk_084EC330");
+    extern const struct Pair8441C table8441C_084EC3D8[][14] asm("gUnk_084EC3D8");
+    extern const struct Pair8441C table8441C_084EC480[][8] asm("gUnk_084EC480");
+    extern const struct Pair8441C table8441C_084EC4E0[][8] asm("gUnk_084EC4E0");
+    extern const struct Pair8441C table8441C_084EC540[][8] asm("gUnk_084EC540");
+    extern const struct Pair8441C table8441C_084EC5A0[][8] asm("gUnk_084EC5A0");
+    extern const struct Pair8441C table8441C_084EC600[][8] asm("gUnk_084EC600");
+    extern const struct Pair8441C table8441C_084EC660[][8] asm("gUnk_084EC660");
+    extern const struct Pair8441C table8441C_084EC6C0[] asm("gUnk_084EC6C0");
+    extern const struct Pair8441C table8441C_084EC6E4[] asm("gUnk_084EC6E4");
+    extern const struct Pair8441C table8441C_084EC708[] asm("gUnk_084EC708");
+    extern const struct Pair8441C table8441C_084EC72C[] asm("gUnk_084EC72C");
+    extern const struct Pair8441C table8441C_084EC750[] asm("gUnk_084EC750");
+    extern const struct Pair8441C table8441C_084EC774[] asm("gUnk_084EC774");
+    extern const struct Pair8441C table8441C_084EC798[] asm("gUnk_084EC798");
+    extern const struct Pair8441C table8441C_084EC7BC[] asm("gUnk_084EC7BC");
+    extern const struct Pair8441C table8441C_084EC7E0[] asm("gUnk_084EC7E0");
+    extern const struct Pair8441C table8441C_084EC804[] asm("gUnk_084EC804");
+    extern const struct Pair8441C table8441C_084EC828[] asm("gUnk_084EC828");
+    extern const struct Pair8441C table8441C_084EC84C[] asm("gUnk_084EC84C");
+    extern const struct Pair8441C table8441C_084EC870[][4] asm("gUnk_084EC870");
+    extern const struct Pair8441C table8441C_084EC8B0[][4] asm("gUnk_084EC8B0");
+    extern const struct Triple8441C table8441C_084EC8F0[] asm("gUnk_084EC8F0");
+    extern const struct Triple8441C table8441C_084EC920[] asm("gUnk_084EC920");
+    extern const u32 table8441C_084EC950[][4] asm("gUnk_084EC950");
+    extern const u32 table8441C_084EC9A0[][4] asm("gUnk_084EC9A0");
+    extern const u32 table8441C_084EC9F0[][4] asm("gUnk_084EC9F0");
+    extern const u32 table8441C_084ECA40[][4] asm("gUnk_084ECA40");
+    extern const u32 table8441C_084ECA90[][4] asm("gUnk_084ECA90");
+    extern const u32 table8441C_084ECAE0[][4] asm("gUnk_084ECAE0");
+    extern const u32 table8441C_084ECB30[] asm("gUnk_084ECB30");
+    extern const u32 table8441C_084ECB84[] asm("gUnk_084ECB84");
+    extern u32 sub_0805AE94(const void *);
+    extern void *copy8441C(void *, const void *, u32) asm("memcpy");
+    extern u32 sub_08084200(const u8 *);
+    struct Record8441C { u16 type, subtype, value; u8 byte6, byte7; u32 word8, wordC; };
+    struct Prop0x188 { u8 p[0x188]; u16 e[3][2]; };
+    struct Prop0x180 { u8 p[0x180]; u16 e[3][2]; };
+    struct Prop0x184 { u8 p[0x184]; u16 e[3][2]; };
+    struct SA { u8 p[SAVE_FIELD(0x790)]; struct Record8441C r[1]; };
+    struct SB { u8 p[SAVE_FIELD(0x850)]; struct Record8441C r[1]; };
+    struct Record8441C rec[4];
+    u32 weights[3];
+    u32 tmp[4];
+    struct Record8441C *out, *rec1, *rec2;
+    u8 *recA, *recB, *recC, *recD;
+    u32 a, b, n, m, attr, v, v1, v2;
+    u8 *q;
+    s32 chance;
+
+    {
+        struct Record8441C *init;
+        u32 zb;
+        b = 0;
+        init = &rec[3];
+        zb = 0;
+        init->type = b;
+        init->subtype = b;
+        init->byte6 = zb;
+        init->byte7 = zb;
+        init->value = b;
+        a = 0;
+        out = init;
+    }
+    rec1 = &rec[1];
+    rec2 = &rec[2];
+    do { u8 *bytes = (u8 *)&rec[3].value; u32 zero = 0; bytes[a] = zero; a++; } while (a <= 0xB);
+    a = (u32)sub_080008C8() % 3;
+    rec[0] = ((struct Record8441C *)param_1)[a];
+    do { b = (u32)sub_080008C8() % 3; asm("" : : "r"(a), "r"(a), "r"(a), "r"(a), "r"(a), "r"(a), "r"(a), "r"(a), "r"(a), "r"(a)); asm("" : : "r"(b), "r"(b), "r"(b), "r"(b), "r"(b), "r"(b), "r"(b), "r"(b)); asm("" : : "r"(b), "r"(b), "r"(b), "r"(b), "r"(b), "r"(b), "r"(b), "r"(b)); asm("" : : "r"(b), "r"(b), "r"(b), "r"(b), "r"(b), "r"(b), "r"(b), "r"(b)); } while (a == b);
+    (*rec1) = ((struct Record8441C *)param_1)[b];
+    do { n = (u32)sub_080008C8() % 3; } while (a == n || b == n);
+    (*rec2) = ((struct Record8441C *)param_1)[n];
+    b = sub_08084200((u8 *)param_1);
+    if (b == 0) goto ordinary;
+    if (((u32)sub_080008C8() & 0xFFFF) > *(u32 *)((u32)gUnk_030034E0 + SAVE_FIELD(0x6C))) goto ordinary;
+    n = ((struct Record8441C *)param_1)[0].value + ((struct Record8441C *)param_1)[1].value + ((struct Record8441C *)param_1)[2].value;
+    if (n <= 99) goto low;
+    if (n - 100 <= 199) n = 0;
+    else if (n - 300 <= 199) n = 1;
+    else n = 2;
+    switch (b) {
+    case 1:
+        a = (u32)sub_080008C8() % 14;
+        out->type = table8441C_084EC1E0[n][a].type;
+        out->subtype = table8441C_084EC1E0[n][a].subtype;
+        goto finalize;
+    case 2:
+        a = (u32)sub_080008C8() % 14;
+        out->type = table8441C_084EC288[n][a].type;
+        out->subtype = table8441C_084EC288[n][a].subtype;
+        goto finalize;
+    case 3:
+        a = (u32)sub_080008C8() % 14;
+        out->type = table8441C_084EC330[n][a].type;
+        out->subtype = table8441C_084EC330[n][a].subtype;
+        goto finalize;
+    case 4:
+        a = (u32)sub_080008C8() % 14;
+        out->type = table8441C_084EC3D8[n][a].type;
+        out->subtype = table8441C_084EC3D8[n][a].subtype;
+        goto finalize;
+    case 5:
+        a = (u32)sub_080008C8() & 7;
+        out->type = table8441C_084EC480[n][a].type;
+        out->subtype = table8441C_084EC480[n][a].subtype;
+        goto finalize;
+    case 6:
+        a = (u32)sub_080008C8() & 7;
+        out->type = table8441C_084EC4E0[n][a].type;
+        out->subtype = table8441C_084EC4E0[n][a].subtype;
+        goto finalize;
+    case 7:
+        a = (u32)sub_080008C8() & 7;
+        out->type = table8441C_084EC540[n][a].type;
+        out->subtype = table8441C_084EC540[n][a].subtype;
+        goto finalize;
+    case 8:
+        a = (u32)sub_080008C8() & 7;
+        out->type = table8441C_084EC5A0[n][a].type;
+        out->subtype = table8441C_084EC5A0[n][a].subtype;
+        goto finalize;
+    case 9:
+        a = (u32)sub_080008C8() & 7;
+        out->type = table8441C_084EC600[n][a].type;
+        out->subtype = table8441C_084EC600[n][a].subtype;
+        goto finalize;
+    case 10:
+        a = (u32)sub_080008C8() & 7;
+        out->type = table8441C_084EC660[n][a].type;
+        out->subtype = table8441C_084EC660[n][a].subtype;
+        goto finalize;
+    case 11:
+        a = (u32)sub_080008C8() % 3;
+        out->type = table8441C_084EC6C0[n * 3 + a].type;
+        out->subtype = table8441C_084EC6C0[n * 3 + a].subtype;
+        goto finalize;
+    case 12:
+        a = (u32)sub_080008C8() % 3;
+        out->type = table8441C_084EC6E4[n * 3 + a].type;
+        out->subtype = table8441C_084EC6E4[n * 3 + a].subtype;
+        goto finalize;
+    case 13:
+        a = (u32)sub_080008C8() % 3;
+        out->type = table8441C_084EC708[n * 3 + a].type;
+        out->subtype = table8441C_084EC708[n * 3 + a].subtype;
+        goto finalize;
+    case 14:
+        a = (u32)sub_080008C8() % 3;
+        out->type = table8441C_084EC72C[n * 3 + a].type;
+        out->subtype = table8441C_084EC72C[n * 3 + a].subtype;
+        goto finalize;
+    case 15:
+        a = (u32)sub_080008C8() % 3;
+        out->type = table8441C_084EC750[n * 3 + a].type;
+        out->subtype = table8441C_084EC750[n * 3 + a].subtype;
+        goto finalize;
+    case 16:
+        a = (u32)sub_080008C8() % 3;
+        out->type = table8441C_084EC774[n * 3 + a].type;
+        out->subtype = table8441C_084EC774[n * 3 + a].subtype;
+        goto finalize;
+    case 17:
+        a = (u32)sub_080008C8() % 3;
+        out->type = table8441C_084EC798[n * 3 + a].type;
+        out->subtype = table8441C_084EC798[n * 3 + a].subtype;
+        goto finalize;
+    case 18:
+        a = (u32)sub_080008C8() % 3;
+        out->type = table8441C_084EC7BC[n * 3 + a].type;
+        out->subtype = table8441C_084EC7BC[n * 3 + a].subtype;
+        goto finalize;
+    case 19:
+        a = (u32)sub_080008C8() % 3;
+        out->type = table8441C_084EC7E0[n * 3 + a].type;
+        out->subtype = table8441C_084EC7E0[n * 3 + a].subtype;
+        goto finalize;
+    case 20:
+        a = (u32)sub_080008C8() % 3;
+        out->type = table8441C_084EC804[n * 3 + a].type;
+        out->subtype = table8441C_084EC804[n * 3 + a].subtype;
+        goto finalize;
+    case 21:
+        a = (u32)sub_080008C8() % 3;
+        out->type = table8441C_084EC828[n * 3 + a].type;
+        out->subtype = table8441C_084EC828[n * 3 + a].subtype;
+        goto finalize;
+    case 22:
+        a = (u32)sub_080008C8() % 3;
+        out->type = table8441C_084EC84C[n * 3 + a].type;
+        out->subtype = table8441C_084EC84C[n * 3 + a].subtype;
+        goto finalize;
+    case 23:
+        a = (u32)sub_080008C8() & 3;
+        out->type = table8441C_084EC870[n + 1][a].type;
+        out->subtype = table8441C_084EC870[n + 1][a].subtype;
+        goto finalize;
+    case 24:
+        a = (u32)sub_080008C8() & 3;
+        out->type = table8441C_084EC8B0[n + 1][a].type;
+        out->subtype = table8441C_084EC8B0[n + 1][a].subtype;
+        goto finalize;
+    }
+    goto finalize;
+low:
+    switch (b) {
+    case 23:
+        a = (u32)sub_080008C8() & 3;
+        out->type = table8441C_084EC870[0][a].type;
+        out->subtype = table8441C_084EC870[0][a].subtype;
+        goto finalize;
+    case 24:
+        a = (u32)sub_080008C8() & 3;
+        out->type = table8441C_084EC8B0[0][a].type;
+        out->subtype = table8441C_084EC8B0[0][a].subtype;
+        goto finalize;
+    }
+ordinary:
+    switch (rec[0].type) {
+    case 9:
+        switch (rec[0].subtype) {
+        case 3:
+            a = (u32)sub_080008C8() & 3;
+            *(struct Triple8441C *)tmp = table8441C_084EC8F0[a];
+            copy8441C(out, tmp, 16);
+            goto finalize;
+        case 4:
+            a = (u32)sub_080008C8() & 3;
+            *(struct Triple8441C *)tmp = table8441C_084EC920[a];
+            copy8441C(out, tmp, 16);
+            goto third;
+        default:
+        if ((u32)sub_080008C8() & 1) {
+            do {
+                a = (u32)sub_080008C8() % 12;
+                *out = ((struct SA *)gUnk_030034E0)->r[a];
+            } while (out->type == 0);
+            recA = (u8 *)sub_08007290(out->subtype | 0xB0000);
+            if (*(u16 *)(recA + 0x194) != 0) goto finalize;
+            if (*(u16 *)((u8 *)out + 6) != 0) goto finalize;
+            if (*(u16 *)(recA + 0x188) != 0) goto finalize;
+            goto second;
+        } else {
+            struct Record8441C *q = out;
+            do {
+                a = (u32)sub_080008C8() % 12;
+                *q = ((struct SB *)gUnk_030034E0)->r[a];
+            } while (q->type == 0);
+            if (out->type == 3) {
+                recB = (u8 *)sub_08007290(out->subtype | 0xC0000);
+                if ((*(u32 *)((u8 *)out + 4) & 0xFFFFFF) != 0) goto finalize;
+                if (*(u16 *)(recB + 0x180) != 0) goto finalize;
+            } else if (out->type == 4) {
+                recC = (u8 *)sub_08007290(out->subtype | 0xD0000);
+                if ((*(u32 *)((u8 *)out + 4) & 0xFFFFFF) != 0) goto finalize;
+                if (*(u16 *)(recC + 0x180) != 0) goto finalize;
+            } else {
+                recD = (u8 *)sub_08007290(out->subtype | 0xE0000);
+                if ((*(u32 *)((u8 *)out + 4) & 0xFFFFFF) != 0) goto finalize;
+                if (*(u16 *)(recC + 0x180) != 0) goto finalize;
+            }
+        }
+        }
+        goto third;
+    case 2:
+        *out = rec[0];
+        break;
+    case 3: case 4: case 5:
+        *out = rec[0];
+        goto third;
+    }
+second:
+    if (((u32)sub_080008C8() & 0xFFFF) <= *(u32 *)((u32)gUnk_030034E0 + SAVE_FIELD(0x6C))) {
+        struct Record8441C *r1p = rec1;
+        asm("" : "+r"(r1p));
+        switch (r1p->type) {
+        case 9:
+            switch (r1p->subtype) {
+            case 0:
+                a = (u32)sub_080008C8() % 3;
+                attr = 1;
+                if (a == 0) attr = 3;
+                break;
+            case 1:
+                a = (u32)sub_080008C8() & 1;
+                attr = 4;
+                if (a == 0) attr = 2;
+                break;
+            case 2:
+                a = (u32)sub_080008C8() % 3;
+                attr = 6;
+                if (a == 0) attr = 5;
+                break;
+            default:
+                attr = 0;
+                break;
+            }
+            break;
+        case 2:
+            attr = (*rec1).byte7;
+            break;
+        case 3: case 4: case 5:
+            attr = 0;
+            break;
+        }
+        switch (out->type) {
+        case 3: case 4: case 5: out->byte7 = 0; break;
+        default: out->byte7 = attr; break;
+        }
+    }
+third:
+    {
+        u32 limit;
+        u32 r = (u32)sub_080008C8() & 0xFFFF;
+        limit = *(u32 *)((u32)gUnk_030034E0 + SAVE_FIELD(0x6C));
+        b = 0;
+        if (r <= limit) b = 1;
+    }
+    {
+        register u32 off asm("r1");
+        register u32 fl asm("r1");
+        register u32 mk asm("r0");
+        register u32 tv asm("r0");
+        register u16 tvh asm("r0");
+        register const u32 *table asm("r2");
+    switch (out->type) {
+    case 2:
+        recA = (u8 *)sub_08007290(out->subtype | 0xB0000);
+        if (ITEM_KIND(recA) == 9) {
+            switch (rec2->type) {
+            case 9:
+                a = (u32)sub_080008C8() & 3;
+                if (b) {
+                    table = table8441C_084ECA90[0];
+                    off = a * 4;
+                    tv = rec2->subtype;
+                sharedTbl:
+                    tv = tv * 16;
+                    off += tv;
+                    off += (u32)table;
+                    tv = *(u32 *)off;
+                    goto setv;
+                }
+                table = table8441C_084ECAE0[0];
+                off = a * 4;
+                tv = rec2->subtype;
+                asm("" : : "i"(0));
+                goto sharedTbl;
+            case 2: case 3: case 4: case 5:
+                {
+                    u32 v = rec2->value;
+                    if (v == 0) { out->value = v; goto finalize; }
+                    q = (u8 *)sub_08007290((v - 1) | 0x130000);
+                    v = (u16)(*(u16 *)(q + 0x184) & 4);
+                    if (v == 0) { out->value = v; goto finalize; }
+                    out->value = rec2->value;
+                    goto finalize;
+                }
+            }
+        } else {
+            switch (rec2->type) {
+            case 9:
+                a = (u32)sub_080008C8() & 3;
+                if (b) {
+                    table = table8441C_084EC950[0];
+                    off = a * 4;
+                    tv = rec2->subtype;
+                    goto sharedTbl;
+                }
+                table = table8441C_084EC9A0[0];
+                off = a * 4;
+                tv = rec2->subtype;
+                goto sharedTbl;
+            case 2: case 3: case 4: case 5:
+                {
+                    u32 v = rec2->value;
+                    if (v == 0) { out->value = v; goto finalize; }
+                    q = (u8 *)sub_08007290((v - 1) | 0x130000);
+                    v = (u16)(*(u16 *)(q + 0x184) & 8);
+                    if (v == 0) { out->value = v; goto finalize; }
+                    out->value = rec2->value;
+                    goto finalize;
+                }
+            }
+        }
+        goto finalize;
+    case 3: case 4: case 5:
+        switch (rec2->type) {
+        case 9:
+            a = (u32)sub_080008C8() & 3;
+            if (b) {
+                table = table8441C_084EC9F0[0];
+                    off = a * 4;
+                    tv = rec2->subtype;
+                    goto sharedTbl;
+            }
+            table = table8441C_084ECA40[0];
+            off = a * 4;
+            tvh = rec2->subtype;
+            goto sharedTbl;
+        case 2: case 3: case 4: case 5:
+            {
+                register struct Record8441C *p2 asm("r4") = rec2;
+                u32 v;
+                {
+                    u32 v0 = p2->value;
+                    if (v0 == 0) { out->value = v0; goto finalize; }
+                    q = (u8 *)sub_08007290(({ register u32 tag asm("r1") = 0x130000; v0 | tag; }));
+                }
+                if ((u16)(out->type - 3) <= 1) {
+                    u32 v2 = (u16)(*(u16 *)(q + 0x184) & 2);
+                    if (v2 == 0) { out->value = v2; goto finalize; }
+                    out->value = p2->value;
+                    goto finalize;
+                }
+                v = *(u16 *)(q + 0x184) & 1;
+                if (v == 0) { out->value = v; goto finalize; }
+                out->value = rec2->value;
+                goto finalize;
+            }
+        }
+    }
+    goto finalize;
+    setv:
+        out->value = tv;
+    }
+finalize:
+    {
+        for (b = 0; b <= 2; b++) {
+            switch (((struct Record8441C *)param_1)[b].type) {
+            case 9:
+                switch (rec[0].subtype) {
+                case 0: weights[b] = ((struct Record8441C *)param_1)[b].value; weights[b] = weights[b] / 20; break;
+                case 1: weights[b] = ((struct Record8441C *)param_1)[b].value; weights[b] = weights[b] * 8 / 100; break;
+                case 2: weights[b] = ((struct Record8441C *)param_1)[b].value; weights[b] = weights[b] / 10; break;
+                default: weights[b] = ((struct Record8441C *)param_1)[b].value; weights[b] = weights[b] / 100; break;
+                }
+                break;
+            case 2: case 3: case 4: case 5:
+                weights[b] = ((struct Record8441C *)param_1)[b].byte6;
+                break;
+            default:
+                weights[b] = 0;
+                break;
+            }
+        }
+    }
+    m = *(u32 *)((u8 *)param_1 + 0x34);
+    m = m / 10000 + 1;
+    a = ((weights[0] + weights[1] + weights[2] + m) * *(u32 *)((u32)gUnk_030034E0 + SAVE_FIELD(0x6C)) >> 18) + 3;
+    if (a > 19) a = 20;
+    m = (u32)sub_080008C8() % (table8441C_084ECB30[a] + 1);
+    {
+        u32 prev = 0;
+        for (b = 0; b < a; ) {
+            if (prev <= m && m < table8441C_084ECB30[b]) {
+                out->byte6 = b;
+                break;
+            }
+            prev = table8441C_084ECB30[b];
+            b++;
+        }
+    }
+    m = *(u32 *)((u8 *)param_1 + 0x34);
+    m += (u32)sub_080008C8() % 200000;
+    {
+        u32 prev = 0;
+        for (b = 0; b <= 4; ) {
+            if (prev <= m && m < table8441C_084ECB84[b]) {
+                out->byte6 += b;
+                break;
+            }
+            prev = table8441C_084ECB84[b];
+            b++;
+        }
+    }
+    if (out->type == 2) {
+        recA = (u8 *)sub_08007290(out->subtype | 0xB0000);
+        if (ITEM_KIND(recA) == 9) out->byte6 = 0;
+    }
+    if (out->byte6 > 19) out->byte6 = 20;
+    switch (out->type) {
+    case 2:
+        a = 0;
+        if (*(u16 *)(recA + 0x188) != 0) goto clearIdx;
+    scan2:
+        a++;
+        if (a > 2) goto copy;
+        if (({ u32 o4 = a * 4; u8 *pp = recA; asm("" : "+r"(o4)); *(u16 *)(pp + o4 + 0x188); }) == 0) goto scan2;
+        goto clearZero;
+    case 3:
+        a = 0;
+        if (*(u16 *)(recB + 0x180) != 0) goto clearIdx;
+    scan3:
+        a++;
+        if (a > 2) goto copy;
+        if (({ u32 o4 = a * 4; u8 *pp = recB; asm("" : "+r"(o4)); *(u16 *)(pp + o4 + 0x180); }) == 0) goto scan3;
+        goto clearZero;
+    case 4:
+        a = 0;
+        if (*(u16 *)(recC + 0x180) != 0) goto clearIdx;
+    scan4:
+        a++;
+        if (a > 2) goto copy;
+        if (({ u32 o4 = a * 4; u8 *pp = recC; asm("" : "+r"(o4)); *(u16 *)(pp + o4 + 0x180); }) == 0) goto scan4;
+        goto clearZero;
+    case 5:
+        a = 0;
+        if (*(u16 *)(recD + 0x184) == 0) goto scan5;
+    clearIdx:
+        out->value = a;
+        goto copy;
+    scan5:
+        a++;
+        if (a > 2) goto copy;
+        if (({ u32 o4 = a * 4; u8 *pp = recD; asm("" : "+r"(o4)); *(u16 *)(pp + o4 + 0x184); }) == 0) goto scan5;
+    clearZero:
+        out->value = 0;
+    }
+copy:
+    *(struct Record8441C *)param_2 = *out;
+    {
+        u32 p1, p2, p3, p4;
+        s32 d;
+        u8 *st;
+        p1 = sub_0805AE94(&((struct Record8441C *)param_1)[0]);
+        p2 = sub_0805AE94(&((struct Record8441C *)param_1)[1]);
+        p3 = sub_0805AE94(&((struct Record8441C *)param_1)[2]);
+        p4 = sub_0805AE94(param_2);
+        st = (u8 *)gUnk_030034E0;
+        p1 += p2;
+        p1 += p3;
+        p1 += *(u32 *)((u8 *)param_1 + 0x34);
+        d = *(u32 *)(st + SAVE_FIELD(0x6C)) + p1 / 10;
+        d -= p4 / 10;
+        *(u32 *)(st + SAVE_FIELD(0x6C)) = d;
+        if (d < 0) *(u32 *)(st + SAVE_FIELD(0x6C)) = 0;
+        if (*(s32 *)((u8 *)gUnk_030034E0 + SAVE_FIELD(0x6C)) > 0xFFFF) *(s32 *)((u8 *)gUnk_030034E0 + SAVE_FIELD(0x6C)) = 0xFFFF;
+    }
+#else
     /* Combine three randomized records and update the shared success value. */
     extern const u32 table8441C_084EC1E0[] asm("gUnk_084EC1E0");
     extern const u32 table8441C_084EC288[] asm("gUnk_084EC288");
@@ -8200,6 +8745,7 @@ copyOutput8441C:
         if (value > (s32)maximum) *(u32 *)(current + SAVE_FIELD(0x6C)) = maximum;
       }
     }
+#endif
 }
 
 /* [StartCharacterStatAndSkillMenuTask] No arguments or meaningful return. Retries exact allocation
