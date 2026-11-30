@@ -442,11 +442,7 @@ void sub_080A47A0_v(void)
     u8 *res;
     struct XY47A0 pos;
     u8 f;
-#ifdef REGION_USA
-    register u32 animation asm("r8");
-#else
     u8 animation;
-#endif
     u8 mode;
     s32 z;
     struct Oam47A0 *o;
@@ -455,30 +451,13 @@ void sub_080A47A0_v(void)
     rot = 0;
     tile = 0;
     for (;;) {
-    wait:
-        if ((f = gFrame47A0) == 0) {
-            sub_080003F0();
-            goto wait;
-        }
-        if (gSide47A0 == 1)
-            animation = (u8)(f + 5);
-        else {
-#ifdef REGION_USA
-            vu8 *frame = &gFrame47A0;
-#else
-            register vu8 *frame asm("r0") = &gFrame47A0;
-#endif
-            animation = *frame;
-        }
+        if (gFrame47A0 == 0) { sub_080003F0(); continue; }
+        if (gSide47A0 == 1) animation = gFrame47A0 + 5; else animation = gFrame47A0;
         pos.x = *(s32 *)(gObj47A0 + 0x14);
         pos.y = *(s32 *)(gObj47A0 + 0x18);
         {
-            s32 k = gDir47A0 * 4;
-            u32 ox = (u32)gOffX47A0;
-            pos.x += *(s16 *)(k + ox);
-            /* Keep the table address live until the x-offset load completes. */
-            asm("" : : "r"(ox));
-            pos.y += *(s16 *)((u8 *)gOffY47A0 + k);
+extern s16 off2[][2] asm("gUnk_08518754"); pos.x += off2[gDir47A0][0];
+ pos.y += off2[gDir47A0][1];
         }
         gSpr47A0[gSide47A0].style = gPal47A0;
         sub_08000AF0(gPal47A0 + 0x10, gSpr47A0[gSide47A0].palette + (*(u16 *)(res + ENEMY_DATA_FIELD(0xD6)) << 5), 1);
