@@ -4525,6 +4525,498 @@ struct DetailEntry815F4 { u16 kind, value; };
 /* These callers pass sub_0801DE60() in r2. */
 u16 local815F4_sub_0801E378(s32, u16, u8) asm("sub_0801E378");
 u16 local815F4_sub_0801E3D8(s32, u16, u8) asm("sub_0801E3D8");
+#ifdef REGION_USA
+extern u16 *expand815F4(u16 *, u16, u16 *) asm("sub_080850C0");
+extern u16 text85U[][0x20] asm("gUnk_03000128");
+extern u16 localU_E378(s32, s32, u8) asm("sub_0801E378");
+extern u16 localU_E3D8(s32, s32, u8) asm("sub_0801E3D8");
+
+#define CENTER815F4(T, Y) sub_0801A3D0((u8 *)(T), (u16) (0xF - ((u32) sub_0801A638((u8 *)(T)) >> 1)), Y)
+/* USA: one language, 16-bit text, and the number tokens expand through the 0x080813D8 helper. */
+void sub_080815F4(void *arg0) {
+    struct Icon815F4 {
+        u32 field0, field4, field8, palette, resource, index, count;
+        u8 data[16];
+        s16 field2C, field2E, field30, field32;
+    } icons[10];
+    u8 *arg;
+    s32 weapon, armor, helmet, shield;
+    struct DetailEntry815F4 *detail;
+    s32 mask;
+    u32 bonus;
+    s32 desc;
+    u16 *res;
+    u16 *p;
+    u16 *q;
+
+    u32 x;
+    u32 n;
+    u32 count;
+    s32 id;
+    s32 v;
+    s32 item;
+    void *icon;
+    u32 kind;
+    s32 a1, a2, a3;
+    u32 y;
+    arg = arg0;
+    sub_0805FFBC(0xF, 0x12, arg, 0x80000000);
+    sub_0805FC80(0x78, 0x20, arg, 8);
+    switch (*(u16 *)arg - 1) {
+    case 0:
+        item = sub_08007290(*(u16 *)(arg + 2) | 0x100000);
+        mask = 0;
+        detail = (struct DetailEntry815F4 *)(item + 0x178);
+        res = (u16 *)sub_08007290(*(u16 *)(item + 0x182) | 0x140000);
+        p = res + 2;
+        text85U[0][0] = mask;
+        text85U[1][0] = mask;
+        for (n = 0; n <= 1; n++) {
+            u16 c;
+            x = 0;
+            while ((c = *p) != 0xFFFD) {
+                text85U[n][x] = c;
+                if (c == 0xFFFF) {
+                    p++;
+                    break;
+                }
+                x++;
+                p++;
+            }
+            text85U[n][x] = 0xFFFD;
+            if (x == 0)
+                break;
+            CENTER815F4(text85U[n], (u16)(n * 2 + 0xB));
+            if (*p == 0xFFFD)
+                break;
+        }
+        break;
+    case 1:
+        weapon = sub_08007290(*(u16 *)(arg + 2) | 0xB0000);
+        desc = *(u16 *)(weapon + 0x198);
+        mask = *(u16 *)(weapon + 0x186);
+        if (*(u16 *)(arg + 4) != 0) {
+            detail = (struct DetailEntry815F4 *)(sub_08007290((*(u16 *)(arg + 4) - 1) | 0x130000) + 0x178);
+        } else {
+            detail = (struct DetailEntry815F4 *)(weapon + 0x188);
+        }
+        break;
+    case 2:
+        armor = sub_08007290(*(u16 *)(arg + 2) | 0xC0000);
+        desc = *(u16 *)(armor + 0x18E);
+        mask = *(u16 *)(armor + 0x17E);
+        if (*(u16 *)(arg + 4) != 0) {
+            detail = (struct DetailEntry815F4 *)(sub_08007290((*(u16 *)(arg + 4) - 1) | 0x130000) + 0x178);
+        } else {
+            detail = (struct DetailEntry815F4 *)(armor + 0x180);
+        }
+        break;
+    case 3:
+        helmet = sub_08007290(*(u16 *)(arg + 2) | 0xD0000);
+        desc = *(u16 *)(helmet + 0x18E);
+        mask = *(u16 *)(helmet + 0x17E);
+        if (*(u16 *)(arg + 4) != 0) {
+            detail = (struct DetailEntry815F4 *)(sub_08007290((*(u16 *)(arg + 4) - 1) | 0x130000) + 0x178);
+        } else {
+            detail = (struct DetailEntry815F4 *)(helmet + 0x180);
+        }
+        break;
+    case 6:
+        item = sub_08007290(*(u16 *)(arg + 2) | 0x110000);
+        mask = 0xFF;
+        detail = NULL;
+        res = (u16 *)sub_08007290(*(u16 *)(item + 0x182) | 0x140000);
+        p = res + 2;
+        CENTER815F4(p, 7);
+        break;
+    case 4:
+        shield = sub_08007290(*(u16 *)(arg + 2) | 0xE0000);
+        desc = *(u16 *)(shield + 0x192);
+        mask = *(u16 *)(shield + 0x182);
+        if (*(u16 *)(arg + 4) != 0) {
+            detail = (struct DetailEntry815F4 *)(sub_08007290((*(u16 *)(arg + 4) - 1) | 0x130000) + 0x178);
+        } else {
+            detail = (struct DetailEntry815F4 *)(shield + 0x184);
+        }
+        break;
+    case 5:
+        item = sub_08007290(*(u16 *)(arg + 2) | 0xF0000);
+        mask = 0xFF;
+        detail = (struct DetailEntry815F4 *)(item + 0x178);
+        break;
+    case 8:
+        item = sub_08007290(*(u16 *)(arg + 2) | 0x150000);
+        mask = 0;
+        detail = NULL;
+        res = (u16 *)sub_08007290(*(s32 *)(item + 0x17C) | 0x140000);
+        p = res + 2;
+        x = 0;
+        n = 0;
+        while (*p != 0xFFFD) {
+            if (*p == 0xFFFF) {
+                text85U[x][n] = 0xFFFD;
+                x++;
+                n = 0;
+            } else {
+                text85U[x][n] = *p;
+                n++;
+            }
+            p++;
+        }
+        text85U[x][n] = 0xFFFD;
+        CENTER815F4(text85U, 9);
+        q = text85U[1];
+        CENTER815F4(q, 11);
+        break;
+    case 9:
+        mask = 0;
+        detail = NULL;
+        break;
+    case 7:
+        item = sub_08007290(*(u16 *)(arg + 2) | 0x120000);
+        mask = 0;
+        detail = NULL;
+        res = (u16 *)sub_08007290(*(u16 *)(item + 0x17A) | 0x140000);
+        p = res + 2;
+        x = 0;
+        n = 0;
+        while (*p != 0xFFFD) {
+            if (*p == 0xFFFF) {
+                text85U[x][n] = 0xFFFD;
+                x++;
+                n = 0;
+            } else {
+                text85U[x][n] = *p;
+                n++;
+            }
+            p++;
+        }
+        text85U[x][n] = 0xFFFD;
+        CENTER815F4(text85U, 9);
+        q = text85U[1];
+        CENTER815F4(q, 11);
+        break;
+    default:
+        return;
+    }
+    switch (*(u16 *)arg) {
+    case 2:
+        if (*(u8 *)(arg + 8) != 0) {
+            mask = 0;
+            break;
+        }
+        switch (*(u16 *)(weapon + 0x174)) {
+        default:
+            bonus = (u16)sub_0801B58C(weapon, (s32)gUnk_030034E0 + 0x3C, *(u16 *)(weapon + 0x176), sub_0801DE60());
+            bonus = (u16)(bonus - *(u16 *)(weapon + 0x176));
+            if (0x8000 & bonus)
+                bonus = 0;
+            break;
+        case 9:
+            bonus = (u16)sub_0801B58C(weapon, (s32)gUnk_030034E0 + 0x3C, *(u16 *)(weapon + 0x176), sub_0801DE60());
+            bonus = (u16)(bonus - *(u16 *)(weapon + 0x176));
+        res = (u16 *)sub_08007290(0x140328);
+        p = expand815F4(res, *(u16 *)(weapon + 0x176) + *(u8 *)(arg + 6), text85U[0]);
+                    *p = 0x51;
+                    if (bonus != 0) {
+                        *++p = 0x51;
+                        *++p = 0x51;
+                    }
+        if (*(u16 *)(weapon + 0x184) == 7) {
+            res = (u16 *)sub_08007290((*(u8 *)(weapon + 0x17F) * 2 + 0x33A) | 0x140000);
+            expand815F4(res, *(u16 *)(weapon + 0x184), p + 1);
+        } else {
+            res = (u16 *)sub_08007290((*(u8 *)(weapon + 0x17F) * 2 + 0x339) | 0x140000);
+            expand815F4(res, *(u16 *)(weapon + 0x184), p + 1);
+        }
+                    sub_0801A3D0((u8 *)text85U, (u16) (0xF - ((u32) sub_0801A638((u8 *)text85U) >> 1)), 5U);
+                    if (bonus != 0) {
+                        x = (u8 *)p - (u8 *)text85U;
+                        if (((bonus / 100U) << 0x10) == 0) {
+                            if (((bonus / 10U) << 0x10) == 0) {
+                                x -= 1;
+                                n = 1;
+                            } else {
+                                n = 2;
+                            }
+                        } else {
+                            x += 1;
+                            n = 3;
+                        }
+                        {
+                            s32 w;
+                            v = sub_0801A638((u8 *)text85U);
+                            w = x + 0xF;
+                            sub_0805FB7C(w - ((u32) v >> 1), 6, bonus, 2);
+                            res = (u16 *)sub_080653CC();
+                            sub_08065230(res, ((w - ((u32) sub_0801A638((u8 *)text85U) >> 1)) - n) * 8, 0x38, 0x1AU, 0);
+                        }
+                    }
+            goto icons;
+        case 10:
+            desc |= 0x140000;
+        res = (u16 *)sub_08007290(desc);
+        p = res + 2;
+        x = 0;
+        n = 0;
+        while (*p != 0xFFFD) {
+            if (*p == 0xFFFF) {
+                text85U[x][n] = 0xFFFD;
+                x++;
+                n = 0;
+            } else {
+                text85U[x][n] = *p;
+                n++;
+            }
+            p++;
+        }
+        text85U[x][n] = 0xFFFD;
+        CENTER815F4(text85U, 7);
+        q = text85U[1];
+        CENTER815F4(q, 9);
+            goto icons;
+        }
+        res = (u16 *)sub_08007290(0x140328);
+        p = expand815F4(res, *(u16 *)(weapon + 0x176) + *(u8 *)(arg + 6), text85U[0]);
+                    *p = 0x51;
+                    if (bonus != 0) {
+                        *++p = 0x51;
+                        *++p = 0x51;
+                    }
+        if (*(u16 *)(weapon + 0x184) == 7) {
+            res = (u16 *)sub_08007290((*(u16 *)(weapon + 0x174) * 2 + 0x32A) | 0x140000);
+            expand815F4(res, *(u16 *)(weapon + 0x184), p + 1);
+        } else {
+            res = (u16 *)sub_08007290((*(u16 *)(weapon + 0x174) * 2 + 0x329) | 0x140000);
+            expand815F4(res, *(u16 *)(weapon + 0x184), p + 1);
+        }
+                    sub_0801A3D0((u8 *)text85U, (u16) (0xF - ((u32) sub_0801A638((u8 *)text85U) >> 1)), 5U);
+                    if (bonus != 0) {
+                        x = p - text85U[0];
+                        if (((bonus / 100U) << 0x10) == 0) {
+                            if (((bonus / 10U) << 0x10) == 0) {
+                                x -= 1;
+                                n = 1;
+                            } else {
+                                n = 2;
+                            }
+                        } else {
+                            x += 1;
+                            n = 3;
+                        }
+                        {
+                            s32 w;
+                            v = sub_0801A638((u8 *)text85U);
+                            w = x + 0xF;
+                            sub_0805FB7C(w - ((u32) v >> 1), 6, bonus, 2);
+                            res = (u16 *)sub_080653CC();
+                            sub_08065230(res, ((w - ((u32) sub_0801A638((u8 *)text85U) >> 1)) - n) * 8, 0x38, 0x1AU, 0);
+                        }
+                    }
+        break;
+    case 3:
+        if (*(u8 *)(arg + 8) != 0) {
+            mask = 0;
+            break;
+        }
+        bonus = localU_E378((s32)gUnk_030034E0 + 0x3C, *(s32 *)(armor + 0x174), sub_0801DE60());
+        bonus = (u16)(bonus - *(s32 *)(armor + 0x174));
+        res = (u16 *)sub_08007290(0x140329);
+        p = expand815F4(res, *(s32 *)(armor + 0x174) + *(u8 *)(arg + 6), text85U[0]);
+                    *p = 0x51;
+                    if (bonus != 0) {
+                        *++p = 0x51;
+                        *++p = 0x51;
+                    }
+        res = (u16 *)sub_08007290(0x14032A);
+        expand815F4(res, *(u16 *)(armor + 0x17C), p + 1);
+                    sub_0801A3D0((u8 *)text85U, (u16) (0xF - ((u32) sub_0801A638((u8 *)text85U) >> 1)), 5U);
+                    if (bonus != 0) {
+                        x = p - text85U[0];
+                        if (((bonus / 100U) << 0x10) == 0) {
+                            if (((bonus / 10U) << 0x10) == 0) {
+                                x -= 1;
+                                n = 1;
+                            } else {
+                                n = 2;
+                            }
+                        } else {
+                            x += 1;
+                            n = 3;
+                        }
+                        {
+                            s32 w;
+                            v = sub_0801A638((u8 *)text85U);
+                            w = x + 0xF;
+                            sub_0805FB7C(w - ((u32) v >> 1), 6, bonus, 2);
+                            res = (u16 *)sub_080653CC();
+                            sub_08065230(res, ((w - ((u32) sub_0801A638((u8 *)text85U) >> 1)) - n) * 8, 0x38, 0x1AU, 0);
+                        }
+                    }
+        break;
+    case 4:
+        if (*(u8 *)(arg + 8) != 0) {
+            mask = 0;
+            break;
+        }
+        bonus = localU_E378((s32)gUnk_030034E0 + 0x3C, *(s32 *)(helmet + 0x174), sub_0801DE60());
+        bonus = (u16)(bonus - *(s32 *)(helmet + 0x174));
+        res = (u16 *)sub_08007290(0x140329);
+        p = expand815F4(res, *(s32 *)(helmet + 0x174) + *(u8 *)(arg + 6), text85U[0]);
+                    *p = 0x51;
+                    if (bonus != 0) {
+                        *++p = 0x51;
+                        *++p = 0x51;
+                    }
+        res = (u16 *)sub_08007290(0x14032A);
+        expand815F4(res, *(u16 *)(helmet + 0x17C), p + 1);
+                    sub_0801A3D0((u8 *)text85U, (u16) (0xF - ((u32) sub_0801A638((u8 *)text85U) >> 1)), 5U);
+                    if (bonus != 0) {
+                        x = p - text85U[0];
+                        if (((bonus / 100U) << 0x10) == 0) {
+                            if (((bonus / 10U) << 0x10) == 0) {
+                                x -= 1;
+                                n = 1;
+                            } else {
+                                n = 2;
+                            }
+                        } else {
+                            x += 1;
+                            n = 3;
+                        }
+                        {
+                            s32 w;
+                            v = sub_0801A638((u8 *)text85U);
+                            w = x + 0xF;
+                            sub_0805FB7C(w - ((u32) v >> 1), 6, bonus, 2);
+                            res = (u16 *)sub_080653CC();
+                            sub_08065230(res, ((w - ((u32) sub_0801A638((u8 *)text85U) >> 1)) - n) * 8, 0x38, 0x1AU, 0);
+                        }
+                    }
+        break;
+    case 5:
+        if (*(u8 *)(arg + 8) != 0) {
+            mask = 0;
+            break;
+        }
+        if (*(s32 *)(shield + 0x17C) != 0) {
+            bonus = localU_E3D8((s32)gUnk_030034E0 + 0x3C, *(s32 *)(shield + 0x174), sub_0801DE60());
+        } else {
+            bonus = localU_E378((s32)gUnk_030034E0 + 0x3C, *(s32 *)(shield + 0x174), sub_0801DE60());
+        }
+        bonus = (u16)(bonus - *(s32 *)(shield + 0x174));
+        res = (u16 *)sub_08007290(0x140329);
+        p = expand815F4(res, *(s32 *)(shield + 0x174) + *(u8 *)(arg + 6), text85U[0]);
+                    *p = 0x51;
+                    if (bonus != 0) {
+                        *++p = 0x51;
+                        *++p = 0x51;
+                    }
+        res = (u16 *)sub_08007290(0x14032A);
+        expand815F4(res, *(u16 *)(shield + 0x180), p + 1);
+                    sub_0801A3D0((u8 *)text85U, (u16) (0xF - ((u32) sub_0801A638((u8 *)text85U) >> 1)), 5U);
+                    if (bonus != 0) {
+                        x = p - text85U[0];
+                        if (((bonus / 100U) << 0x10) == 0) {
+                            if (((bonus / 10U) << 0x10) == 0) {
+                                x -= 1;
+                                n = 1;
+                            } else {
+                                n = 2;
+                            }
+                        } else {
+                            x += 1;
+                            n = 3;
+                        }
+                        {
+                            s32 w;
+                            v = sub_0801A638((u8 *)text85U);
+                            w = x + 0xF;
+                            sub_0805FB7C(w - ((u32) v >> 1), 6, bonus, 2);
+                            res = (u16 *)sub_080653CC();
+                            sub_08065230(res, ((w - ((u32) sub_0801A638((u8 *)text85U) >> 1)) - n) * 8, 0x38, 0x1AU, 0);
+                        }
+                    }
+        break;
+    }
+icons:
+    n = 0;
+    for (x = 0; x <= 9; x++) {
+        if ((mask >> x) & 1) {
+            u8 *e_ = table85;
+            icon = &icons[n];
+            sub_08065158(icon, *(u32 *)(e_ + 0x58 * x), 1, -1, 0);
+            sub_08000AF0(n + 0x10, (void *)icons[n].palette, 1U);
+            *((s8 *)icon + 0x1C) = n;
+            n += 1;
+        }
+    }
+    for (x = 0; x < n; x++) {
+        sub_08065230(&icons[x], 0x84 - n * 0xC + x * 0x18, 0x81, 0U, 0);
+    }
+    kind = *(u16 *)arg;
+    switch ((s32)kind) {
+    case 8:
+    case 9:
+        return;
+    case 1:
+        if (detail->kind == 0)
+            return;
+        res = (u16 *)sub_08007290((detail->kind + 0x314) | 0x140000);
+        v = detail->value;
+        asm("" : "+r"(v));
+        sub_08081518(0xF, 7U, (s32)res, (u16)v, kind);
+        return;
+    case 10:
+        sub_0805FFBC(0xF, 6, arg, 0x80000000);
+        return;
+    default:
+        if (mask != 0) {
+            count = 0;
+            for (x = 0; x <= 2 && detail != NULL; x++) {
+                if (detail[x].kind != 0 && detail[x].kind != 0x29)
+                    count += 1;
+            }
+            for (x = 0; x <= 2 && detail != NULL; detail++, x++) {
+                if (detail->kind != 0 && detail->kind != 0x29) {
+                    if (detail->value & 0x8000) {
+                        res = (u16 *)sub_08007290((detail->kind * 2 + 0x2C4) | 0x140000);
+                    } else {
+                        res = (u16 *)sub_08007290((detail->kind * 2 + 0x2C3) | 0x140000);
+                    }
+                    switch (count) {
+                    case 1:
+                        a1 = (s16)detail->value;
+                        if (a1 < 0)
+                            a1 = -a1;
+                        sub_08081518(0xF, 9U, (s32)res, (u16)a1, count);
+                        break;
+                    case 2:
+                        y = (u16)(x * 2 + 8);
+                        a2 = (s16)detail->value;
+                        if (a2 < 0)
+                            a2 = -a2;
+                        sub_08081518(0xF, y, (s32)res, (u16)a2, 1);
+                        break;
+                    case 3:
+                        y = (u16)(x * 2 + 7);
+                        a3 = (s16)detail->value;
+                        if (a3 < 0)
+                            a3 = -a3;
+                        sub_08081518(0xF, y, (s32)res, (u16)a3, 1);
+                        break;
+                    }
+                }
+            }
+        } else {
+            res = (u16 *)sub_08007290(0x140365);
+            p = res + 2;
+            CENTER815F4(p, 9);
+        }
+        break;
+    }
+}
+#else
 /* Expanded twelve times: each block-local v_ gets its own frame slot (0x20C..0x238 in code order).
    res85 is one function-scope pointer shared by every resource lookup, so global-alloc keeps
    the ROM's `adds r2, r0, #0` copy after each sub_08007290 call. d_ is taken after the value, so a
@@ -5200,6 +5692,7 @@ icons:
             break;
         }
 }
+#endif
 struct Icon82960 { u16 unk0; s16 unk2; u32 zero; u8 flag; u8 pad[7]; };
 struct Stat82960 { volatile u16 unk0; u16 unk2; };
 struct Manager82960 { u8 pad[0x74]; struct { s32 y; s32 pad; } entries[6]; };
@@ -9391,12 +9884,29 @@ TextChar *sub_080850C0(TextChar *src, u16 value, TextChar *dst)
     src += 2;
     n = 0;
     while ((c = *src) != TEXT_CTRL(0xFD)) {
-        if (c == TEXT_CTRL(0xF7)) {
-            s32 number = value;
-            u32 *divisor = digits850C0;
-            TextChar *out = dst + n;
-            u32 started = 0;
-            u16 i = 0;
+#ifdef REGION_USA
+        register u32 token asm("r1") = TEXT_CTRL(0xF7);
+#else
+#define token TEXT_CTRL(0xF7)
+#endif
+        if (c == token) {
+#undef token
+            s32 number;
+            u32 *divisor;
+            TextChar *out;
+            u32 started;
+            u16 i;
+#ifdef REGION_USA
+            register s32 copy asm("r0") = value;
+            asm("" : "+r"(copy));
+            number = copy;
+#else
+            number = value;
+#endif
+            divisor = digits850C0;
+            out = dst + n;
+            started = 0;
+            i = 0;
             next = src + 1;
             do {
                 u32 ch = sub_08000498(&number, *divisor) + 0x41;
