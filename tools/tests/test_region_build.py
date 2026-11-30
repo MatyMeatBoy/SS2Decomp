@@ -237,12 +237,18 @@ class RelocatedFunctionTests(unittest.TestCase):
         relocs = [(10, region_symbols.ABS32, None)]
         self.assertIsNone(region_symbols.resolve(fragment, relocs, {}, eu, region, self.REGION_BASE))
 
-    def test_references_resolved_inside_the_eu_object_cannot_move(self):
+    def test_references_resolved_inside_the_eu_object_move_with_the_function(self):
         fragment = region_build.Fragment('f', 0x08000100, b'', 'f:\n ldr r0, _080B6554\n bl g\n', 'm')
         symbols = {'f': 0x08000101, 'g': 0x08000201, '_080B6554': 0x080B6554}
-        self.assertFalse(region_symbols.self_contained(fragment, [(2, 10, 'g')], symbols))
-        fragment = region_build.Fragment('f', 0x08000100, b'', 'f:\n bl g\n', 'm')
-        self.assertTrue(region_symbols.self_contained(fragment, [(2, 10, 'g')], symbols))
+        self.assertEqual(region_symbols.internal_references(fragment, [(2, 10, 'g')], symbols),
+                         {'_080B6554'})
+        eu, region, moved, relocs = self.roms()
+        moved = region_build.Fragment(moved.name, moved.address, moved.data,
+                                      'moved:\n ldr r0, _pool\n', moved.module)
+        symbols = {'moved': 0x08000101, 'callee': 0x08000301, 'gUnk_03000010': 0x03000010,
+                   '_pool': 0x0800010C}
+        needs = region_symbols.resolve(moved, relocs, symbols, eu, region, self.REGION_BASE)
+        self.assertEqual(needs['_pool'], {0x0800010C + self.REGION_BASE - self.EU_BASE})
 
     def test_symbol_tables_are_keyed_by_eu_address(self):
         for region in ('usa', 'jp'):

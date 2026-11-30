@@ -156,16 +156,11 @@ def resolve(fragment, relocations, symbols, eu_rom, target_rom, address):
 
 def internal_references(fragment, relocations, symbols):
     """Symbols the fragment reaches without a relocation (the assembler resolved them inside the EU
-    object, e.g. a pool label of a neighbouring asm block)."""
+    object, e.g. a pool label of a neighbouring asm block). resolve() pins them to the fragment's own
+    shift and derive() drops placements that disagree."""
     tokens = set(re.findall(r'(?<![\w.$])' + region_build.IDENTIFIER, fragment.assembly))
     allowed = {fragment.name} | {name for _, _, name in relocations if name}
     return (tokens & set(symbols)) - allowed
-
-
-def self_contained(fragment, relocations, symbols):
-    """Fragments with internal references are placeable: resolve() pins those symbols to the
-    fragment's own shift, and the conflict check rejects placements that disagree."""
-    return True
 
 
 def derive(rom, region):
@@ -190,7 +185,7 @@ def derive(rom, region):
     placed_end = region_build.ROM_BASE
     for fragment in sorted(fragments, key=lambda item: item.address):
         relocs = relocations.get(fragment.name)
-        if relocs is None or not self_contained(fragment, relocs, symbols):
+        if relocs is None:
             continue
         expected = fragment.address + delta
         found = resolve(fragment, relocs, symbols, eu_rom, target_rom, expected)
@@ -230,7 +225,7 @@ def derive(rom, region):
             called[symbol] |= value
     for fragment in fragments:
         relocs = relocations.get(fragment.name)
-        if fragment.name in placed or relocs is None or not self_contained(fragment, relocs, symbols) or len(called.get(fragment.name, ())) != 1:
+        if fragment.name in placed or relocs is None or len(called.get(fragment.name, ())) != 1:
             continue
         address = next(iter(called[fragment.name])) & ~1
         found = resolve(fragment, relocs, symbols, eu_rom, target_rom, address)
@@ -244,7 +239,7 @@ def derive(rom, region):
     ordered = sorted(placed, key=lambda name: by_name[name].address)
     for fragment in fragments:
         relocs = relocations.get(fragment.name)
-        if fragment.name in placed or relocs is None or not self_contained(fragment, relocs, symbols):
+        if fragment.name in placed or relocs is None:
             continue
         eu_order = [by_name[name].address for name in ordered]
         index = bisect.bisect_left(eu_order, fragment.address)
