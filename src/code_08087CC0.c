@@ -1341,11 +1341,7 @@ s32 sub_08089CA0(u8 *table)
 #ifdef REGION_USA
     register const struct Exit9CA091 *exit asm("r5");
 #else
-#ifdef REGION_USA
-    const struct Exit9CA091 *exit;
-#else
     register const struct Exit9CA091 *exit asm("r4");
-#endif
 #endif
     u32 exitIndex;
 #ifdef REGION_USA
@@ -1377,18 +1373,10 @@ s32 sub_08089CA0(u8 *table)
 #ifdef REGION_USA
         {u8 *base; register u8 *px asm("r1"); register u32 stride asm("r4");
 #else
-#ifdef REGION_USA
-        {u8 *base; u8 *px; u32 stride;
-#else
         {u8 *base; register u8 *px asm("r1"); u32 stride;
 #endif
-#endif
-#ifdef REGION_USA
 #ifdef REGION_USA
         offset=sub_080020F4();base=players9CA091;stride=PLAYER_SIZE;{u8 *xf;u8 *yf;u8 *b12 asm("ip")=base;offset*=stride;xf=b12+PLAYER_FIELD(0x8C);xf=(u8 *)((u32)offset+(u32)xf);*(u32 *)xf=(u32)position[0]<<8;yf=b12+PLAYER_FIELD(0x90);yf=(u8 *)((u32)offset+(u32)yf);*(u32 *)yf=(u32)position[1]<<8;{u8 *dst=b12;dst+=PLAYER_FIELD(0x94);offset+=(u32)dst;}*(struct Pos9CA091 *)offset=*(struct Pos9CA091 *)xf;}
-#else
-        offset=sub_080020F4();base=players9CA091;stride=PLAYER_SIZE;{register u8 *xf asm("r3");register u8 *yf asm("r1");register u8 *b12 asm("ip")=base;offset*=stride;xf=b12+PLAYER_FIELD(0x8C);xf=(u8 *)((u32)offset+(u32)xf);*(u32 *)xf=(u32)position[0]<<8;yf=b12+PLAYER_FIELD(0x90);yf=(u8 *)((u32)offset+(u32)yf);*(u32 *)yf=(u32)position[1]<<8;{register u8 *dst asm("r0")=b12;dst+=PLAYER_FIELD(0x94);offset+=(u32)dst;}*(struct Pos9CA091 *)offset=*(struct Pos9CA091 *)xf;}
-#endif
 #else
         offset=sub_080020F4();base=players9CA091;stride=PLAYER_SIZE;offset*=stride;px=base+0x8C;px=(u8 *)((u32)offset+(u32)px);
         *(u32 *)px=(u32)position[0]<<8;
@@ -1451,13 +1439,8 @@ s32 sub_08089CA0(u8 *table)
         sub_0801ABE8(3);
         sub_0800BB40();
         while (sub_0801AAE0() == 0)
-#ifdef REGION_USA
-        sub_0800BB40();
-#endif
             sub_080003F0();
-#ifndef REGION_USA
         sub_0800BB40();
-#endif
         state9CA091->row = 2;
         state9CA091->destination = 1;
         state9CA091->script = scripts9CA091[1];
