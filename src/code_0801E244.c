@@ -1494,7 +1494,7 @@ extern u8 data020DD_0848FF4C asm("gUnk_0848FF4C");
 extern u8 data020DD_0848FF50 asm("gUnk_0848FF50");
 extern u8 data020DD_0849E760 asm("gUnk_0849E760");
 extern u8 data020DD_0849E770 asm("gUnk_0849E770");
-struct InvFDD0 { u8 pad[0x68]; u16 sel; u8 pad6A[6]; struct { u8 b[16]; } items[16]; };
+struct InvFDD0 { u8 pad[SAVE_FIELD(0x68)]; u16 sel; u8 pad6A[6]; struct { u8 b[16]; } items[16]; };
 struct Copy4FDD0 { u8 b[4]; };
 struct PosFDD0 { s32 x,y; };
 struct OffFDD0 { s32 x,y; };
@@ -1525,7 +1525,13 @@ extern void hitEFDD0(u8 *,u8 *,u8 *,s32) asm("sub_0801F374");
 extern void hitPFDD0(u8 *,u8 *,u8 *,s32) asm("sub_0801F79C");
 extern void missFDD0(s32,s32) asm("sub_080223F4");
 extern void dmgFDD0(u32,u32,u8) asm("sub_08028368");
+#ifdef REGION_USA
+struct AtkFDD0 { u8 pad[ITEM_KIND_OFF]; ItemKind kind; u8 pad2[ITEM_FIELD(0xA5) - ITEM_KIND_OFF - sizeof(ItemKind)]; u8 a5[4]; u8 a9; u8 pad3[ITEM_FIELD(0xBC) - ITEM_FIELD(0xAA)]; u16 bc; u8 rest[6]; };
+extern struct AtkFDD0 atkS_FDD0 asm("gUnk_03000060");
+#define COPY4(t) (atkS_FDD0.a5[0]=(t)[0],atkS_FDD0.a5[1]=(t)[1],atkS_FDD0.a5[2]=(t)[2],atkS_FDD0.a5[3]=(t)[3])
+#else
 #define COPY4(t) (atkFDD0[0xA5]=(t)[0],atkFDD0[0xA6]=(t)[1],atkFDD0[0xA7]=(t)[2],atkFDD0[0xA8]=(t)[3])
+#endif
 /* [ResolvePlayerAttackContacts] Copies the attack template and adjusts geometry/power for player states2/5,
  * class/frame/tick gates and charge flags; rejected states or frames return early. Resolves active hostile
  * actor contacts with serial/team filtering and randomized full/partial/miss outcomes, damages eligible field
@@ -1533,6 +1539,210 @@ extern void dmgFDD0(u32,u32,u8) asm("sub_08028368");
  * gates bound actor/player scans; field-object scan remains independent. */
 void sub_0801FDD0(u8 *p)
 {
+#ifdef REGION_USA
+    struct PosFDD0 pos;
+    struct PosFDD0 qpos;
+    u8 *tmpl;
+    u32 kind;
+    s32 power; s32 *pp=&power;
+    u32 i;
+    u8 *e;
+    u8 *item;
+    u8 *q;
+    u8 *qh;
+    u8 *spr;
+    u32 *id;
+    u32 *id2;
+    s32 ok;
+    s32 h;
+    register u32 chance asm("r4");
+    u16 pw,def,random;
+    register u32 dm asm("r0");
+    u32 damage;
+    u8 t;
+    u16 tk;
+    tmpl=tmplFDD0();
+    memcpy(atkFDD0,tmpl,ITEM_FIELD(0xC4));
+    if(*(u16 *)(atkFDD0+ITEM_FIELD(0xBC))==0)
+        *(u16 *)(atkFDD0+ITEM_FIELD(0xBC))=((struct InvFDD0 *)invFDD0)->items[((struct InvFDD0 *)invFDD0)->sel].b[7];
+    pos=*(struct PosFDD0 *)(p+PLAYER_FIELD(0x8C));
+    switch(*(u16 *)(p+PLAYER_FIELD(0x20))) {
+    case 2:
+        if(*(u16 *)(p+PLAYER_FIELD(0x122))<=15) *(u32 *)(p+PLAYER_FIELD(0x30))|=0x200000;
+        if(*(u16 *)(p+PLAYER_FIELD(0x64))>9) {
+            if(*(u16 *)(*(u8 **)(p+PLAYER_FIELD(0x138))+ENEMY_DATA_FIELD(0x24))!=*(u16 *)(p+PLAYER_FIELD(0xB2))) return;
+        } else if(limAFDD0[(u8)sub_0801DE60()]!=*(u16 *)(p+PLAYER_FIELD(0xB2))) return;
+        if(*(u16 *)(p+PLAYER_FIELD(0xB4))!=1) return;
+        if(*(u32 *)(p+PLAYER_FIELD(0x30))&0x200000) atkS_FDD0.a9+=0x18;
+        power=*(s16 *)(p+PLAYER_FIELD(0x3A));
+        break;
+    case 5:
+        power=*(s16 *)(p+PLAYER_FIELD(0x3A))*3;
+        switch((u8)sub_0801DE60()) {
+        case 0:
+            if(limBFDD0[0]>*(u16 *)(p+PLAYER_FIELD(0xB2))) return;
+            if(*(u16 *)(p+PLAYER_FIELD(0xB4))!=1) return;
+            tk=atkS_FDD0.kind;
+            if(tk==2) { COPY4(cEC_FDD0); atkS_FDD0.a9+=10; }
+            else if(tk==1) { atkS_FDD0.a9+=8; COPY4(cE4_FDD0); }
+            else if(tk==3) COPY4(cE8_FDD0);
+            break;
+        case 3:
+            if(limBFDD0[3]>*(u16 *)(p+PLAYER_FIELD(0xB2))) return;
+            if(*(u16 *)(p+PLAYER_FIELD(0xB4))!=1) return;
+            tk=atkS_FDD0.kind;
+            if(tk==2) { COPY4(c38_FDD0); atkS_FDD0.a9+=10; }
+            else if(tk==4) {
+                if(*(u16 *)(p+PLAYER_FIELD(0xB2))<=4) {
+                    atkS_FDD0.a9=0;
+                    COPY4(c30_FDD0);
+                    pos.x+=offFDD0[*(s16 *)(p+PLAYER_FIELD(0x1C))].x<<8;
+                    pos.y+=offFDD0[*(s16 *)(p+PLAYER_FIELD(0x1C))].y<<8;
+                } else COPY4(c34_FDD0);
+            }
+            break;
+        case 4:
+            tk=atkS_FDD0.kind;
+            if(tk==4) {
+                if(*(u16 *)(p+PLAYER_FIELD(0xB2))!=0 && *(u16 *)(p+PLAYER_FIELD(0xB2))!=3) return;
+                COPY4(c3C_FDD0);
+            } else if(tk==5) {
+                if(limBFDD0[(u8)sub_0801DE60()]>*(u16 *)(p+PLAYER_FIELD(0xB2))) return;
+                if(*(u16 *)(p+PLAYER_FIELD(0xB4))!=1) return;
+                atkS_FDD0.a9+=0x10;
+                COPY4(c40_FDD0);
+            }
+            break;
+        case 5:
+            tk=atkS_FDD0.kind;
+            if(tk==6) {
+                if(*(u16 *)(p+PLAYER_FIELD(0xB2))==1) {
+                    if(*(u16 *)(p+PLAYER_FIELD(0xB4))!=1) return;
+                } else {
+                    COPY4(c44_FDD0);
+                    atkS_FDD0.a9+=8;
+                }
+            } else if(tk==8) COPY4(c48_FDD0);
+            break;
+        case 1:
+            switch(*(u16 *)(p+PLAYER_FIELD(0xB2))) {
+            case 2: case 5: case 7: break;
+            default: return;
+            }
+            if(*(u16 *)(p+PLAYER_FIELD(0xB4))!=1) return;
+            COPY4(c4C_FDD0);
+            if(atkS_FDD0.kind!=5) return;
+            break;
+        case 6:
+            if(limBFDD0[(u8)sub_0801DE60()]>*(u16 *)(p+PLAYER_FIELD(0xB2))) return;
+            if(*(u16 *)(p+PLAYER_FIELD(0xB4))!=1) return;
+            if(atkS_FDD0.kind!=5) return;
+            COPY4(c50_FDD0);
+            atkS_FDD0.a9+=0x10;
+            break;
+        case 7:
+            if(*(u16 *)(p+PLAYER_FIELD(0xB2))!=4) return;
+            atkS_FDD0.a9+=8;
+            break;
+        default:
+            return;
+        }
+        break;
+    default:
+        return;
+    }
+    sub_0801FD64(p);
+    kind=*(u16 *)(p+PLAYER_FIELD(0x1C));
+    i=0;
+    goto echeck;
+eloop:
+        if(!(maskFDD0&(1<<i))) goto enext;
+        e=enemiesFDD0+i*ENEMY_SIZE;
+        if((u16)(*(u16 *)(e+0xC)-11)<=1) goto enext;
+        id=(u32 *)(p+PLAYER_FIELD(0xDC));
+        ok=*id!=*(u32 *)(e+0x54);
+        if(e[0x1DC]==p[PLAYER_FIELD(0x68)]) ok=0;
+        if(e[0x1DC]==0) ok=0;
+        if(!ok) goto enext;
+        if(testFDD0(atkFDD0,kind,&pos,e+0x14,e[ENEMY_FIELD(0x22E)],e[ENEMY_FIELD(0x22F)])==0) goto enext;
+        {s16 *d=(s16 *)(e+ENEMY_FIELD(0x206)); {register u16 c asm("r4")=((((s16)power+10)*125)/((s16)power+*d+20)); chance=c;}}
+        {u16 r=(u16)((u16)sub_080008C8()%100); if((s16)chance>=r) h=1; else h=0;}
+        if(h) {
+            hitEFDD0(p,e,atkFDD0,0);
+            sub_0805865C(0x1A);
+            if(*(u32 *)(p+PLAYER_FIELD(0x30))&0x200000) sub_08022100(*(u16 *)e+4);
+        } else { register u32 b asm("r1")=sub_0800086C()&1; if(!b) {
+            hitEFDD0(p,e,atkFDD0,1);
+            sub_0805865C(0x1A);
+        } else {
+            missFDD0(*(s32 *)(e+0x14),*(s32 *)(e+0x18));
+            *(u32 *)(e+0x54)=*id;
+            sub_0805865C(0x55);
+        } }
+enext:
+        i++;
+echeck:
+    if(i<=4 && sub_0800CD8C()==0) goto eloop;
+    item=sceneFDD0+0x58C;
+    for(i=0;i<*(u32 *)(sceneFDD0+0x48);i++,item+=0x24) {
+        if((u16)(*(u16 *)(item+0x14)-10)<=2) continue;
+        if((*(u8 **)(item+0x20))[ENEMY_DATA_FIELD(6)]&3) continue;
+        if(testFDD0(atkFDD0,kind,&pos,item,*(u16 *)(*(u8 **)(item+0x20)+ENEMY_DATA_FIELD(0xC)),*(u16 *)(*(u8 **)(item+0x20)+ENEMY_DATA_FIELD(0xE)))==0) continue;
+        pw=*(u16 *)(p+PLAYER_FIELD(0x58));
+        def=*(u16 *)(*(u8 **)(item+0x20)+ENEMY_DATA_FIELD(2));
+        random=((((u16)sub_080008C8()%50U)<<16)+0x640000)>>16;
+        dm=(u16)((u16)((s32)(random*((s32)(pw*pw*10)/(s32)(pw+def)))/100)/10U);
+        if(dm==0) dm=1;
+        damage=dm;
+        *(u16 *)(item+0x10)-=damage;
+        *(u16 *)(item+0x12)=(u8)sub_0801DE60();
+        dmgFDD0(i,damage,sub_0801DE60());
+        if(*(u16 *)(item+0x10)&0x8000) *(u16 *)(item+0x10)=0;
+        *(u16 *)(item+0x14)=10;
+        switch((*(u8 **)(item+0x20))[ENEMY_DATA_FIELD(7)]) {
+        case 0: sub_0805865C(0x29); break;
+        case 1: sub_0805865C(0x2A); break;
+        case 2: sub_0805865C(0x2B); break;
+        }
+    }
+    if(p[PLAYER_FIELD(0x68)]<=2) return;
+    {u32 st=PLAYER_SIZE; for(q=playersFDD0,i=0,qh=q+PLAYER_FIELD(0xF8);i<sub_08002164() && sub_0800CD8C()==0;i++,qh+=st,q+=st) {
+    if(q==p) continue;
+    t=q[PLAYER_FIELD(0x68)];
+    if(t<=2) continue;
+    if(t==p[PLAYER_FIELD(0x68)]) continue;
+    if(t==0) continue;
+    spr=*(u8 **)(qh+0x50);
+    if((u32)(spr[0]<<28)>>28==14) continue;
+    if(((u32)(spr[0]<<28)>>28)-11<=1) continue;
+    id2=(u32 *)(p+PLAYER_FIELD(0xDC));
+    ok=*id2!=(*(u32 *)(qh+(*(u16 *)p<<2)));
+    if(!ok) continue;
+    qpos.x=(((u16 *)spr)[0]>>4)<<8;
+    qpos.y=(u32)((*(u16 **)(qh+0x50))[1]<<20)>>12;
+    if(testFDD0(atkFDD0,kind,&pos,&qpos,16,32)!=0) {
+        {s16 *d=(s16 *)(q+PLAYER_FIELD(0x3A)); {register u16 c asm("r4")=((((s16)power+10)*125)/((s16)power+*d+20)); chance=c;}}
+        {u16 r=(u16)((u16)sub_080008C8()%100); if((s16)chance>=r) h=1; else h=0;}
+        if(h) {
+            hitPFDD0(p,q,atkFDD0,0);
+            sub_0805865C(0x1A);
+        } else if(!(sub_0800086C()&1)) {
+            hitPFDD0(p,q,atkFDD0,1);
+            sub_0805865C(0x1A);
+        } else {
+            missFDD0(*(s32 *)(q+PLAYER_FIELD(0x8C)),*(s32 *)(q+PLAYER_FIELD(0x90)));
+            (*(u32 *)(qh+(*(u16 *)p<<2)))=*id2;
+            sub_0805865C(0x55);
+        }
+    } else {
+        switch(ITEM_KIND(tmpl)) {
+        case 8: if((u8)sub_0801DE60()==7) continue; (*(u32 *)(qh+(*(u16 *)p<<2)))=*id2; break;
+        case 3: if((u8)sub_0801DE60()==2) continue; (*(u32 *)(qh+(*(u16 *)p<<2)))=*id2; break;
+        default: (*(u32 *)(qh+(*(u16 *)p<<2)))=*id2; break;
+        }
+    }
+    }}
+#else
     struct PosFDD0 pos;
     struct PosFDD0 qpos;
     u8 *tmpl;
@@ -1737,6 +1947,7 @@ echeck:
         }
     }
     }}
+#endif
 }
 #undef COPY4
 struct Packet20680 {u32 player:8;u32 power:8;u32 impulse:8;u32 direction:8;u32 amount:16;u32 unused:16;};
