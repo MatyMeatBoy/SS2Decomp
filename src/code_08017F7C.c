@@ -59,9 +59,9 @@ s32 sub_08017F7C(void *arg0)
 
 
 
-struct T015LPollPlayer { u8 pad[0x2C]; u16 field2C; };
+struct T015LPollPlayer { u8 pad[PLAYER_FIELD(0x2C)]; u16 field2C; };
 extern struct T015LPollPlayer T015L_poll_players[] asm("gUnk_03003CE0");
-struct T015LActor { u16 f0; u16 f2; u16 f4; u16 f6; u16 f8; u8 padA[0x2]; u16 fC; u16 fE; u8 pad10[0x4]; s32 f14; s32 f18; s32 f1C; s32 f20; u8 pad24[0xC]; s32 f30; s32 f34; u8 pad38[0x4]; s32 f3C; u8 pad40[0x2]; s16 f42; s16 f44; u8 pad46[0x4]; s16 f4A; s32 f4C; s32 f50; s32 f54; u8 pad58[0x2]; u16 f5A; s16 f5C; s16 f5E; s16 f60; u16 f62; u16 f64; u16 f66; u16 f68; s16 f6A; s16 f6C; u16 f6E; u16 f70; u16 f72; u16 f74; u8 pad76[0x6]; u16 f7C; u16 f7E; s16 f80; s16 f82; u8 f84; u8 pad85[0x1]; u8 f86; u8 pad87[0x1]; u16 f88; u8 pad8A[0x14A]; s16 f1D4; s16 f1D6; u8 pad1D8[0x4]; s8 f1DC; u8 pad1DD[0x1F]; u8 f1FC; u8 f1FD; u8 f1FE; u8 pad1FF[0x2]; u8 f201; u8 pad202[0x24]; u8 f226; u8 pad227[0x1]; u16 f228; u8 pad22A[0xB6]; };
+struct T015LActor { u16 f0; u16 f2; u16 f4; u16 f6; u16 f8; u8 padA[0x2]; u16 fC; u16 fE; u8 pad10[0x4]; s32 f14; s32 f18; s32 f1C; s32 f20; u8 pad24[0xC]; s32 f30; s32 f34; u8 pad38[0x4]; s32 f3C; u8 pad40[0x2]; s16 f42; s16 f44; u8 pad46[0x4]; s16 f4A; s32 f4C; s32 f50; s32 f54; u8 pad58[0x2]; u16 f5A; s16 f5C; s16 f5E; s16 f60; u16 f62; u16 f64; u16 f66; u16 f68; s16 f6A; s16 f6C; u16 f6E; u16 f70; u16 f72; u16 f74; u8 pad76[0x6]; u16 f7C; u16 f7E; s16 f80; s16 f82; u8 f84; u8 pad85[0x1]; u8 f86; u8 pad87[0x1]; u16 f88; u8 pad8A[0x14A]; s16 f1D4; s16 f1D6; u8 pad1D8[0x4]; s8 f1DC; u8 pad1DD[0x1F]; u8 f1FC; u8 f1FD; u8 f1FE; u8 pad1FF[0x2]; u8 f201; u8 pad202[ENEMY_FIELD(0x226) - 0x202]; u8 f226; u8 pad227[0x1]; u16 f228; u8 pad22A[0xB6]; };
 struct T015LAnim { s32 f0,f4,f8,fC,f10,f14,f18; s8 data[24]; };
 struct T015LStack { u32 packet[4]; struct T015LAnim main,auxA,auxB,base; s16 x,y; u16 step; s16 state; u16 phase,phase2; s32 rng; };
 #define T015L_FIELD(p,t,o) (*(t)((u8 *)(p)+(o)))
@@ -88,12 +88,12 @@ extern void T015L_sub_0807854C(u16, s16) asm("sub_0807854C");
 extern void T015L_sub_08078B24(u16, s16) asm("sub_08078B24");
 extern u8 T015L_gUnk_08479140[] asm("gUnk_08479140");
 extern u8 T015L_gUnk_0848FA0C[] asm("gUnk_0848FA0C");
-struct T015LData { s16 f0; u8 p2[2]; s16 f4; s16 f6; s16 f8; u8 pA[0x16]; u16 f20; u8 p22[4]; u8 f26; u8 p27[0x1D]; u8 f44; s8 f45; s8 f46; u8 p47[0x8D]; u16 fD4; u16 fD6; };
+struct T015LData { u8 pName[ENEMY_DATA_FIELD(0)]; s16 f0; u8 p2[2]; s16 f4; s16 f6; s16 f8; u8 pA[0x16]; u16 f20; u8 p22[4]; u8 f26; u8 p27[0x1D]; u8 f44; s8 f45; s8 f46; u8 p47[0x8D]; u16 fD4; u16 fD6; };
 struct T015LAnimDef { u32 a; u8 p4[0x28]; u32 b; u8 p30[0x28]; };
 struct T015LScale { u32 a, b, c; };
 extern struct T015LAnimDef T015L_anims[] asm("gUnk_08479140");
 extern struct T015LScale T015L_scales[] asm("gUnk_0848FA0C");
-struct T015LPl { u16 f0; u8 p2[0x2E]; u32 f30; u8 p34[0x92]; u16 fC6; u8 pC8[0x84]; };
+struct T015LPl { u16 f0; u8 p2[PLAYER_FIELD(0x30) - 2]; u32 f30; u8 p34[0x92]; u16 fC6; u8 pC8[0x84]; };
 extern struct T015LPl T015L_players[] asm("gUnk_03003CE0");
 #define T015L_DRAW ((void (*)(s32, s32, u16, u16, u32, void *, u32, u32))T015L_sub_08007870)
 #define T015L_F7A T015L_FIELD(arg0, u16 *, 0x7A)
@@ -125,6 +125,9 @@ void sub_0801801C(struct T015LActor *arg0) {
     s32 h;
     struct T015LAnim *anim;
     u16 w;
+#ifdef REGION_USA
+    u32 nul;
+#endif
     register s32 st asm("r2"); /* ROM loads the switch value straight into r2 */
 
     sp118 = (struct T015LData *)((u8 *)arg0 + 0x204);
@@ -146,10 +149,10 @@ void sub_0801801C(struct T015LActor *arg0) {
     {
     register u32 blk asm("r6");
     
-    T015L_sub_08065158(&stack.base.f0, 0x50010, 0, -1, 0);
-    T015L_sub_08065158(&stack.auxA.f0, 0x5008C, 0, -1, 0);
+    T015L_sub_08065158(&stack.base.f0, RES_ID(0x50010), 0, -1, 0);
+    T015L_sub_08065158(&stack.auxA.f0, RES_ID(0x5008C), 0, -1, 0);
     pb = &stack.auxB;
-    T015L_sub_08065158(&pb->f0, 0x5008B, 0, -1, 0);
+    T015L_sub_08065158(&pb->f0, RES_ID(0x5008B), 0, -1, 0);
     asm("" : : "r"(blk));
     }
     if (sub_0800CCCC() == 0 && sub_0800CC98() == 0)
@@ -199,10 +202,17 @@ void sub_0801801C(struct T015LActor *arg0) {
     arg0->f42 = 0;
     arg0->f44 = 0;
     {
+#ifdef REGION_USA
+    struct { s16 v; } *p60;
+#endif
     u32 off;
     stack.state = 0;
     do { stack.step = 0; } while (0);
+#ifdef REGION_USA
+    do { p60 = (void *)&arg0->f60; p60->v = 0xFFC4; } while (0);
+#else
     do { arg0->f60 = 0xFFC4; } while (0);
+#endif
     arg0->f4C = 0;
     local104 = 0;
     arg0->f4A = 0;
@@ -218,6 +228,9 @@ void sub_0801801C(struct T015LActor *arg0) {
     }
     asm("" : : "r"(blk));
     }
+#ifdef REGION_USA
+    asm("" : "=g"(sp118) : "0"(sp118));
+#endif
     arg0->f5C = arg0->f1D6 = sp118->f6 * 3;
     arg0->f5E = arg0->f1D4 = ((sp118->f4 << 1) * 4 + (sp118->f4 << 1)) * 2;
     local124 = 1;
@@ -614,7 +627,11 @@ void sub_0801801C(struct T015LActor *arg0) {
         if (sub_0800CC88() != 0)
             bg = gUnk_030034A8;
         {
+#ifdef REGION_USA
+        asm("" : "=r"(nul) : "0"(0));
+#else
         register u32 nul asm("sl") = 0;
+#endif
         anim = &stack.main;
         anim->data[0] = local114;
         anim->data[1] = local114;
@@ -807,7 +824,7 @@ void sub_0801801C(struct T015LActor *arg0) {
             }
             }
             sub_0801E4CC((u8 *)gUnk_030034E0, obj);
-            if (T015L_FIELD(gUnk_030034E0, u8 *, 0x13A) != 0)
+            if (T015L_FIELD(gUnk_030034E0, u8 *, SAVE_FIELD(0x13A)) != 0)
                 T015L_players[sub_080020F4()].fC6++;
         }
     }
@@ -819,6 +836,15 @@ void sub_0801801C(struct T015LActor *arg0) {
     arg0->f1C = arg0->f14;
     arg0->f20 = arg0->f18;
     gUnk_030056FC &= ~(1 << arg0->f0);
+#ifdef REGION_USA
+    /* No code: makes nul a global pseudo whose long live range ranks it below the loop-wide pseudos,
+       so it is placed in r9 by the retry pass like the ROM. */
+#define PAD8 asm(""); asm(""); asm(""); asm(""); asm(""); asm(""); asm(""); asm("");
+    asm volatile("" : "=r"(nul));
+    PAD8 PAD8 PAD8 PAD8
+    asm("" : : "r"(nul));
+#undef PAD8
+#endif
     sub_08016ECC(local114);
 }
 #undef T015L_F7A
