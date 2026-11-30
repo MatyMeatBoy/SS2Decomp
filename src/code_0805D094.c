@@ -982,6 +982,589 @@ extern void text0C4(u8 *, u16, u32) asm("sub_0801A3D0");
 extern void sub_08065264(void *, s32, s32, u16, u16);
 extern s32 anim0C4(void *, u16, u16 *, u16 *, s32) asm("sub_08065370");
 extern u16 keys0C4 asm("gUnk_03001324");
+#ifdef REGION_USA
+struct Char0C4 { u16 v; };
+struct Text0C4 { u16 c[14]; };
+struct Party0C4 { u16 name[PLAYER_SIZE / 2]; };
+extern struct Party0C4 party0C4[] asm("gUnk_03003CE2");
+extern u8 gUnk_084EBD48[];
+extern void draw0C4(void *, s32, s32, u32, s32) asm("sub_08065230");
+
+void e0c4Impl(struct Task0C4 *task) asm("sub_0805E0C4");
+/* [TaskDialogueScriptWindow] Window task interprets byte script controls, resolves player-name/numeric
+ * substitutions and portrait resources, advances text according to timing/input, and draws buffered lines.
+ * Exact script opcode names and complete encoding remain unassigned. This C remains a NONMATCHING draft; the
+ * role is independently anchored by original ASM. */
+void e0c4Impl(struct Task0C4 *task)
+{
+    u16 lines[2][30];
+    struct Asset0C4 asset;
+    u16 numBuf[10];
+    u16 nameBuf[14];
+    s32 value;
+    u32 skip;
+    u16 scroll;
+    u16 line;
+    u32 drawFlag;
+    u16 sfx;
+    u8 delay;
+    u8 speed;
+    u32 hold;
+    u32 blink;
+    /* Original first reads uninitialized frame slot SP+0xB8 at 0805EA88. */
+    u8 blinkTimer;
+    u16 numIdx;
+    u16 strIdx;
+    u16 idx0;
+    u16 idx1;
+    u16 idx2;
+    u16 idx3;
+    u16 nameIdx;
+    u16 *playerName;
+    u32 voice;
+    u16 *script;
+    u16 *n0;
+    u16 *n1 = party0C4[1].name;
+    u16 *n2 = party0C4[2].name;
+    u16 *n3 = party0C4[3].name;
+    u32 portrait;
+    s32 *pValue;
+    s32 i;
+    s32 j;
+    s32 k;
+    s32 first;
+    u32 started;
+    /* One r4 pointer in the ROM: script + 1, the &value conversion pointer
+       and task->str in both text paths. */
+    register u16 *next asm("r4");
+    u16 c;
+    u16 attr;
+    u16 cf;
+    
+    script = (u16 *)task->script;
+    drawFlag = 0;
+    sfx = 0;
+    idx1 = 0;
+    idx2 = 0;
+    idx3 = 0;
+    pValue = &value;
+    for (i = 0; i < 2; i++) {
+        for (line = 0; line < 18; line++)
+            lines[i][line] = 0xFFFD;
+    }
+    if (*script != 0)
+        portrait = *script - 1;
+    else
+        portrait = 0xFFFF;
+    script++;
+    voice = *script;
+    script++;
+    if (sub_0800CE30() != 0) {
+        if (portrait != 0xFFFF) {
+            if (portrait < 0x10) {
+                sub_08065158(&asset, RES_ID(0x500A8), 0xF, -1, 0);
+            } else if (portrait < 0x20) {
+                sub_08065158(&asset, RES_ID(0x500A7), 0xF, -1, 0);
+                portrait -= 0x10;
+            } else {
+                sub_08065158(&asset, RES_ID(0x500C1), 0xF, -1, 0);
+                portrait -= 0x20;
+            }
+        }
+    } else {
+        if (portrait != 0xFFFF) {
+            if (portrait < 0x10) {
+                sub_08065158(&asset, RES_ID(0x500A8), 0xF, -1, 0);
+            } else if (portrait < 0x20) {
+                sub_08065158(&asset, RES_ID(0x500A7), 0xF, -1, 0);
+                portrait -= 0x10;
+            } else {
+                sub_08065158(&asset, RES_ID(0x500C1), 0xF, -1, 0);
+                portrait -= 0x20;
+            }
+        }
+    }
+    *pValue = sub_0801E4B0();
+    /* The loop end stops cse1 from folding *(s32 *)next back to &value. */
+    do {
+        next = (u16 *)&value;
+    } while (0);
+    /* i is cleared between the first call and its store (ROM movs r5,#0). */
+    numBuf[i = 0] = sub_08000498((s32 *)next, 10000000);
+    numBuf[1] = sub_08000498((s32 *)next, 1000000);
+    numBuf[2] = sub_08000498((s32 *)next, 100000);
+    numBuf[3] = sub_08000498((s32 *)next, 10000);
+    numBuf[4] = sub_08000498((s32 *)next, 1000);
+    numBuf[5] = sub_08000498((s32 *)next, 100);
+    numBuf[6] = sub_08000498((s32 *)next, 10);
+    numBuf[7] = *(s32 *)next;
+    numBuf[8] = 0;
+    numIdx = 0;
+    first = 0;
+    for (i = 0; i <= 8; i++) {
+        if (numBuf[i] == 0 && numIdx == 0) {
+            numBuf[i] = 0xFF;
+        } else {
+            numBuf[i] += 0x41;
+            if (numIdx == 0)
+                first = i;
+            numIdx = 1;
+        }
+    }
+    for (i = 0; first <= 7; first++, i++) {
+                numBuf[i] = numBuf[first];
+    }
+    {
+        /* ROM: num + i first, then the 0 in a register, then the 0xFFFD. */
+        numBuf[i] = 0xFFFD;
+        numBuf[i + 1] = 0;
+    }
+
+    playerName = party0C4[sub_080020F4()].name;
+    n0 = party0C4[0].name;
+    for (i = 0; i <= 9; i++) {
+        nameBuf[i] = n0[i];
+        if (nameBuf[i] == 0xFFFD)
+            break;
+    }
+    if (sub_08002204() == 0) {
+        u16 *p, *t;
+        p = (u16 *)sub_08007290(0x1404DF);
+        for (j = 0; i <= 12; i++, j++) {
+            t = nameBuf;
+            k = j + 2;
+            if ((t[i] = p[k]) & 0x8000) {
+                goto found;
+            }
+        }
+        goto done;
+    found:
+        { s32 kz = 0xFFFD; t[i] = kz; }
+        {
+            s32 kk = i + 1;
+            nameBuf[kk] = 0;
+        }
+    } else {
+        s32 kk = i + 1;
+        nameBuf[kk] = 0;
+    }
+done:
+    strIdx = 0;
+    numIdx = 0;
+    idx0 = 0;
+    nameIdx = 0;
+    attr = 0;
+    delay = 1;
+    hold = 0;
+    blink = 0;
+    skip = 0;
+    speed = 1;
+    sub_080653CC();
+
+    for (;;) {
+        switch (task->state) {
+        case 0:
+            gUnk_03005D6C &= ~(1 << task->index);
+            sub_0800035C();
+        case 1:
+        {
+            struct Window0C4 *w = task->window;
+            u32 r = 0;
+            if (w->state == 3)
+                r = 1;
+            if (r) {
+                line = 0;
+                drawFlag = 1;
+                scroll = 0;
+                task->state = 3;
+            }
+            break;
+        }
+        case 2:
+            break;
+        case 3:
+            if (*script == 0xFFFE) {
+                task->state = 4;
+                break;
+            }
+            if (*script == 0xFFFF) {
+                if (line >= task->maxLines) {
+                    task->state = 4;
+                    script++;
+                    break;
+                }
+                line++;
+                task->col = 0;
+                script++;
+                break;
+            }
+            if (*script == 0xFFFA) {
+                speed = 10;
+                script++;
+            } else if (*script == 0xFFF9) {
+                speed = 20;
+                script++;
+            } else if (*script == 0xFFF8) {
+                speed = 1;
+                script++;
+            } else if (*script == 0xFFFD) {
+                task->state = 6;
+                break;
+            }
+            if (--delay != 0xFF && (keys0C4 & 3) == 0)
+                break;
+            if ((sfx++ & 3) == 0) {
+                if (voice != 0)
+                    sub_0805865C(voice + 0xC7);
+                else
+                    sub_0805865C(0xC8);
+            }
+            if (*script == 0xFFFC) {
+                lines[line][task->col] = playerName[strIdx];
+                strIdx++;
+                if (playerName[strIdx] == 0) {
+                    script++;
+                    strIdx = 0;
+                    task->col--;
+                }
+            } else if (*script == 0xFFF6) {
+                lines[line][task->col] = n0[idx0];
+                idx0++;
+                if (n0[idx0] == 0) {
+                    script++;
+                    idx0 = 0;
+                    task->col--;
+                }
+            } else if (*script == 0xFFF4) {
+                lines[line][task->col] = n1[idx1];
+                idx1++;
+                if (n1[idx1] == 0) {
+                    script++;
+                    idx1 = 0;
+                    task->col--;
+                }
+            } else if (*script == 0xFFF3) {
+                lines[line][task->col] = n2[idx2];
+                idx2++;
+                if (n2[idx2] == 0) {
+                    script++;
+                    idx2 = 0;
+                    task->col--;
+                }
+            } else if (*script == 0xFFF2) {
+                lines[line][task->col] = n3[idx3];
+                idx3++;
+                if (n3[idx3] == 0) {
+                    script++;
+                    idx3 = 0;
+                    task->col--;
+                }
+            } else if (*script == 0xFFF5) {
+                lines[line][task->col] = nameBuf[nameIdx];
+                nameIdx++;
+                if (nameBuf[nameIdx] == 0) {
+                    script++;
+                    nameIdx = 0;
+                    task->col--;
+                }
+            } else if (*script == 0xFFFB) {
+                lines[line][task->col] = numBuf[numIdx];
+                numIdx++;
+                if (numBuf[numIdx] == 0) {
+                    script++;
+                    numIdx = 0;
+                    task->col--;
+                }
+            } else if ((next = task->str) != 0) {
+                lines[line][task->col] = next[strIdx];
+                strIdx++;
+                if (next[strIdx] == 0) {
+                    task->str = 0;
+                    strIdx = 0;
+                    task->col--;
+                }
+            } else {
+                lines[line][task->col] = *script;
+                script++;
+            }
+            task->col++;
+            lines[line][task->col] = 0xFFFD;
+            if (task->timer < 0 && (keys0C4 & 3) != 0) {
+                cf = *script;
+                if ((u16)(cf + 3) > 2) {
+                    /* Copied at their use (no code emitted) so loop.c hoists
+                       them after the &col / line*30 copies, as in the ROM. */
+                    struct Text0C4 *fastName;
+                    u16 *fastNum;
+                    u32 kFC = 0xFFFC;
+                    do {
+                        u32 cc = cf; asm("" : "+r"(cc));
+                        if (cc == kFC || strIdx != 0) {
+                            lines[line][task->col] = playerName[strIdx];
+                            strIdx++;
+                            if (playerName[strIdx] == 0) {
+                                script++;
+                                strIdx = 0;
+                                task->col--;
+                            }
+                        } else if (cc == 0xFFF6 || idx0 != 0) {
+                            lines[line][task->col] = n0[idx0];
+                            idx0++;
+                            if (playerName[idx0] == 0) {
+                                script++;
+                                idx0 = 0;
+                                task->col--;
+                            }
+                        } else if (cc == 0xFFF5 || nameIdx != 0) {
+                            asm("" : "=g"(fastName) : "0"(nameBuf));
+                            lines[line][task->col] = fastName->c[nameIdx];
+                            nameIdx++;
+                            if (fastName->c[nameIdx] == 0) {
+                                script++;
+                                nameIdx = 0;
+                                task->col--;
+                            }
+                        } else if (cc == 0xFFFB || numIdx != 0) {
+                            /* "=g": the spilled copy needs no in/out reload
+                               register, leaving ldr r4 / str r4 as in the ROM. */
+                            asm("" : "=r"(fastNum) : "0"(numBuf));
+                            lines[line][task->col] = fastNum[numIdx];
+                            numIdx++;
+                            if (fastNum[numIdx] == 0) {
+                                script++;
+                                numIdx = 0;
+                                task->col--;
+                            }
+                        } else if ((next = task->str) != 0) {
+                            lines[line][task->col] = next[strIdx];
+                            strIdx++;
+                            if (next[strIdx] == 0) {
+                                task->str = 0;
+                                strIdx = 0;
+                                task->col--;
+                            }
+                        } else {
+                            u32 high = 0x8000;
+                            high &= cf;
+                            if (high)
+                                script++;
+                            lines[line][task->col] = *script;
+                            script++;
+                        }
+                        task->col++;
+                        cf = *script;
+                    } while ((u16)(cf + 3) > 2);
+                }
+                lines[line][task->col] = 0xFFFD;
+                delay = speed;
+            } else {
+                delay = speed;
+            }
+            break;
+        case 4:
+            if (task->timer >= 0) {
+                skip = 1;
+            } else if (task->timer == -2) {
+                if (keys0C4 & 1) {
+                    hold = 0x8D;
+                    skip = 1;
+                }
+            } else {
+                if (keys0C4 & 1) {
+                    skip = 1;
+                    hold = 0x8D;
+                }
+            }
+            if (skip != 0 && hold++ > 0x8C) {
+                if (*script == 0xFFFE) {
+                    script++;
+                    if (*script == 0)
+                        portrait = 0xFFFF;
+                    else
+                        portrait = *script - 1;
+                    script++;
+                    asm("" : : "r"(portrait), "r"(portrait), "r"(portrait), "r"(portrait), "r"(portrait), "r"(portrait), "r"(portrait), "r"(portrait));
+                    voice = *script;
+                    if (sub_0800CE30() != 0) {
+                        if (portrait != 0xFFFF) {
+                            if (portrait < 0x10) {
+                                sub_08065158(&asset, RES_ID(0x500A8), 0xF, -1, 0);
+                            } else if (portrait < 0x20) {
+                                sub_08065158(&asset, RES_ID(0x500A7), 0xF, -1, 0);
+                                portrait -= 0x10;
+                            } else {
+                                sub_08065158(&asset, RES_ID(0x500C1), 0xF, -1, 0);
+                                portrait -= 0x20;
+                            }
+                        }
+                    } else {
+                        if (portrait != 0xFFFF) {
+                            if (portrait < 0x10) {
+                                sub_08065158(&asset, RES_ID(0x500A8), 0xF, -1, 0);
+                            } else if (portrait < 0x20) {
+                                sub_08065158(&asset, RES_ID(0x500A7), 0xF, -1, 0);
+                                portrait -= 0x10;
+                            } else {
+                                sub_08065158(&asset, RES_ID(0x500C1), 0xF, -1, 0);
+                                portrait -= 0x20;
+                            }
+                        }
+                    }
+                }
+                skip = 0;
+                hold = 0;
+                lines[0][0] = 0xFFFD;
+                lines[1][0] = 0xFFFD;
+                line = 0;
+                task->state = 3;
+                scroll = 0;
+                script++;
+                task->col = line;
+                delay = speed;
+                blink = 0;
+                break;
+            }
+            if (task->timer < 0) {
+                if (blinkTimer++ <= 0x1D)
+                    blink = 1;
+                else if (blinkTimer > 0x1D)
+                    blink = 0;
+                if (blinkTimer > 0x28)
+                    blinkTimer = 0;
+            }
+            break;
+        case 5:
+            if (--scroll == 0)
+                task->state = 3;
+            break;
+        case 6:
+            if (task->timer == -1) {
+                if (keys0C4 & 1) {
+                    drawFlag = 0;
+                    task->state = 7;
+                    {
+                        struct Window0C4 *w = task->window;
+                        if ((gUnk_03005D70 >> w->index) & 1) {
+                            if (w->state == 1 || w->state == 3 || w->state == 4 || w->state == 2) {
+                                w->state = 4;
+                                sub_0805865C(0xDD);
+                            }
+                        }
+                    }
+                    blink = 0;
+                    break;
+                }
+                if (blinkTimer++ <= 0x1D)
+                    blink = 1;
+                else if (blinkTimer > 0x1D)
+                    blink = 0;
+                if (blinkTimer > 0x28)
+                    blinkTimer = 0;
+                break;
+            }
+            if (task->timer == -2) {
+                if (sub_08058DB0() == 0 && (keys0C4 & 0x20)) {
+                    if (task->cursor != 0)
+                        sub_0805865C(0xC6);
+                    task->cursor = 0;
+                    break;
+                }
+                if (sub_08058DB0() == 0 && (keys0C4 & 0x10)) {
+                    if (task->cursor != 1)
+                        sub_0805865C(0xC7);
+                    task->cursor = 1;
+                    break;
+                }
+                if (sub_08058DB0() == 0 && (keys0C4 & 1)) {
+                    sub_0805865C(0xF);
+                    drawFlag = 0;
+                    task->state = 7;
+                    {
+                        struct Window0C4 *w = task->window;
+                        if ((gUnk_03005D70 >> w->index) & 1) {
+                            if (w->state == 1 || w->state == 3 || w->state == 4 || w->state == 2) {
+                                w->state = 4;
+                                sub_0805865C(0xDD);
+                            }
+                        }
+                    }
+                    break;
+                }
+                if (sub_08058DB0() == 0 && (keys0C4 & 2)) {
+                    sub_0805865C(0x10);
+                    task->cursor = 1;
+                    drawFlag = 0;
+                    task->state = 7;
+                    {
+                        struct Window0C4 *w = task->window;
+                        if ((gUnk_03005D70 >> w->index) & 1) {
+                            if (w->state == 1 || w->state == 3 || w->state == 4 || w->state == 2) {
+                                w->state = 4;
+                                sub_0805865C(0xDD);
+                            }
+                        }
+                    }
+                    break;
+                }
+                break;
+            }
+            if (task->timer-- <= 0) {
+                drawFlag = 0;
+                blink = 0;
+                {
+                    struct Window0C4 *w = task->window;
+                    if ((gUnk_03005D70 >> w->index) & 1) {
+                        if (w->state == 1 || w->state == 3 || w->state == 4 || w->state == 2) {
+                            w->state = 4;
+                            sub_0805865C(0xDD);
+                        }
+                    }
+                }
+                task->state = 7;
+            }
+            break;
+        case 7:
+        {
+            u32 r;
+            struct Window0C4 *w;
+            drawFlag = 0;
+            w = task->window;
+            r = 0;
+            if (w->state == 0)
+                r = 1;
+            if (r)
+                task->state = drawFlag;
+            break;
+        }
+        }
+        if (sub_0800CC98() == 0 && drawFlag != 0) {
+            for (i = 0; i <= line; i++)
+                text0C4((u8 *)lines[i], task->x | attr, (u16)(scroll + task->y + i * 2));
+            if (blink != 0)
+                text0C4(gUnk_084EBD48, 0x1C, 0x11);
+            if (portrait != 0xFFFF) {
+                sub_08000AF0(0x1F, asset.unkC + portrait * 32, 1);
+                asset.remap[portrait] = 0xF;
+                draw0C4(&asset, task->x * 8 + 0x18, task->y * 8 - 0x28, (u16)portrait, 0);
+            }
+            if (task->state == 6 && task->timer == -2) {
+                if (task->cursor != 0) {
+                    anim0C4(&task->text, 5, &task->unk7A, &task->unk7E, 1);
+                    sub_08065230(&task->text, 0x78, task->y * 8 - 0x18, 9, 0);
+                    sub_08065264(&task->text, 0x88, task->y * 8 - 0x18, 5, task->unk7A);
+                    sub_08065230(&task->text, 0x68, task->y * 8 - 0x18, 4, task->unk78);
+                } else {
+                    anim0C4(&task->text, 4, &task->unk78, &task->unk7C, 1);
+                    sub_08065230(&task->text, 0x78, task->y * 8 - 0x18, 8, 0);
+                    sub_08065230(&task->text, 0x88, task->y * 8 - 0x18, 5, task->unk7A);
+                    sub_08065264(&task->text, 0x68, task->y * 8 - 0x18, 4, task->unk78);
+                }
+            }
+        }
+        sub_080003F0();
+    }
+}
+#else
 /* Party entries are 0x14C bytes; the name starts at gUnk_03003CE0 + 2. */
 struct Party0C4 { u8 name[PLAYER_SIZE]; };
 extern struct Party0C4 party0C4[] asm("gUnk_03003CE2");
@@ -1594,6 +2177,7 @@ done:
         sub_080003F0();
     }
 }
+#endif
 /* [TryRequestDialogueWindowClose] Returns 1 for null. For window state 3, requests state 4 when its used bit
  * is set, plays sound 0xDD, sets dialogue state +0x74 to 7, and returns 1. Window state 0 also returns 1;
  * other states return 0. */
