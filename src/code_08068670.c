@@ -5433,6 +5433,482 @@ struct T6gXY { s32 x, y; };
  * burst helper on completion, then returns and repeats for a finite level-derived count. Abort/normal end
  * clears busy and the requested owner flag. */
 void sub_080710DC(struct T6fArg *arg0) {
+#ifdef REGION_USA
+    struct T6fDesc desc;
+    s16 f0, f1;
+    s16 x, y;
+    struct T6fEn *te;
+    struct T6fEn *en;
+    struct T6fPl *pl;
+    struct T6fPl *tp;
+    u16 target;
+    u16 base;
+    u16 count;
+    u16 level;
+    s32 sx;
+    u16 frame;
+    u32 myId;
+    s32 sy; s32 dd1; s32 dd2; s32 dd3; s32 dd4; s32 dd5; s32 dd6; s32 dd7; s32 dd8; s32 dd9; s32 dd10; s32 dd11; s32 dd12; s32 dd13; s32 dd14; s32 dd15; s32 dd16;
+    u32 owner;
+    s32 bit;
+    u32 timer;
+    u32 seek;
+    struct T6gXY c;
+    u16 dir;
+    u16 orbit;
+    u16 i;
+    u32 num;
+    s32 hit;
+    u8 pal;
+    u16 a;
+    u8 ang;
+    s32 turn;
+    s32 dx, dy;
+    s32 done;
+    u8 t;
+    s16 idx;
+    s32 so;
+    struct T6fPl *p;
+
+    bit = arg0->bit;
+    if (gT6gBusy[arg0->owner]) {
+        gT6fFlags[arg0->owner] &= ~(1 << bit);
+        return;
+    }
+    owner = arg0->owner;
+    gT6gBusy[owner] = 1;
+    target = arg0->target;
+    { u32 lv = *(u16 *)&arg0->level; count = lv; level = lv; base = lv; }
+    myId = t6f_sub_080020F4();
+    if (owner <= 3) {
+        pl = &gT6fPlayers[owner];
+    } else {
+        en = &gT6fEnemies[owner - 4];
+        while (en->h6A < en->b22B) {
+            if (t6f_sub_08056E90() != 0 || t6f_sub_0800BA6C() == 0 || en->state == 10 || en->state == 11) {
+                gT6fFlags[owner] &= ~(1 << bit);
+                gT6gBusy[owner] = 0;
+                return;
+            }
+            t6f_sub_080003F0();
+        }
+    }
+    f0 = 0;
+    f1 = 0;
+    if (t6f_sub_080020F4() != owner) {
+        if (owner > 3) {
+            { u8 *cb = (u8 *)gT6fCostS; u32 off = base * 2 + arg0->kind * 24; s16 *cp; s32 v; cb += 6; cp = (s16 *)(off + (u32)cb); v = en->mp - *cp; en->mp = v; }
+            if ((s16)en->mp < 0) {
+                gT6fFlags[owner] &= ~(1 << bit);
+                en->mp = 0;
+                gT6gBusy[owner] = 0;
+                return;
+            }
+        }
+    } else {
+        struct T6fPl *me = &gT6fPlayers[t6f_sub_080020F4()];
+        u32 power = (u16)(t6f_sub_0806898C(arg0->kind, arg0->level) - 1);
+        me->hp -= power;
+        if ((s16)me->hp < 0)
+            me->hp = 0;
+    }
+    if (target <= 3) {
+        num = t6f_sub_08002164();
+        for (i = 0; i < num && (t6f_sub_080020F4() == i || (tp = &gT6fPlayers[i])->id != target); i++)
+            ;
+        if (i >= num)
+            target = 0xFFFF;
+    } else {
+        for (i = 0; i <= 4; i++) {
+            te = &gT6fEnemies[i];
+            if ((gT6fEnemyMask & (1 << i)) && te->uid == target)
+                break;
+        }
+        if (i > 4)
+            target = 0xFFFF;
+    }
+    if (base <= 6) {
+        t6fInit(&desc, RES_ID(0x5008F), 8, -1, 0);
+        base = base - 1;
+    } else {
+        t6fInit(&desc, RES_ID(0x50090), 8, -1, 0);
+        base = 0;
+    }
+    desc.f1C = 7;
+    desc.f1D = 8;
+    if (target <= 3) {
+        num = t6f_sub_08002164();
+        for (i = 0; i < num; i++) {
+            tp = &gT6fPlayers[i];
+            if (tp->id == target)
+                break;
+        }
+        if (i >= num)
+            target = 0xFFFF;
+    } else {
+        for (i = 0; i <= 4; i++) {
+            te = &gT6fEnemies[i];
+            if ((gT6fEnemyMask & (1 << i)) && te->uid == target)
+                break;
+        }
+        if (i > 4)
+            target = 0xFFFF;
+    }
+    f0 = 0;
+    f1 = 0;
+    base <<= 3;
+    count += 4;
+    if (owner <= 3) {
+        c.x = pl->pos->x << 8;
+        c.y = pl->pos->y << 8;
+    } else {
+        c = *(struct T6gXY *)&en->x;
+    }
+    sx = c.x;
+    sy = c.y;
+    asm("" : : "r"(sy));
+    timer = 0x3C;
+    if ((t6f_sub_080020F4() == owner || owner > 3) && t6f_sub_0800CCCC() == 0 && t6f_sub_0800CD34() == 0)
+        t6f_sub_0805865C(level + 0x139);
+
+restart:
+    orbit = 0x80;
+    seek = 0;
+    for (;;) {
+        if (timer++ > 0x3C) {
+            u16 r;
+            if (owner <= 3) {
+                c.x = pl->pos->x << 8;
+                c.y = pl->pos->y << 8;
+                frame = pl->pos->dir;
+                dir = gT6gDirs[frame] * 16;
+                if (seek++ <= 5)
+                    goto orbit;
+                seek = 0;
+                if (owner == myId)
+                    r = t6fSeekMe(0x20, 0x64);
+                else
+                    r = t6fSeekPl(&gT6fPlayers[owner], 0x20, 0x64);
+                goto store;
+            } else {
+                c = *(struct T6gXY *)&en->x;
+                { u16 *d = gT6gDirs; frame = en->dir; dir = d[en->dir] * 16; }
+                if (target <= 3) {
+                    if (!(gT6fPlayers[target].pos->f4 & 0x20))
+                        goto found;
+                } else {
+                    r = t6gSeekEn(en->id + 4, 0xFF, sx, sy);
+                store:
+                    target = r;
+                    if (target != 0xFF)
+                        goto found;
+                }
+            }
+        }
+    orbit:
+        { s32 sd = (s16)dir; s32 o2 = orbit << 16; dir = sd + (o2 >> 16); }
+        { s16 t2 = dir; if (t2 > 0xFF) dir = t2 - 0x100; }
+        { s16 t2 = dir; if (t2 < 0) dir = t2 + 0x100; }
+        idx = dir;
+        c.x += gT6fSin[idx + 0x40] * gT6gRadius[level];
+        c.y += gT6fSin[idx] * gT6gRadius[level];
+        x = (u32)(c.x - sx) >> 8;
+        y = (u32)((c.y - sy) << 8) >> 16;
+        { u8 ang1; s32 turn1; a = (u32)(ArcTan2(x, y) << 16) >> 24;
+        ang1 = a;
+        turn1 = ang1 - idx;
+        if (turn1 > 0x80)
+            a = ang1 - 0x100;
+        else if (turn1 < -0x80)
+            { a = ang1; a |= 0x100; } }
+        { s16 sa = a; s16 sd = dir; s16 dd = sa - sd; dir = sd + dd; }
+        { s16 t2 = dir; if (t2 < 0) dir = t2 + 0x100; }
+        { s16 t2 = dir; if (t2 > 0x100) dir = t2 - 0x100; }
+        dir &= 0xFF;
+        idx = dir;
+        frame = gT6fFrames[idx >> 4];
+        if (t6fSqrt(x * x + y * y) > 8) {
+            sx += gT6fSin[idx + 0x40] * 8 / 10;
+            sy += gT6fSin[idx] * 8 / 10;
+        }
+        orbit = (u32)((orbit << 16) + 0x40000) >> 16;
+        orbit &= 0xFF;
+        if (!(gT6fCtl->h4 & 4)) {
+            u8 *q;
+            t6fAnim(&desc, (u16)(base + frame), &f0, &f1, 1);
+            if (t6f_sub_0800CC98() == 0 && t6f_sub_0800CD8C() == 0 && (q = t6f_sub_0800CCCC()) == 0) {
+                if (!(gT6fFrame & 1))
+                    t6f_sub_08000AF0(0x17, desc.fC, 2);
+                t6fCoords((s16)(sx >> 8), (s16)(sy >> 8), &x, &y, 0x30, (s32)q);
+                pal = t6fPal(sx >> 8, sy >> 8, 0);
+                if (gT6fTile.h8C == 4 && t6f_sub_0800CDC0() != 0)
+                    pal = 0;
+                if (t6gSolo() != 0) {
+                    if ((gT6fFrame & 1) == (owner & 1))
+                        t6fDraw(x, y, (u16)(base + frame), f0, pal, &desc.f1C, desc.f8, desc.f0);
+                } else {
+                    t6fDraw(x, y, (u16)(base + frame), f0, pal, &desc.f1C, desc.f8, desc.f0);
+                }
+            }
+        }
+        t6f_sub_080003F0();
+        if (owner == myId) {
+            if (t6f_sub_08058DB0() != 0 || t6f_sub_0801DF8C() != 0 || pl->state == 11 || t6f_sub_0800D11C() != 0)
+                goto end;
+        }
+        if (t6f_sub_08056E90() != 0)
+            goto end;
+        if (owner <= 3 && (gT6fPlayers[owner].flags & 2))
+            goto end;
+        if (t6f_sub_0800D11C() != 0 || pl->pos->kind == 0xC || t6f_sub_08058DB0() != 0 || (gT6fPlayers[owner].flags & 0x2400) || t6f_sub_0800CF10() != 0)
+            goto end;
+    }
+
+found:
+    if (target <= 3) {
+        tp = &gT6fPlayers[target];
+    } else {
+        struct T6fEn *e;
+        i = 0;
+        if (!(gT6fEnemyMask & (1 << i)))
+            goto nextEn;
+        e = &gT6fEnemies[i];
+        goto chkEn;
+    nextEn:
+        i++;
+        if (i > 4)
+            goto tracked;
+        if (!(gT6fEnemyMask & (1 << i)))
+            goto nextEn;
+        e = (struct T6fEn *)({ u8 *m = (u8 *)gT6fEnemies; u32 o = i * ENEMY_SIZE; o + (u32)m; });
+    chkEn:
+        if (e->uid != target)
+            goto nextEn;
+        te = e;
+    }
+tracked:
+    timer = 0;
+    for (;;) {
+        if (owner == myId) {
+            if (t6f_sub_08058DB0() != 0 || t6f_sub_0801DF8C() != 0 || pl->state == 11 || t6f_sub_0800D11C() != 0)
+                goto end;
+        }
+        hit = 0;
+        if (target == 0xFFFF)
+            goto check;
+        if (target > 3) {
+            for (i = 0; i <= 4; i++) {
+                if ((1 << i) & gT6fEnemyMask) {
+                    struct T6fEn *e = &gT6fEnemies[i];
+                    if (e->alive) {
+                        x = (e->x - sx) >> 8;
+                        y = (e->y - sy) >> 8;
+                        dx = x;
+                        if (dx < 0) dx = -dx;
+                        if (dx <= 7) {
+                            dy = y;
+                            if (dy < 0) dy = -dy;
+                            if (dy <= 7)
+                                hit = 1;
+                        }
+                    }
+                }
+            }
+        }
+        if (target == 0xFFFF)
+            goto check;
+        if (hit)
+            goto strike;
+        num = t6f_sub_08002164();
+        if (arg0->owner <= 3) {
+            for (i = 0; i < num; i++) {
+                p = &gT6fPlayers[i];
+                if (p->team != pl->team && p->pos->kind != 0xE && p->team != 0) {
+                    x = p->pos->x - (sx >> 8);
+                    y = p->pos->y - (sy >> 8);
+                    dx = x;
+                    if (dx < 0) dx = -dx;
+                    if (dx <= 0xB) {
+                        dy = y;
+                        if (dy < 0) dy = -dy;
+                        if (dy <= 0xB)
+                            hit = 1;
+                    }
+                }
+            }
+        } else {
+            for (i = 0; i < num; i++) {
+                p = &gT6fPlayers[i];
+                if (!(p->flags & 0x2000) && p->pos->kind != 0xE && p->team != 0) {
+                    x = p->pos->x - (sx >> 8);
+                    y = p->pos->y - (sy >> 8);
+                    dx = x;
+                    if (dx < 0) dx = -dx;
+                    if (dx <= 0xB) {
+                        dy = y;
+                        if (dy < 0) dy = -dy;
+                        if (dy <= 0xB)
+                            hit = 1;
+                    }
+                }
+            }
+        }
+    check:
+        if (hit)
+            goto strike;
+        if (t6f_sub_08056E90() != 0 && owner <= 3 && (gT6fPlayers[owner].flags & 2))
+            goto end;
+        if (t6f_sub_0800D11C() != 0 || pl->pos->kind == 0xC || t6f_sub_08058DB0() != 0 || (gT6fPlayers[owner].flags & 0x2400) || t6f_sub_0800CF10() != 0)
+            goto end;
+        if (target <= 3) {
+            x = tp->pos->x - (sx >> 8);
+            y = tp->pos->y - (sy >> 8);
+        } else {
+            x = (te->x - sx) >> 8;
+            y = (te->y - sy) >> 8;
+        }
+        if (t6fSqrt(x * x + y * y) <= 7)
+            goto strike;
+        a = (u32)(ArcTan2(x, y) << 16) >> 24;
+        ang = a;
+        turn = ang - (s16)dir;
+        if (turn > 0x80)
+            a = ang - 0x100;
+        else if (turn < -0x80)
+            a = ang | 0x100;
+        { s16 sa = a; s16 sd = dir; s16 dd = sa - sd; dir = sd + dd; }
+        { s16 t2 = dir; if (t2 < 0) dir = t2 + 0x100; }
+        { s16 t2 = dir; if (t2 > 0x100) dir = t2 - 0x100; }
+        { register s32 m asm("r1") = dir << 16;  dir = (u32)(0xFF0000 & m) >> 16; }
+        idx = dir;
+        frame = gT6fFrames[idx >> 4];
+        t = t6fTerrain(sx, sy, 0);
+        if (!(t & 0xF) || (t & 0x10)) {
+            sx += gT6fSin[idx + 0x40] * 3;
+            sy += gT6fSin[idx] * 3;
+            timer = 0;
+        } else if (timer++ > 0x78) {
+            { register u32 z asm("r3") = 0; asm("" : "+r"(z)); timer = z; }
+            goto lost;
+        }
+        t6fCoords((s16)(sx >> 8), (s16)(sy >> 8), &x, &y, 0x30, 0);
+        pal = t6fPal(sx >> 8, sy >> 8, 0);
+        t6fAnim(&desc, (u16)(base + frame), &f0, &f1, 1);
+        if (!(gT6fCtl->h4 & 4) && t6f_sub_0800CC98() == 0 && t6f_sub_0800CD8C() == 0 && t6f_sub_0800CCCC() == 0) {
+            if (!(gT6fFrame & 1))
+                t6f_sub_08000AF0(0x17, desc.fC, 2);
+            if (gT6fTile.h8C == 4 && t6f_sub_0800CDC0() != 0)
+                pal = 0;
+            if (t6gSolo() != 0) {
+                if ((gT6fFrame & 1) == (owner & 1))
+                    t6fDraw(x, y, (u16)(base + frame), f0, pal, &desc.f1C, desc.f8, desc.f0);
+            } else {
+                t6fDraw(x, y, (u16)(base + frame), f0, pal, &desc.f1C, desc.f8, desc.f0);
+            }
+        }
+        t6f_sub_080003F0();
+    }
+
+strike:
+    for (;;) {
+        t6fCoords((s16)(sx >> 8), (s16)(sy >> 8), &x, &y, 0x30, 0);
+        pal = t6fPal(sx >> 8, sy >> 8, 0);
+        done = t6gAnim(&desc, (u16)(base + frame), &f0, &f1, 0);
+        asm(""::"r"((u32)(base + frame) << 16));
+        if (!(gT6fCtl->h4 & 4) && t6f_sub_0800CC98() == 0 && t6f_sub_0800CD8C() == 0 && t6f_sub_0800CCCC() == 0) {
+            if (!(gT6fFrame & 1))
+                t6f_sub_08000AF0(0x17, desc.fC, 2);
+            if (gT6fTile.h8C == 4 && t6f_sub_0800CDC0() != 0)
+                pal = 0;
+            if (t6gSolo() != 0) {
+                if ((gT6fFrame & 1) == (owner & 1))
+                    t6fDraw(x, y, (u16)(base + frame), f0, pal, &desc.f1C, desc.f8, desc.f0);
+            } else {
+                t6fDraw(x, y, (u16)(base + frame), f0, pal, &desc.f1C, desc.f8, desc.f0);
+            }
+        }
+        t6f_sub_080003F0();
+        if (t6f_sub_08056E90() != 0)
+            goto end;
+        if (owner <= 3 && (gT6fPlayers[owner].flags & 2))
+            goto end;
+        if (t6f_sub_0800D11C() != 0 || pl->pos->kind == 0xC || t6f_sub_08058DB0() != 0 || (gT6fPlayers[owner].flags & 0x2400) || t6f_sub_0800CF10() != 0)
+            goto end;
+        if (done) {
+            t6gBurst(sx, sy, arg0);
+            if (owner <= 3)
+                pl->hits++;
+            else
+                en->hits++;
+        }
+        if ((target <= 3 ? tp->pos->kind : te->state) == 0xB)
+            goto lost;
+        if (done) {
+            count--;
+            f1 = 0;
+            f0 = 0;
+            goto lost;
+        }
+    }
+
+lost:
+    if (count == 0)
+        goto end;
+    for (;;) {
+        if (owner <= 3) {
+            x = pl->pos->x - (sx >> 8);
+            y = pl->pos->y - (sy >> 8);
+        } else {
+            x = (te->x - sx) >> 8;
+            y = (te->y - sy) >> 8;
+        }
+        if (t6fSqrt(x * x + y * y) <= 7)
+            goto restart;
+        a = (u32)(ArcTan2(x, y) << 16) >> 24;
+        ang = a;
+        turn = ang - (s16)dir;
+        if (turn > 0x80)
+            a = ang - 0x100;
+        else if (turn < -0x80)
+            a = ang | 0x100;
+        { s16 sa = a; s16 sd = dir; s16 dd = sa - sd; dir = sd + dd; }
+        { s16 t2 = dir; if (t2 < 0) dir = t2 + 0x100; }
+        { s16 t2 = dir; if (t2 > 0x100) dir = t2 - 0x100; }
+        { register s32 m asm("r1") = dir << 16;  dir = (u32)(0xFF0000 & m) >> 16; }
+        idx = dir;
+        frame = gT6fFrames[idx >> 4];
+        sx += gT6fSin[idx + 0x40] * 3;
+        sy += gT6fSin[idx] * 3;
+        if (!(gT6fCtl->h4 & 4)) {
+            u8 *q;
+            t6fAnim(&desc, (u16)(base + frame), &f0, &f1, 1);
+            if (t6f_sub_0800CC98() == 0 && t6f_sub_0800CD8C() == 0 && (q = t6f_sub_0800CCCC()) == 0) {
+                if (!(gT6fFrame & 1))
+                    t6f_sub_08000AF0(0x17, desc.fC, 2);
+                t6fCoords((s16)(sx >> 8), (s16)(sy >> 8), &x, &y, 0x30, (s32)q);
+                pal = t6fPal(sx >> 8, sy >> 8, 0);
+                if (gT6fTile.h8C == 4 && t6f_sub_0800CDC0() != 0)
+                    pal = 0;
+                if (t6gSolo() != 0) {
+                    if ((gT6fFrame & 1) == (owner & 1))
+                        t6fDraw(x, y, (u16)(base + frame), f0, pal, &desc.f1C, desc.f8, desc.f0);
+                } else {
+                    t6fDraw(x, y, (u16)(base + frame), f0, pal, &desc.f1C, desc.f8, desc.f0);
+                }
+            }
+        }
+        t6f_sub_080003F0();
+        if (t6f_sub_08056E90() != 0)
+            goto end;
+        if (owner <= 3 && (gT6fPlayers[owner].flags & 2))
+            goto end;
+        if (t6f_sub_0800D11C() != 0 || pl->pos->kind == 0xC || t6f_sub_08058DB0() != 0 || (gT6fPlayers[owner].flags & 0x2400) || t6f_sub_0800CF10() != 0)
+            goto end;
+    }
+end:
+    gT6gBusy[owner] = 0;
+    gT6fFlags[owner] &= ~(1 << bit);
+#else
     struct T6fDesc desc;
     s16 f0, f1;
     s16 x, y;
@@ -5897,6 +6373,7 @@ lost:
 end:
     gT6gBusy[owner] = 0;
     gT6fFlags[owner] &= ~(1 << bit);
+#endif
 }
 struct T39Pos { u16 h0; u16 h2; };
 struct T39Rng { s16 x, y; };
