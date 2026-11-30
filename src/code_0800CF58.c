@@ -239,24 +239,24 @@ block_c:
 }
 static inline u16 D368_Level(u8 *p) {
     s32 i;
-    s32 h = (s8)p[0x6C] * 5;
+    s32 h = (s8)p[PLAYER_FIELD(0x6C)] * 5;
     for (i = 7; i >= 0; i--) {
         u16 t = gUnk_0847ACE8[i] + h * 2;
         if ((s16)t < 0)
             t = 0;
-        if (*(s16 *)(p + 0xC2) >= (s16)t)
+        if (*(s16 *)(p + PLAYER_FIELD(0xC2)) >= (s16)t)
             return i;
     }
     return 0;
 }
 static inline u16 D368_Level2(u8 *p) {
     s32 i;
-    s32 h = (s8)p[0x6C] * 5;
+    s32 h = (s8)p[PLAYER_FIELD(0x6C)] * 5;
     for (i = 7; i >= 0; i--) {
         u16 t = gUnk_0847ACE8[i] + h * 2;
         if ((s16)t < 0)
             t = 0;
-        if (*(s16 *)(p + 0xC2) >= (s16)t)
+        if (*(s16 *)(p + PLAYER_FIELD(0xC2)) >= (s16)t)
             return i;
     }
     return 0;
@@ -265,14 +265,18 @@ static inline u16 D368_Level2(u8 *p) {
    first (r3) at the third call site, like the ROM; the two tie at priority 0.722 vs 0.717 otherwise. */
 static inline u16 D368_Level3(u8 *p) {
     s32 i;
-    s32 h = (s8)p[0x6C] * 5;
+    s32 h = (s8)p[PLAYER_FIELD(0x6C)] * 5;
     i = 7;
     asm("");
     for (; i >= 0; i--) {
+#ifdef REGION_USA
+        u16 t = ({ u16 *entry = &gUnk_0847ACE8[i]; h * 2 + *entry; });
+#else
         u16 t = gUnk_0847ACE8[i] + h * 2;
+#endif
         if ((s16)t < 0)
             t = 0;
-        if (*(s16 *)(p + 0xC2) >= (s16)t)
+        if (*(s16 *)(p + PLAYER_FIELD(0xC2)) >= (s16)t)
             return i;
     }
     return 0;
@@ -447,8 +451,8 @@ void sub_0800D368(void *arg0) {
     extern u32 d368_sub_0801DEB8() asm("sub_0801DEB8");
     struct Copy36D368 { u32 words[9]; };
     union HistPtrD368 { u16 *ptr; u16 half[2]; };
-    struct PlayerD368 { u16 f0; u8 f2; u8 pad3[9]; u16 fC; u8 padE[2]; u16 f10; u16 f12; u16 f14; u16 f16; u16 f18; u16 f1A; u16 f1C; u8 pad1E[2]; u16 f20; u16 f22; u16 f24; u16 f26; u16 f28; u8 pad2A[2]; u16 f2C; u16 f2E; u32 f30; u16 * f34; u16 f38; u8 pad3A[2]; s16 f3C; u8 pad3E[2]; s16 f40; u8 pad42[6]; s32 f48; u8 pad4C[18]; s16 f5E; u16 f60; u16 f62; u16 f64; u8 f66; u8 f67; u8 f68; u8 pad69[3]; u8 f6C; u8 pad6D[3]; u8 f70; u8 f71; u8 pad72[7]; u8 f79; u8 pad7A[14]; u32 f88; s32 f8C; s32 f90; s32 f94; u8 pad98[4]; s32 f9C; s32 fA0; s32 fA4; u8 padA8[4]; union HistPtrD368 fAC; u16 fB0; u16 fB2; u16 fB4; u16 fB6; u16 fB8; u16 fBA; u16 fBC; u16 fBE; u16 fC0; u16 fC2; u16 fC4; s16 fC6; u8 padC8[16]; s32 fD8; s32 fDC; s32 fE0; u8 padE4[44]; u32 f110; u16 f114; u8 pad116[8]; u16 f11E; u8 pad120[2]; u16 f122; s16 f124; u16 f126[5]; u16 f130; u16 f132; u16 f134; u16 f136; u8 pad138[4]; u16 * f13C; void * f140; void * f144; void * f148; };
-    struct InvD368 { u8 pad0[0x54]; u16 f54; u16 f56[8]; };
+    struct PlayerD368 { u16 f0; TextChar f2; u8 pad3[PLAYER_FIELD(0xC) - 2 - sizeof(TextChar)]; u16 fC; u8 padE[2]; u16 f10; u16 f12; u16 f14; u16 f16; u16 f18; u16 f1A; u16 f1C; u8 pad1E[2]; u16 f20; u16 f22; u16 f24; u16 f26; u16 f28; u8 pad2A[2]; u16 f2C; u16 f2E; u32 f30; u16 * f34; u16 f38; u8 pad3A[2]; s16 f3C; u8 pad3E[2]; s16 f40; u8 pad42[6]; s32 f48; u8 pad4C[18]; s16 f5E; u16 f60; u16 f62; u16 f64; u8 f66; u8 f67; u8 f68; u8 pad69[3]; u8 f6C; u8 pad6D[3]; u8 f70; u8 f71; u8 pad72[7]; u8 f79; u8 pad7A[14]; u32 f88; s32 f8C; s32 f90; s32 f94; u8 pad98[4]; s32 f9C; s32 fA0; s32 fA4; u8 padA8[4]; union HistPtrD368 fAC; u16 fB0; u16 fB2; u16 fB4; u16 fB6; u16 fB8; u16 fBA; u16 fBC; u16 fBE; u16 fC0; u16 fC2; u16 fC4; s16 fC6; u8 padC8[16]; s32 fD8; s32 fDC; s32 fE0; u8 padE4[44]; u32 f110; u16 f114; u8 pad116[8]; u16 f11E; u8 pad120[2]; u16 f122; s16 f124; u16 f126[5]; u16 f130; u16 f132; u16 f134; u16 f136; u8 pad138[4]; u16 * f13C; void * f140; void * f144; void * f148; };
+    struct InvD368 { u8 pad0[SAVE_FIELD(0x54)]; u16 f54; u16 f56[8]; };
     struct EffectD368 { s16 f0; u16 f2, f4, f6; u8 pad8[16]; s32 f18; u8 tail[12]; };
     struct PeerD368 { u8 f0; u8 pad1[0xB]; s16 fC; u8 padE[6]; s32 f14; s32 f18; u8 pad1C[0x2E]; u16 f4A; s32 f4C; u8 pad50[4]; s32 f54; u16 f58; u16 f5A; u8 pad5C[6]; s16 f62; u8 pad64[0x28]; struct EffectD368 effects[8]; u8 pad1CC[0x10]; u8 f1DC; u8 tail[ENEMY_SIZE - 0x1DD]; };
     extern struct PeerD368 *peersD368 asm("gUnk_030056F4");
@@ -670,8 +674,15 @@ void sub_0800D368(void *arg0) {
     s32 var_r1_8;
     s32 var_r1_9;
     s32 var_r4_11;
+#ifdef REGION_USA
+    register u32 maskA asm("r5");
+    u32 maskZ;
+    register s32 var_r5_7 asm("r6");
+    register s32 var_r5_8 asm("r6");
+#else
     s32 var_r5_7;
     s32 var_r5_8;
+#endif
     s32 directionD36874;
     s32 var_r0_31;
     u16 *temp_r0_90;
@@ -870,6 +881,10 @@ void sub_0800D368(void *arg0) {
     u32 var_r3_12;
     u32 var_r4_10;
     u32 var_r5;
+#ifndef REGION_USA
+#define maskA var_r5
+#define maskZ var_r5
+#endif
     u32 var_r5_s1;
     u32 var_r6_8;
     s32 temp_r0_111;
@@ -1030,19 +1045,19 @@ void sub_0800D368(void *arg0) {
     void *var_r3_7;
     void *var_r5_6;
 
-    d368_sub_08065158(&sp44, 0x5008C, 0, -1, (0));
+    d368_sub_08065158(&sp44, RES_ID(0x5008C), 0, -1, (0));
     sp44.f1C = 7;
     sp44.f1D = 8;
-    d368_sub_08065158(&spAC, 0x5008B, 0, -1, (0));
+    d368_sub_08065158(&spAC, RES_ID(0x5008B), 0, -1, (0));
     spAC.f1C = 7;
     spAC.f1D = 8;
     coordFA = 0;
     coordF8 = 0;
-    d368_sub_08065158(&sp78, 0x50010, 0, -1, (0));
+    d368_sub_08065158(&sp78, RES_ID(0x50010), 0, -1, (0));
     sp178 = d368_sub_080653CC();
     d368_sub_0807A064(((struct PlayerD368 *)arg0)->f0);
     ((struct PlayerD368 *)arg0)->fB4 = 0U;
-    temp_r0 = (arg0 + 0xB4) - 2;
+    temp_r0 = (arg0 + PLAYER_FIELD(0xB4)) - 2;
     *temp_r0 = 0;
     *(temp_r0 - 0x1) = 0;
     ((struct PlayerD368 *)arg0)->fB8 = 0xFFFFU;
@@ -1066,7 +1081,11 @@ void sub_0800D368(void *arg0) {
     sp1A4 = 0;
     sp148 = 0;
     sp16C = 0x64;
+    #ifdef REGION_USA
+    sp168 = (u8) ((struct PlayerD368 *)arg0)->f1C;
+#else
     sp168 = (u32) M2C_FIELD(&((struct PlayerD368 *)arg0)->f1C, u8 *, 0);
+#endif
     sp194 = 0xFFFF;
     sp170 = 0;
     sp12C = ((struct PlayerD368 *)arg0)->f140;
@@ -1080,7 +1099,7 @@ void sub_0800D368(void *arg0) {
     ((struct PlayerD368 *)arg0)->fDC = (s32) ((u32) ((struct PlayerD368 *)arg0)->f0 << 0x18);
     sp128 = 0;
     do {
-        ((u32 *)(arg0 + 0xE4))[sp128] = 0;
+        ((u32 *)(arg0 + PLAYER_FIELD(0xE4)))[sp128] = 0;
         temp_r2 = sp128 + 1;
         sp128 = temp_r2;
     } while (temp_r2 <= 4U);
@@ -1089,7 +1108,7 @@ void sub_0800D368(void *arg0) {
         d368_sub_08060DB0(1);
         d368_sub_08061688(1);
         d368_sub_08015E00(arg0);
-        ownerWords366D368[d368_sub_080020F4()][12] |= 1;
+        ownerWords366D368[d368_sub_080020F4()][PLAYER_FIELD(0x30) / 4] |= 1;
         ((struct PlayerD368 *)arg0)->f30 = (u32) (((struct PlayerD368 *)arg0)->f30 | 0x800);
         d368_sub_0800D2F4();
         d368_sub_08067B50();
@@ -1189,7 +1208,7 @@ void sub_0800D368(void *arg0) {
                 ((struct PlayerD368 *)arg0)->f14 = temp_r5;
                 if (((u32) temp_r0_5 << 0x10) == 0) {
                     ((struct PlayerD368 *)arg0)->f30 = (u32) (((struct PlayerD368 *)arg0)->f30 & ~0x24);
-                    ownerWords366D368[d368_sub_080020F4()][12] |= 1;
+                    ownerWords366D368[d368_sub_080020F4()][PLAYER_FIELD(0x30) / 4] |= 1;
                 }
             } else {
                 u16 *historyIndexD368, *historySlotD368, *historyArrayD368, *historyControllerD368;
@@ -1396,13 +1415,13 @@ block_124:
                                 } else {
                                     var_r4_11 = d368_sub_0805D548(temp_r0_8 - 1);
                                     if (d368_sub_0801DE60() == 0) {
-                                        var_r2_2 = d368_sub_0801E0AC(d368_gUnk_030034E0 + 0x30, 5);
+                                        var_r2_2 = d368_sub_0801E0AC(d368_gUnk_030034E0 + SAVE_FIELD(0x30), 5);
                                     } else {
                                         var_r2_2 = 0;
                                     }
                                     if (var_r4_11 == -1) {
 
-                                    } else if (d368_sub_0805BD5C(d368_gUnk_030034E0 + ((var_r4_11 * 0x10) + 0x150), var_r2_2) == 0) {
+                                    } else if (d368_sub_0805BD5C(d368_gUnk_030034E0 + ((var_r4_11 * 0x10) + SAVE_FIELD(0x150)), var_r2_2) == 0) {
 
                                     } else {
                                         d368_sub_0805D580(var_r4_11);
@@ -1463,7 +1482,7 @@ block_197:
                                         } else if ((u32) (sp128 - 2) <= 8U) {
 
                                         } else {
-                                            ownerWords366D368[d368_sub_080020F4()][12] |= 1;
+                                            ownerWords366D368[d368_sub_080020F4()][PLAYER_FIELD(0x30) / 4] |= 1;
                                             ((struct PlayerD368 *)arg0)->f14 = temp_r0_11;
                                             ((struct PlayerD368 *)arg0)->f12 = temp_r0_11;
                                             d368_sub_08065654();
@@ -1502,11 +1521,14 @@ block_197:
                                         sp128 = 1;
                                         break;
                                     }
-                                    if ((d368_sub_0800CF80() == 0) && (sp128 == 1) && (temp_r0_9 = ((struct PlayerD368 *)arg0)->f20, (temp_r0_9 != 4)) && (temp_r0_9 != 3) && (temp_r0_9 != 0xA) && (temp_r0_9 != 9) && (temp_r0_9 != 5) && (temp_r0_9 != 0xC) && (M2C_FIELD(d368_gUnk_030034E0, u8 *, 0x13A) != 0) && (d368_sub_0800CCCC() == 0) && (sp174 > 5U) && (d368_sub_0800CD8C() == 0)) {
-                                        if ((((struct PlayerD368 *)arg0)->f20 != 0xE) && (var_r5 = ((struct PlayerD368 *)arg0)->f30 & 0x01803400, (var_r5 == 0)) && ((gUnk_03003170.curLevel != 0xB) || (gUnk_03003170.f90 != 0)) && ((lookupStats = (void *) d368_sub_08007290(M2C_FIELD(d368_gUnk_030034E0, u16 *, 0x132) | 0x110000)), ((u32) ((struct PlayerD368 *)arg0)->fC6 >= (u32) (M2C_FIELD(lookupStats, s32 *, 0xA0) + (s8) ((struct PlayerD368 *)arg0)->f79))) && ((u32) ((struct PlayerD368 *)arg0)->f64 <= 9U)) {
-                                            ((struct PlayerD368 *)arg0)->f68 = var_r5;
+                                    if ((d368_sub_0800CF80() == 0) && (sp128 == 1) && (temp_r0_9 = ((struct PlayerD368 *)arg0)->f20, (temp_r0_9 != 4)) && (temp_r0_9 != 3) && (temp_r0_9 != 0xA) && (temp_r0_9 != 9) && (temp_r0_9 != 5) && (temp_r0_9 != 0xC) && (M2C_FIELD(d368_gUnk_030034E0, u8 *, SAVE_FIELD(0x13A)) != 0) && (d368_sub_0800CCCC() == 0) && (sp174 > 5U) && (d368_sub_0800CD8C() == 0)) {
+                                        if ((((struct PlayerD368 *)arg0)->f20 != 0xE) && (maskA = ((struct PlayerD368 *)arg0)->f30 & 0x01803400, (maskA == 0)) && ((gUnk_03003170.curLevel != 0xB) || (gUnk_03003170.f90 != 0)) && ((lookupStats = (void *) d368_sub_08007290(M2C_FIELD(d368_gUnk_030034E0, u16 *, SAVE_FIELD(0x132)) | 0x110000)), ((u32) ((struct PlayerD368 *)arg0)->fC6 >= (u32) (M2C_FIELD(lookupStats, s32 *, ITEM_FIELD(0xA0)) + (s8) ((struct PlayerD368 *)arg0)->f79))) && ((u32) ((struct PlayerD368 *)arg0)->f64 <= 9U)) {
+#ifdef REGION_USA
+                                            maskZ = maskA;
+#endif
+                                            ((struct PlayerD368 *)arg0)->f68 = maskZ;
                                             ((struct PlayerD368 *)arg0)->f20 = 0xEU;
-                                            ((struct PlayerD368 *)arg0)->fC6 = (s16) var_r5;
+                                            ((struct PlayerD368 *)arg0)->fC6 = (s16) maskZ;
                                             d368_sub_0806617C();
                                         } else {
                                             d368_sub_0805865C(0x61);
@@ -1536,7 +1558,7 @@ block_197:
                 case 1:
                 case 4:
                 case 6:
-                    var_r2_3 = d368_sub_0801E0AC(d368_gUnk_030034E0 + 0x30, 7);
+                    var_r2_3 = d368_sub_0801E0AC(d368_gUnk_030034E0 + SAVE_FIELD(0x30), 7);
                     break;
                 default:
                     var_r2_3 = 0;
@@ -1619,7 +1641,7 @@ block_197:
                         case 6:
                         case 8:
                             if (var_r6->f4 == 4 && (d368_sub_0800CCCC() != 0 || d368_sub_0801DF8C() != 0 || d368_sub_08056E90() != 0)) {
-                                d368_sub_0805AD78(M2C_FIELD(d368_gUnk_030034E0, u16 *, 0x68));
+                                d368_sub_0805AD78(M2C_FIELD(d368_gUnk_030034E0, u16 *, SAVE_FIELD(0x68)));
                                 var_r6->f0 = 0;
                                 ((struct PlayerD368 *)arg0)->f64 = (u16) ((struct PlayerD368 *)arg0)->fC;
                                 d368_sub_0806617C();
@@ -1682,7 +1704,7 @@ block_197:
                                 temp_r5_4 = (var_r6->f18 * 0xA) + 0x64;
                                 M2C_FIELD(&((struct PlayerD368 *)arg0)->f88, u16 *, 0) = (u16) (M2C_FIELD(&((struct PlayerD368 *)arg0)->f88, u16 *, 0) + ((s32) (temp_r5_4 * var_r6->f6) / 100));
                                 ((struct PlayerD368 *)arg0)->fE0 = 6;
-                                d368_sub_08069224(6, (u16) ((s32) (temp_r5_4 * var_r6->f6) / 100), d368_gUnk_030034E0 + 0x24);
+                                d368_sub_08069224(6, (u16) ((s32) (temp_r5_4 * var_r6->f6) / 100), d368_gUnk_030034E0 + SAVE_FIELD(0x24));
                             }
                             if (var_r6->f0 == 1) {
                                 d368_sub_0805867C(0x73);
@@ -1694,7 +1716,7 @@ block_197:
                                 temp_r5_4 = (var_r6->f18 * 0xA) + 0x64;
                                 M2C_FIELD(&((struct PlayerD368 *)arg0)->f88, u16 *, 0) = (u16) (M2C_FIELD(&((struct PlayerD368 *)arg0)->f88, u16 *, 0) + ((s32) (temp_r5_4 * var_r6->f6) / 100));
                                 ((struct PlayerD368 *)arg0)->fE0 = 6;
-                                d368_sub_08069224(6, (u16) ((s32) (temp_r5_4 * var_r6->f6) / 100), d368_gUnk_030034E0 + 0x24);
+                                d368_sub_08069224(6, (u16) ((s32) (temp_r5_4 * var_r6->f6) / 100), d368_gUnk_030034E0 + SAVE_FIELD(0x24));
                             }
                             if (var_r6->f0 == 1) {
                                 d368_sub_0805867C(0x73);
@@ -1767,7 +1789,7 @@ block_197:
                         ((struct PlayerD368 *)arg0)->f26 = temp_r1_18;
                         ((struct PlayerD368 *)arg0)->f24 = temp_r1_18;
                         sp130 = 0;
-                        sp134 = (s32) (u16) ((s32) (M2C_FIELD((void *) d368_sub_08007290(M2C_FIELD((d368_gUnk_030034E0 + (M2C_FIELD(d368_gUnk_030034E0, u16 *, 0x68) << 4)), u16 *, 0x72) | 0xB0000), u16 *, 0xAA) * (s8) ((struct PlayerD368 *)arg0)->f71) / 10);
+                        sp134 = (s32) (u16) ((s32) (M2C_FIELD((void *) d368_sub_08007290(M2C_FIELD((d368_gUnk_030034E0 + (M2C_FIELD(d368_gUnk_030034E0, u16 *, SAVE_FIELD(0x68)) << 4)), u16 *, SAVE_FIELD(0x72)) | 0xB0000), u16 *, ITEM_FIELD(0xAA)) * (s8) ((struct PlayerD368 *)arg0)->f71) / 10);
                         ((struct PlayerD368 *)arg0)->fDC += 1;
                         goto state0TailD368;
                     }
@@ -1778,7 +1800,7 @@ block_197:
                      temp_r1 = (u16 *)((u32)temp_r1 + (u32)temp_r0_29),
                      temp_r0_29 = *temp_r1,
                      (temp_r0_29 != 0)) && (temp_r2_9 = d368_sub_0805D548(temp_r0_29 - 1), temp_r2_9 != -1)) {
-                    sp194 = (s32) M2C_FIELD(d368_gUnk_030034E0, u16 *, 0x54);
+                    sp194 = (s32) M2C_FIELD(d368_gUnk_030034E0, u16 *, SAVE_FIELD(0x54));
                     ((struct PlayerD368 *)arg0)->f20 = 6U;
                     ((struct PlayerD368 *)arg0)->f26 = var_r4_11;
                     ((struct PlayerD368 *)arg0)->f24 = var_r4_11;
@@ -1882,7 +1904,7 @@ state0TailD368:
                     ((struct PlayerD368 *)arg0)->f26 = temp_r1_21;
                     ((struct PlayerD368 *)arg0)->f24 = temp_r1_21;
                     sp130 = 0;
-                    sp134 = (s32) (u16) ((s32) (M2C_FIELD((void *) d368_sub_08007290(M2C_FIELD((d368_gUnk_030034E0 + (M2C_FIELD(d368_gUnk_030034E0, u16 *, 0x68) << 4)), u16 *, 0x72) | 0xB0000), u16 *, 0xAA) * (s8) ((struct PlayerD368 *)arg0)->f71) / 10);
+                    sp134 = (s32) (u16) ((s32) (M2C_FIELD((void *) d368_sub_08007290(M2C_FIELD((d368_gUnk_030034E0 + (M2C_FIELD(d368_gUnk_030034E0, u16 *, SAVE_FIELD(0x68)) << 4)), u16 *, SAVE_FIELD(0x72)) | 0xB0000), u16 *, ITEM_FIELD(0xAA)) * (s8) ((struct PlayerD368 *)arg0)->f71) / 10);
                     ((struct PlayerD368 *)arg0)->fDC += 1;
                 } else if ((d368_sub_0800CCCC() == 0) && (var_r4_11 = ((struct PlayerD368 *)arg0)->f30 & 0x3400, (var_r4_11 == 0)) && (sp158 > 0x14U) && (temp_r1 = (u16 *)d368_gUnk_030034E0,
                      temp_r0_33 = ((struct InvD368 *)temp_r1)->f54 * sizeof(u16),
@@ -1890,7 +1912,7 @@ state0TailD368:
                      temp_r1 = (u16 *)((u32)temp_r1 + (u32)temp_r0_33),
                      temp_r0_33 = *temp_r1,
                      (temp_r0_33 != 0)) && (temp_r2_12 = d368_sub_0805D548(temp_r0_33 - 1), temp_r2_12 != -1)) {
-                    sp194 = (s32) M2C_FIELD(d368_gUnk_030034E0, u16 *, 0x54);
+                    sp194 = (s32) M2C_FIELD(d368_gUnk_030034E0, u16 *, SAVE_FIELD(0x54));
                     ((struct PlayerD368 *)arg0)->f20 = 6U;
                     ((struct PlayerD368 *)arg0)->f26 = var_r4_11;
                     ((struct PlayerD368 *)arg0)->f24 = var_r4_11;
@@ -2098,7 +2120,7 @@ state0TailD368:
                             }
                         }
                         ((struct PlayerD368 *)arg0)->fB4 = 0U;
-                        *(u16 *)((arg0 + 0xB4) - 2) = 0;
+                        *(u16 *)((arg0 + PLAYER_FIELD(0xB4)) - 2) = 0;
                         sp144 = 0;
                         break;
 state3ZeroStageD368:
@@ -2356,7 +2378,7 @@ block_627:
                         }
                     }
                     ((struct PlayerD368 *)arg0)->fB4 = 0U;
-                    *(u16 *)((arg0 + 0xB4) - 2) = 0;
+                    *(u16 *)((arg0 + PLAYER_FIELD(0xB4)) - 2) = 0;
                     sp144 = 0;
                      /* ROM keeps this tail separate */
                     break;
@@ -2507,12 +2529,19 @@ block_719:
                     if (((struct PlayerD368 *)arg0)->f10 != 3) {
                         goto state5Zero66;
                     }
+#ifdef REGION_USA
+                    if (directionD36874 == 0) {
+                        goto state5Zero66;
+                    }
+                    goto state5Moving66;
+#else
                     goto state5Move66;
+#endif
                 case 5:
                     if ((((struct PlayerD368 *)arg0)->f10 == 8) && (directionD36874 != 0)) {
                         ((struct PlayerD368 *)arg0)->f1C = (s16) (directionD36874 - 1);
-                        state5Destination67 = arg0 + 0x94;
-                        var_r5_6 = arg0 + 0x8C;
+                        state5Destination67 = arg0 + PLAYER_FIELD(0x94);
+                        var_r5_6 = arg0 + PLAYER_FIELD(0x8C);
                         *(struct PairD36867 *)state5Destination67 = *(struct PairD36867 *)var_r5_6;
                         d368_sub_08013E90((s32) ((u32) (u16) ((struct PlayerD368 *)arg0)->f40 << 0x10) >> 0x11, var_r5_6, (u16) ((struct PlayerD368 *)arg0)->f1C, (u16) d368_sub_0800CCCC(), (((struct PlayerD368 *)arg0)->f30 & 0x20));
                     }
@@ -2520,10 +2549,15 @@ block_719:
                     break;
                 case 7:
                     if (((struct PlayerD368 *)arg0)->f10 == 1) {
+#ifndef REGION_USA
 state5Move66:
+#endif
                         if (directionD36874 != 0) {
-                            state5Destination67 = arg0 + 0x94;
-                            var_r5_6 = arg0 + 0x8C;
+#ifdef REGION_USA
+state5Moving66:
+#endif
+                            state5Destination67 = arg0 + PLAYER_FIELD(0x94);
+                            var_r5_6 = arg0 + PLAYER_FIELD(0x8C);
                             *(struct PairD36867 *)state5Destination67 = *(struct PairD36867 *)var_r5_6;
                             d368_sub_08013E90((s32) ((u32) (u16) ((struct PlayerD368 *)arg0)->f40 << 0x10) >> 0x11, var_r5_6, (u16) (directionD36874 - 1), (u16) d368_sub_0800CCCC(), (((struct PlayerD368 *)arg0)->f30 & 0x20));
                         }
@@ -2584,7 +2618,7 @@ state5Zero66:
                             sp190 = (s32) (u16) (((struct InvD368 *)d368_gUnk_030034E0)->f56[((struct InvD368 *)d368_gUnk_030034E0)->f54] - 1);
                             ((struct PlayerD368 *)arg0)->f20 = 8U;
                             ((struct PlayerD368 *)arg0)->fB4 = temp_r2_14;
-                            *(u16 *)((arg0 + 0xB4) - 2) = temp_r2_14;
+                            *(u16 *)((arg0 + PLAYER_FIELD(0xB4)) - 2) = temp_r2_14;
                             sp144 = 0;
                         } else {
                             sp190 = 0xFFFE;
@@ -2722,7 +2756,7 @@ block_809:
                             sp190 = (s32) (u16) (((struct InvD368 *)d368_gUnk_030034E0)->f56[((struct InvD368 *)d368_gUnk_030034E0)->f54] - 1);
                             ((struct PlayerD368 *)arg0)->f20 = 8U;
                             ((struct PlayerD368 *)arg0)->fB4 = temp_r2_16;
-                            *(u16 *)((arg0 + 0xB4) - 2) = temp_r2_16;
+                            *(u16 *)((arg0 + PLAYER_FIELD(0xB4)) - 2) = temp_r2_16;
                             sp144 = 0;
                             sp158 = 0;
                         } else {
@@ -2886,7 +2920,7 @@ block_882:
                     if (((struct PlayerD368 *)arg0)->f10 == 4) {
                         temp_r2_18 = ((struct PlayerD368 *)arg0)->fB2;
                         if (temp_r2_18 != 0) {
-                            if (M2C_FIELD((arg0 + 0xB2), u16 *, 2) == 1) {
+                            if (M2C_FIELD((arg0 + PLAYER_FIELD(0xB2)), u16 *, 2) == 1) {
                                 ((struct PlayerD368 *)arg0)->fD8 = 0x200;
                             }
                             var_r1_8 = ((struct PlayerD368 *)arg0)->fD8;
@@ -3028,7 +3062,7 @@ block_940:
                     if (temp_r0_77 != 0) {
                         ((struct PlayerD368 *)arg0)->fB8 = 0xFFFDU;
                         ((struct PlayerD368 *)arg0)->fB4 = 0U;
-                        *(u16 *)((arg0 + 0xB4) - 2) = 0;
+                        *(u16 *)((arg0 + PLAYER_FIELD(0xB4)) - 2) = 0;
                         ((struct PlayerD368 *)arg0)->f20 = 0xBU;
                         ((struct PlayerD368 *)arg0)->f64 = (u16) ((struct PlayerD368 *)arg0)->fC;
                         if ((d368_sub_0800CCCC() == 0) && (d368_sub_0800CD34() == 0)) {
@@ -3053,7 +3087,7 @@ block_940:
                             sp128 = temp_r0_81;
                             switch (temp_r0_81) {
                             case 0:
-                                retryRecord630 = d368_gUnk_030034E0 + 0x100;
+                                retryRecord630 = d368_gUnk_030034E0 + SAVE_FIELD(0x100);
                                 if (*(u16 *)retryRecord630 == 0) {
                                     sp128 = 3;
                                     var_r0_23 = 1;
@@ -3061,7 +3095,7 @@ block_940:
                                 }
                                 goto retry63_0_call;
                             case 1:
-                                retryRecord630 = d368_gUnk_030034E0 + 0x110;
+                                retryRecord630 = d368_gUnk_030034E0 + SAVE_FIELD(0x110);
                                 if (*(u16 *)retryRecord630 == 0) {
                                     sp128 = 3;
                                     var_r0_23 = 2;
@@ -3069,7 +3103,7 @@ block_940:
                                 }
                                 goto retry63_0_call;
                             case 2:
-                                retryRecord630 = d368_gUnk_030034E0 + 0x120;
+                                retryRecord630 = d368_gUnk_030034E0 + SAVE_FIELD(0x120);
                                 if (*(u16 *)retryRecord630 == 0) {
                                     goto retry63_0_thirdReject;
                                 }
@@ -3115,33 +3149,33 @@ retry63_0_done:
                         temp_r0_83 = ((struct PlayerD368 *)arg0)->fE0 - 1;
                         switch (temp_r0_83) {       /* switch 13 */
                         case 0:                     /* switch 13 */
-                            if ((s32) (s16) M2C_FIELD(d368_gUnk_030034E0, u16 *, 0x24) > 0) {
-                                M2C_FIELD(d368_gUnk_030034E0, u16 *, 0x24) = (u16) (M2C_FIELD(d368_gUnk_030034E0, u16 *, 0x24) - 1);
+                            if ((s32) (s16) M2C_FIELD(d368_gUnk_030034E0, u16 *, SAVE_FIELD(0x24)) > 0) {
+                                M2C_FIELD(d368_gUnk_030034E0, u16 *, SAVE_FIELD(0x24)) = (u16) (M2C_FIELD(d368_gUnk_030034E0, u16 *, SAVE_FIELD(0x24)) - 1);
                             }
                             break;
                         case 1:                     /* switch 13 */
-                            if ((s32) (s16) M2C_FIELD(d368_gUnk_030034E0, u16 *, 0x26) > 0) {
-                                M2C_FIELD(d368_gUnk_030034E0, u16 *, 0x26) = (u16) (M2C_FIELD(d368_gUnk_030034E0, u16 *, 0x26) - 1);
+                            if ((s32) (s16) M2C_FIELD(d368_gUnk_030034E0, u16 *, SAVE_FIELD(0x26)) > 0) {
+                                M2C_FIELD(d368_gUnk_030034E0, u16 *, SAVE_FIELD(0x26)) = (u16) (M2C_FIELD(d368_gUnk_030034E0, u16 *, SAVE_FIELD(0x26)) - 1);
                             }
                             break;
                         case 2:                     /* switch 13 */
-                            if ((s32) (s16) M2C_FIELD(d368_gUnk_030034E0, u16 *, 0x28) > 0) {
-                                M2C_FIELD(d368_gUnk_030034E0, u16 *, 0x28) = (u16) (M2C_FIELD(d368_gUnk_030034E0, u16 *, 0x28) - 1);
+                            if ((s32) (s16) M2C_FIELD(d368_gUnk_030034E0, u16 *, SAVE_FIELD(0x28)) > 0) {
+                                M2C_FIELD(d368_gUnk_030034E0, u16 *, SAVE_FIELD(0x28)) = (u16) (M2C_FIELD(d368_gUnk_030034E0, u16 *, SAVE_FIELD(0x28)) - 1);
                             }
                             break;
                         case 3:                     /* switch 13 */
-                            if ((s32) (s16) M2C_FIELD(d368_gUnk_030034E0, u16 *, 0x2A) > 0) {
-                                M2C_FIELD(d368_gUnk_030034E0, u16 *, 0x2A) = (u16) (M2C_FIELD(d368_gUnk_030034E0, u16 *, 0x2A) - 1);
+                            if ((s32) (s16) M2C_FIELD(d368_gUnk_030034E0, u16 *, SAVE_FIELD(0x2A)) > 0) {
+                                M2C_FIELD(d368_gUnk_030034E0, u16 *, SAVE_FIELD(0x2A)) = (u16) (M2C_FIELD(d368_gUnk_030034E0, u16 *, SAVE_FIELD(0x2A)) - 1);
                             }
                             break;
                         case 4:                     /* switch 13 */
-                            if ((s32) (s16) M2C_FIELD(d368_gUnk_030034E0, u16 *, 0x2C) > 0) {
-                                M2C_FIELD(d368_gUnk_030034E0, u16 *, 0x2C) = (u16) (M2C_FIELD(d368_gUnk_030034E0, u16 *, 0x2C) - 1);
+                            if ((s32) (s16) M2C_FIELD(d368_gUnk_030034E0, u16 *, SAVE_FIELD(0x2C)) > 0) {
+                                M2C_FIELD(d368_gUnk_030034E0, u16 *, SAVE_FIELD(0x2C)) = (u16) (M2C_FIELD(d368_gUnk_030034E0, u16 *, SAVE_FIELD(0x2C)) - 1);
                             }
                             break;
                         case 5:                     /* switch 13 */
-                            if ((s32) (s16) M2C_FIELD(d368_gUnk_030034E0, u16 *, 0x2E) > 0) {
-                                M2C_FIELD(d368_gUnk_030034E0, u16 *, 0x2E) = (u16) (M2C_FIELD(d368_gUnk_030034E0, u16 *, 0x2E) - 1);
+                            if ((s32) (s16) M2C_FIELD(d368_gUnk_030034E0, u16 *, SAVE_FIELD(0x2E)) > 0) {
+                                M2C_FIELD(d368_gUnk_030034E0, u16 *, SAVE_FIELD(0x2E)) = (u16) (M2C_FIELD(d368_gUnk_030034E0, u16 *, SAVE_FIELD(0x2E)) - 1);
                             }
                             break;
                         }
@@ -3150,12 +3184,12 @@ retry63_0_done:
                         ((struct PlayerD368 *)arg0)->f20 = temp_r0_77;
                         ((struct PlayerD368 *)arg0)->f114 = 0x14U;
                         var_r4_11 = d368_sub_0801DE60();
-                        if ((var_r4_11 == 5) && !(((struct PlayerD368 *)arg0)->f30 & 0x20000) && (d368_sub_0801E0AC(d368_gUnk_030034E0 + 0x30, 5) != 0) && ((resourceLimitWord319D368 = (u32) ((struct PlayerD368 *)arg0)->f62 << 0x10, (s32) (s16) ((struct PlayerD368 *)arg0)->fC4 < ((s32) resourceLimitWord319D368 >> 0x11)))) {
+                        if ((var_r4_11 == 5) && !(((struct PlayerD368 *)arg0)->f30 & 0x20000) && (d368_sub_0801E0AC(d368_gUnk_030034E0 + SAVE_FIELD(0x30), 5) != 0) && ((resourceLimitWord319D368 = (u32) ((struct PlayerD368 *)arg0)->f62 << 0x10, (s32) (s16) ((struct PlayerD368 *)arg0)->fC4 < ((s32) resourceLimitWord319D368 >> 0x11)))) {
                             var_r6_8 = d368_sub_0801E164(arg0, 5);
                             if (var_r6_8 != 0) {
                                 M2C_FIELD(var_r6_8, u16 *, 2) = (u16) ((struct PlayerD368 *)arg0)->f0;
                                 M2C_FIELD(var_r6_8, s16 *, 4) = (s16) var_r4_11;
-                                M2C_FIELD(var_r6_8, u16 *, 6) = d368_sub_0801E0AC(d368_gUnk_030034E0 + 0x30, 5);
+                                M2C_FIELD(var_r6_8, u16 *, 6) = d368_sub_0801E0AC(d368_gUnk_030034E0 + SAVE_FIELD(0x30), 5);
                                 ((struct EffectD368 *)var_r6_8)->f0 = 0x708;
                                 ((struct PlayerD368 *)arg0)->f30 = (u32) (((struct PlayerD368 *)arg0)->f30 | 0x20000);
                                 d368_sub_0805867C(0x16F);
@@ -3280,8 +3314,8 @@ timerHighDecayD368:
         } else {
             if (((struct PlayerD368 *)arg0)->fD8 != 0) {
                 {
-                    struct PairD36867 *previousPairD368 = (struct PairD36867 *)(arg0 + 0x94);
-                    temp_r5_9 = arg0 + 0x8C;
+                    struct PairD36867 *previousPairD368 = (struct PairD36867 *)(arg0 + PLAYER_FIELD(0x94));
+                    temp_r5_9 = arg0 + PLAYER_FIELD(0x8C);
                     *previousPairD368 = *(struct PairD36867 *)temp_r5_9;
                 }
                 temp_r3_7 = (u16) d368_sub_0800CCCC();
@@ -3292,7 +3326,7 @@ timerHighDecayD368:
             }
             d368_sub_080140AC(arg0);
             if (d368_sub_0800CC98() == 0) {
-                d368_sub_0800AD04(arg0 + 0x8C, arg0 + 0x90, d368_sub_0800CCCC());
+                d368_sub_0800AD04(arg0 + PLAYER_FIELD(0x8C), arg0 + PLAYER_FIELD(0x90), d368_sub_0800CCCC());
             }
             if ((sp13C == 0) && ((s32) ((struct PlayerD368 *)arg0)->f88 != 0)) {
                 sp14C = 0x14;
@@ -3346,7 +3380,7 @@ timerHighDecayD368:
                     } else {
                         ((struct PlayerD368 *)arg0)->fB8 = 0xFFFDU;
                         ((struct PlayerD368 *)arg0)->fB4 = temp_r2_19;
-                        temp_r0_90 = (arg0 + 0xB4) - 2;
+                        temp_r0_90 = (arg0 + PLAYER_FIELD(0xB4)) - 2;
                         *temp_r0_90 = temp_r2_19;
                         temp_r1_41 = ((struct PlayerD368 *)arg0)->fC;
                         *(temp_r0_90 - 0x27) = temp_r1_41;
@@ -3374,7 +3408,7 @@ timerHighDecayD368:
                             sp128 = temp_r0_91;
                             switch (temp_r0_91) {
                             case 0:
-                                retryRecord631 = d368_gUnk_030034E0 + 0x100;
+                                retryRecord631 = d368_gUnk_030034E0 + SAVE_FIELD(0x100);
                                 if (*(u16 *)retryRecord631 != 4) {
                                     sp128 = 3;
                                     var_r0_27 = 1;
@@ -3382,7 +3416,7 @@ timerHighDecayD368:
                                 }
                                 goto retry63_1_call;
                             case 1:
-                                retryRecord631 = d368_gUnk_030034E0 + 0x110;
+                                retryRecord631 = d368_gUnk_030034E0 + SAVE_FIELD(0x110);
                                 if (*(u16 *)retryRecord631 != 3) {
                                     sp128 = 3;
                                     var_r0_27 = 2;
@@ -3390,7 +3424,7 @@ timerHighDecayD368:
                                 }
                                 goto retry63_1_call;
                             case 2:
-                                retryRecord631 = d368_gUnk_030034E0 + 0x120;
+                                retryRecord631 = d368_gUnk_030034E0 + SAVE_FIELD(0x120);
                                 if (*(u16 *)retryRecord631 != 5) {
                                     goto retry63_1_thirdReject;
                                 }
@@ -3412,7 +3446,7 @@ retry63_1_done:
                             if (var_r5_8 != 7) {
                                 d368_sub_080137A0(sp128);
                             }
-                            d368_sub_0805AD78(M2C_FIELD(sp12C, u16 *, 0x68));
+                            d368_sub_0805AD78(M2C_FIELD(sp12C, u16 *, SAVE_FIELD(0x68)));
                             d368_sub_0805D094();
                             d368_sub_0805D0E8();
                             d368_sub_0805D13C();
@@ -3431,33 +3465,33 @@ retry63_1_done:
                         temp_r0_93 = ((struct PlayerD368 *)arg0)->fE0 - 1;
                         switch (temp_r0_93) {       /* switch 15 */
                         case 0:                     /* switch 15 */
-                            if ((s32) (s16) M2C_FIELD(d368_gUnk_030034E0, u16 *, 0x24) > 0) {
-                                M2C_FIELD(d368_gUnk_030034E0, u16 *, 0x24) = (u16) (M2C_FIELD(d368_gUnk_030034E0, u16 *, 0x24) - 1);
+                            if ((s32) (s16) M2C_FIELD(d368_gUnk_030034E0, u16 *, SAVE_FIELD(0x24)) > 0) {
+                                M2C_FIELD(d368_gUnk_030034E0, u16 *, SAVE_FIELD(0x24)) = (u16) (M2C_FIELD(d368_gUnk_030034E0, u16 *, SAVE_FIELD(0x24)) - 1);
                             }
                             break;
                         case 1:                     /* switch 15 */
-                            if ((s32) (s16) M2C_FIELD(d368_gUnk_030034E0, u16 *, 0x26) > 0) {
-                                M2C_FIELD(d368_gUnk_030034E0, u16 *, 0x26) = (u16) (M2C_FIELD(d368_gUnk_030034E0, u16 *, 0x26) - 1);
+                            if ((s32) (s16) M2C_FIELD(d368_gUnk_030034E0, u16 *, SAVE_FIELD(0x26)) > 0) {
+                                M2C_FIELD(d368_gUnk_030034E0, u16 *, SAVE_FIELD(0x26)) = (u16) (M2C_FIELD(d368_gUnk_030034E0, u16 *, SAVE_FIELD(0x26)) - 1);
                             }
                             break;
                         case 2:                     /* switch 15 */
-                            if ((s32) (s16) M2C_FIELD(d368_gUnk_030034E0, u16 *, 0x28) > 0) {
-                                M2C_FIELD(d368_gUnk_030034E0, u16 *, 0x28) = (u16) (M2C_FIELD(d368_gUnk_030034E0, u16 *, 0x28) - 1);
+                            if ((s32) (s16) M2C_FIELD(d368_gUnk_030034E0, u16 *, SAVE_FIELD(0x28)) > 0) {
+                                M2C_FIELD(d368_gUnk_030034E0, u16 *, SAVE_FIELD(0x28)) = (u16) (M2C_FIELD(d368_gUnk_030034E0, u16 *, SAVE_FIELD(0x28)) - 1);
                             }
                             break;
                         case 3:                     /* switch 15 */
-                            if ((s32) (s16) M2C_FIELD(d368_gUnk_030034E0, u16 *, 0x2A) > 0) {
-                                M2C_FIELD(d368_gUnk_030034E0, u16 *, 0x2A) = (u16) (M2C_FIELD(d368_gUnk_030034E0, u16 *, 0x2A) - 1);
+                            if ((s32) (s16) M2C_FIELD(d368_gUnk_030034E0, u16 *, SAVE_FIELD(0x2A)) > 0) {
+                                M2C_FIELD(d368_gUnk_030034E0, u16 *, SAVE_FIELD(0x2A)) = (u16) (M2C_FIELD(d368_gUnk_030034E0, u16 *, SAVE_FIELD(0x2A)) - 1);
                             }
                             break;
                         case 4:                     /* switch 15 */
-                            if ((s32) (s16) M2C_FIELD(d368_gUnk_030034E0, u16 *, 0x2C) > 0) {
-                                M2C_FIELD(d368_gUnk_030034E0, u16 *, 0x2C) = (u16) (M2C_FIELD(d368_gUnk_030034E0, u16 *, 0x2C) - 1);
+                            if ((s32) (s16) M2C_FIELD(d368_gUnk_030034E0, u16 *, SAVE_FIELD(0x2C)) > 0) {
+                                M2C_FIELD(d368_gUnk_030034E0, u16 *, SAVE_FIELD(0x2C)) = (u16) (M2C_FIELD(d368_gUnk_030034E0, u16 *, SAVE_FIELD(0x2C)) - 1);
                             }
                             break;
                         case 5:                     /* switch 15 */
-                            if ((s32) (s16) M2C_FIELD(d368_gUnk_030034E0, u16 *, 0x2E) > 0) {
-                                M2C_FIELD(d368_gUnk_030034E0, u16 *, 0x2E) = (u16) (M2C_FIELD(d368_gUnk_030034E0, u16 *, 0x2E) - 1);
+                            if ((s32) (s16) M2C_FIELD(d368_gUnk_030034E0, u16 *, SAVE_FIELD(0x2E)) > 0) {
+                                M2C_FIELD(d368_gUnk_030034E0, u16 *, SAVE_FIELD(0x2E)) = (u16) (M2C_FIELD(d368_gUnk_030034E0, u16 *, SAVE_FIELD(0x2E)) - 1);
                             }
                             break;
                         }
@@ -3610,9 +3644,9 @@ retry63_1_done:
                         } else {
                             ((union RecordD368 *)((struct PlayerD368 *)arg0)->f144)->w1_b20_n5.value = ((u32) (0)) >> 4;
                         }
-                        var_r5_10 = arg0 + 0x144;
+                        var_r5_10 = arg0 + PLAYER_FIELD(0x144);
                         ((union RecordD368 *)((struct PlayerD368 *)arg0)->f144)->w1_b14_n3.value = ((u32) (0)) >> 14;
-                        ((union RecordD368 *)((struct PlayerD368 *)arg0)->f144)->w1_b17_n3.value = M2C_FIELD(d368_gUnk_030034E0, u16 *, 0x3C);
+                        ((union RecordD368 *)((struct PlayerD368 *)arg0)->f144)->w1_b17_n3.value = M2C_FIELD(d368_gUnk_030034E0, u16 *, SAVE_FIELD(0x3C));
                         temp_r4_27 = *var_r5_10;
                         temp_r0_102 = d368_sub_0800CCCC();
                         temp_r0_102 = ((s32) ((0U - (u32) temp_r0_102) | (u32) temp_r0_102) >> 0x1F) & 0x20;
@@ -3718,13 +3752,13 @@ retry63_1_done:
                         ((union RecordD368 *)((struct PlayerD368 *)arg0)->f144)->w1_b14_n3.value = ((struct PlayerD368 *)arg0)->f26;
                         switch (((struct PlayerD368 *)arg0)->f10) {
                         case 1:
-                            ((union RecordD368 *)((struct PlayerD368 *)arg0)->f144)->w1_b17_n3.value = M2C_FIELD(d368_gUnk_030034E0, u16 *, 0x3C);
+                            ((union RecordD368 *)((struct PlayerD368 *)arg0)->f144)->w1_b17_n3.value = M2C_FIELD(d368_gUnk_030034E0, u16 *, SAVE_FIELD(0x3C));
                             break;
                         case 2:
-                            ((union RecordD368 *)((struct PlayerD368 *)arg0)->f144)->w1_b17_n3.value = M2C_FIELD(d368_gUnk_030034E0, u16 *, 0x38);
+                            ((union RecordD368 *)((struct PlayerD368 *)arg0)->f144)->w1_b17_n3.value = M2C_FIELD(d368_gUnk_030034E0, u16 *, SAVE_FIELD(0x38));
                             break;
                         case 3:
-                            ((union RecordD368 *)((struct PlayerD368 *)arg0)->f144)->w1_b17_n3.value = M2C_FIELD(d368_gUnk_030034E0, u16 *, 0x34);
+                            ((union RecordD368 *)((struct PlayerD368 *)arg0)->f144)->w1_b17_n3.value = M2C_FIELD(d368_gUnk_030034E0, u16 *, SAVE_FIELD(0x34));
                             break;
                         }
                         temp_r4_27 = ((struct PlayerD368 *)arg0)->f144;
@@ -3739,17 +3773,17 @@ retry63_1_done:
                         ((union RecordD368 *)temp_r4_30)->w1_b0_n6.value = ((s32) ((0U - (u32) temp_r0_107) | (u32) temp_r0_107) >> 0x1F) & 0x20;
                         switch (((struct PlayerD368 *)arg0)->f10) {
                         case 6:
-                            ((union RecordD368 *)((struct PlayerD368 *)arg0)->f144)->w1_b17_n3.value = M2C_FIELD(d368_gUnk_030034E0, u16 *, 0x34);
+                            ((union RecordD368 *)((struct PlayerD368 *)arg0)->f144)->w1_b17_n3.value = M2C_FIELD(d368_gUnk_030034E0, u16 *, SAVE_FIELD(0x34));
                             break;
                         case 8:
-                            ((union RecordD368 *)((struct PlayerD368 *)arg0)->f144)->w1_b17_n3.value = M2C_FIELD(d368_gUnk_030034E0, u16 *, 0x38);
+                            ((union RecordD368 *)((struct PlayerD368 *)arg0)->f144)->w1_b17_n3.value = M2C_FIELD(d368_gUnk_030034E0, u16 *, SAVE_FIELD(0x38));
                             break;
                         }
                         break;
                     case 3:                         /* switch 18 */
-                        var_r5_10 = arg0 + 0x144;
+                        var_r5_10 = arg0 + PLAYER_FIELD(0x144);
                         ((union RecordD368 *)((struct PlayerD368 *)arg0)->f144)->w1_b14_n3.value = ((struct PlayerD368 *)arg0)->f26;
-                        ((union RecordD368 *)((struct PlayerD368 *)arg0)->f144)->w1_b17_n3.value = M2C_FIELD(d368_gUnk_030034E0, u16 *, 0x38);
+                        ((union RecordD368 *)((struct PlayerD368 *)arg0)->f144)->w1_b17_n3.value = M2C_FIELD(d368_gUnk_030034E0, u16 *, SAVE_FIELD(0x38));
                         temp_r4_27 = *var_r5_10;
                         temp_r0_102 = d368_sub_0800CCCC();
                         temp_r0_102 = ((s32) ((0U - (u32) temp_r0_102) | (u32) temp_r0_102) >> 0x1F) & 0x20;
@@ -3762,9 +3796,9 @@ retry63_1_done:
                         }
                         break;
                     case 2:                         /* switch 18 */
-                        var_r5_10 = arg0 + 0x144;
+                        var_r5_10 = arg0 + PLAYER_FIELD(0x144);
                         ((union RecordD368 *)((struct PlayerD368 *)arg0)->f144)->w1_b14_n3.value = ((struct PlayerD368 *)arg0)->f26;
-                        ((union RecordD368 *)((struct PlayerD368 *)arg0)->f144)->w1_b17_n3.value = M2C_FIELD(d368_gUnk_030034E0, u16 *, 0x3C);
+                        ((union RecordD368 *)((struct PlayerD368 *)arg0)->f144)->w1_b17_n3.value = M2C_FIELD(d368_gUnk_030034E0, u16 *, SAVE_FIELD(0x3C));
                         ((union RecordD368 *)((struct PlayerD368 *)arg0)->f144)->w1_b20_n5.value = ((u32) (0)) >> 4;
                         temp_r4_27 = *var_r5_10;
                         temp_r0_102 = d368_sub_0800CCCC();
@@ -3778,9 +3812,9 @@ retry63_1_done:
                         }
                         break;
                     case 1:                         /* switch 18 */
-                        var_r5_10 = arg0 + 0x144;
+                        var_r5_10 = arg0 + PLAYER_FIELD(0x144);
                         ((union RecordD368 *)((struct PlayerD368 *)arg0)->f144)->w1_b14_n3.value = ((struct PlayerD368 *)arg0)->f26;
-                        ((union RecordD368 *)((struct PlayerD368 *)arg0)->f144)->w1_b17_n3.value = M2C_FIELD(d368_gUnk_030034E0, u16 *, 0x3C);
+                        ((union RecordD368 *)((struct PlayerD368 *)arg0)->f144)->w1_b17_n3.value = M2C_FIELD(d368_gUnk_030034E0, u16 *, SAVE_FIELD(0x3C));
                         temp_r4_27 = *var_r5_10;
                         temp_r0_102 = d368_sub_0800CCCC();
                         temp_r0_102 = ((s32) ((0U - (u32) temp_r0_102) | (u32) temp_r0_102) >> 0x1F) & 0x20;
@@ -3795,7 +3829,7 @@ retry63_1_done:
                     case 7:                         /* switch 18 */
                         ((union RecordD368 *)((struct PlayerD368 *)arg0)->f144)->w1_b14_n3.value = ((struct PlayerD368 *)arg0)->f26;
                         if (((struct PlayerD368 *)arg0)->f10 == 1) {
-                            ((union RecordD368 *)((struct PlayerD368 *)arg0)->f144)->w1_b17_n3.value = M2C_FIELD(d368_gUnk_030034E0, u16 *, 0x3C);
+                            ((union RecordD368 *)((struct PlayerD368 *)arg0)->f144)->w1_b17_n3.value = M2C_FIELD(d368_gUnk_030034E0, u16 *, SAVE_FIELD(0x3C));
                         }
                         temp_r4_27 = ((struct PlayerD368 *)arg0)->f144;
                         temp_r0_100 = d368_sub_0800CCCC();
@@ -3817,7 +3851,7 @@ retry63_1_done:
                 ((union RecordD368 *)((struct PlayerD368 *)arg0)->f144)->w1_b20_n5.value = ((struct PlayerD368 *)arg0)->f26;
                 break;
             case 9:                                 /* switch 16 */
-                var_r5_10 = arg0 + 0x144;
+                var_r5_10 = arg0 + PLAYER_FIELD(0x144);
                 temp_r2_42 = *var_r5_10;
                 ((union RecordD368 *)temp_r2_42)->w0_b0_n4.value = temp_r3_8;
                 ((union RecordD368 *)((struct PlayerD368 *)arg0)->f144)->w0_b4_n12.value = (s32) ((struct PlayerD368 *)arg0)->f8C >> 8;
@@ -3829,7 +3863,7 @@ retry63_1_done:
                 } else {
                     ((union RecordD368 *)*var_r5_10)->w1_b25_n3.value = 0;
                 }
-                var_r5_10 = arg0 + 0x144;
+                var_r5_10 = arg0 + PLAYER_FIELD(0x144);
                 ((union RecordD368 *)((struct PlayerD368 *)arg0)->f144)->w1_b14_n3.value = ((struct PlayerD368 *)arg0)->f26;
                 recordCallValue1 = d368_sub_0801CCC8();
                 ((union RecordD368 *)((struct PlayerD368 *)arg0)->f144)->w1_b17_n3.value = recordCallValue1;
@@ -3860,7 +3894,7 @@ retry63_1_done:
                 case 3:
                     if (d368_sub_0800CDC0() != 0) {
 
-                                        } else if (M2C_FIELD(sp12C, u16 *, 0x48) == 0) {
+                                        } else if (M2C_FIELD(sp12C, u16 *, SAVE_FIELD(0x48)) == 0) {
 
                                         } else if (sp19C != 0) {
 
@@ -3869,7 +3903,7 @@ retry63_1_done:
                                         } else {
                                             sp19C = 1;
                                             temp_r4_38 = d368_sub_080008C8() % 100U;
-                                            if (temp_r4_38 >= (u32) ((d368_sub_0801E0AC(d368_gUnk_030034E0 + 0x30, 5) * 5) + 0xA)) {
+                                            if (temp_r4_38 >= (u32) ((d368_sub_0801E0AC(d368_gUnk_030034E0 + SAVE_FIELD(0x30), 5) * 5) + 0xA)) {
 
                                             } else {
                                                 if (((s32) ((s16) ((struct PlayerD368 *)arg0)->fC4 - M2C_FIELD(&((struct PlayerD368 *)arg0)->f88, u16 *, 0)) > 0) && (temp_r0_114 = ((struct PlayerD368 *)arg0)->f110, (temp_r0_114 != 0))) {
@@ -3884,7 +3918,7 @@ retry63_1_done:
                                                 } else {
                                                     ((union RecordD368 *)((struct PlayerD368 *)arg0)->f144)->w1_b6_n1.value = ((u32) (0)) >> 6;
                                                 }
-                                                var_r1_14 = arg0 + 0x110;
+                                                var_r1_14 = arg0 + PLAYER_FIELD(0x110);
                                                 goto block_1293;
                                             }
                                         }
@@ -3894,7 +3928,7 @@ retry63_1_done:
                     sp1A8 = temp_r0_112;
                     if (temp_r0_112 != 0) {
 
-                    } else if (M2C_FIELD(sp12C, u16 *, 0x44) == 0) {
+                    } else if (M2C_FIELD(sp12C, u16 *, SAVE_FIELD(0x44)) == 0) {
 
                     } else if ((d368_sub_0800CB9C() != 0) && (gUnk_03003170.curLevel == 0xB)) {
 
@@ -3927,19 +3961,19 @@ retry63_1_done:
                             ((struct PlayerD368 *)arg0)->f110 = (u32) sp1A8;
                             } else {
                                 temp_r1_45 = (PLAYER_SIZE * temp_r2_48) + (u8 *)&d368_gUnk_03003CE0;
-                                temp_r1_44 = M2C_FIELD(temp_r1_45, u8 *, 0x68);
+                                temp_r1_44 = M2C_FIELD(temp_r1_45, u8 *, PLAYER_FIELD(0x68));
                                 if ((temp_r1_44 != 0) && (temp_r1_44 == ((struct PlayerD368 *)arg0)->f68)) {
                                     ((struct LByteD368 { u8 b0, b1, b2, b3; u16 w; } *)&localRecord)->w = ((struct PlayerD368 *)arg0)->f38;
                                     ((struct LByteD368 *)&localRecord)->b1 = 0;
                                     ((struct LByteD368 *)&localRecord)->b2 = 0x20;
-                                    temp_r2_49 = M2C_FIELD(temp_r1_45, void **, 0x148);
+                                    temp_r2_49 = M2C_FIELD(temp_r1_45, void **, PLAYER_FIELD(0x148));
                                     angleWordD368 = ((u32) ArcTan2((s16) (((u16) M2C_FIELD(temp_r2_49, u16 *, 0) >> 4) - ((s32) ((struct PlayerD368 *)arg0)->f8C >> 8)), (s16) (((u32) ((u32) M2C_FIELD(temp_r2_49, u16 *, 2) << 0x14) >> 0x14) - ((s32) ((struct PlayerD368 *)arg0)->f90 >> 8))) << 0x10);
                                     ((struct LByteD368 *)&localRecord)->b3 = directionTableD368[(angleWordD368 >> 0x1C)];
-                                    ((struct { u8 pad[0xF8]; u32 fF8[4]; } *)temp_r1_45)->fF8[((struct PlayerD368 *)arg0)->f0] = ((struct PlayerD368 *)arg0)->fDC;
+                                    ((struct { u8 pad[PLAYER_FIELD(0xF8)]; u32 fF8[4]; } *)temp_r1_45)->fF8[((struct PlayerD368 *)arg0)->f0] = ((struct PlayerD368 *)arg0)->fDC;
                                     ((struct LByteD368 *)&localRecord)->b0 = M2C_FIELD(temp_r1_45, u16 *, 0);
                                     d368_sub_080660EC((s32 *)&localRecord);
                                 }
-                                var_r1_14 = arg0 + 0x110;
+                                var_r1_14 = arg0 + PLAYER_FIELD(0x110);
                                 goto block_1293;
                             }
 
@@ -3948,7 +3982,7 @@ retry63_1_done:
                         }
                     } else {
                         temp_r4_37 = d368_sub_080008C8() % 100U;
-                        if (temp_r4_37 >= (u32) (d368_sub_0801E0AC(d368_gUnk_030034E0 + 0x30, 4) * 7)) {
+                        if (temp_r4_37 >= (u32) (d368_sub_0801E0AC(d368_gUnk_030034E0 + SAVE_FIELD(0x30), 4) * 7)) {
 
                         } else if (((s32) ((s16) ((struct PlayerD368 *)arg0)->fC4 - M2C_FIELD(&((struct PlayerD368 *)arg0)->f88, u16 *, 0)) > 0) && (temp_r0_113 = ((struct PlayerD368 *)arg0)->f110, (temp_r0_113 != 0))) {
                             sp19C = 1;
@@ -3969,14 +4003,14 @@ retry63_1_done:
                 case 7:
                     if (d368_sub_0800CDC0() != 0) {
 
-                                        } else if (M2C_FIELD(sp12C, u16 *, 0x4C) == 0) {
+                                        } else if (M2C_FIELD(sp12C, u16 *, SAVE_FIELD(0x4C)) == 0) {
 
                                         } else if (sp19C != 0) {
 
                                         } else {
                                             sp19C = 1;
                                             temp_r4_39 = (s16) (d368_sub_0800086C() % 100);
-                                            if ((s32) temp_r4_39 >= (s32) (d368_sub_0801E0AC(d368_gUnk_030034E0 + 0x30, 6) * 8)) {
+                                            if ((s32) temp_r4_39 >= (s32) (d368_sub_0801E0AC(d368_gUnk_030034E0 + SAVE_FIELD(0x30), 6) * 8)) {
 
                                             } else {
                                                 if (((s32) ((s16) ((struct PlayerD368 *)arg0)->fC4 - M2C_FIELD(&((struct PlayerD368 *)arg0)->f88, u16 *, 0)) > 0) && (temp_r0_115 = ((struct PlayerD368 *)arg0)->f110, (temp_r0_115 != 0))) {
@@ -3989,7 +4023,7 @@ retry63_1_done:
                                                 } else {
                                                     ((union RecordD368 *)((struct PlayerD368 *)arg0)->f144)->w1_b6_n1.value = ((u32) (0)) >> 6;
                                                 }
-                                                var_r1_14 = arg0 + 0x110;
+                                                var_r1_14 = arg0 + PLAYER_FIELD(0x110);
                     block_1293:
                                                 *var_r1_14 = 0;
                                             }
@@ -4037,11 +4071,11 @@ retry63_1_done:
                 temp_r4_46 = ((struct PlayerD368 *)arg0)->f144;
                 temp_r0_119 = d368_sub_0800CCCC();
                 ((union RecordD368 *)temp_r4_46)->w1_b0_n6.value = ((s32) ((0U - (u32) temp_r0_119) | (u32) temp_r0_119) >> 0x1F) & 0x20;
-                temp_r0_120 = (void *) d368_sub_08007290(M2C_FIELD(d368_gUnk_030034E0, u16 *, 0x132) | 0x110000);
+                temp_r0_120 = (void *) d368_sub_08007290(M2C_FIELD(d368_gUnk_030034E0, u16 *, SAVE_FIELD(0x132)) | 0x110000);
                 asm("" : "+r"(temp_r0_120));
                 { u8 *stD368 = temp_r0_120;
-                ((union RecordD368 *)((struct PlayerD368 *)arg0)->f144)->w1_b11_n8.value = M2C_FIELD(stD368, u32 *, 0xA4) & 0xF;
-                ((union RecordD368 *)((struct PlayerD368 *)arg0)->f144)->w1_b19_n5.value = (u32) M2C_FIELD(stD368, u32 *, 0xA4) >> 4; }
+                ((union RecordD368 *)((struct PlayerD368 *)arg0)->f144)->w1_b11_n8.value = M2C_FIELD(stD368, u32 *, ITEM_FIELD(0xA4)) & 0xF;
+                ((union RecordD368 *)((struct PlayerD368 *)arg0)->f144)->w1_b19_n5.value = (u32) M2C_FIELD(stD368, u32 *, ITEM_FIELD(0xA4)) >> 4; }
                 break;
             }
         }
@@ -4115,7 +4149,7 @@ retry63_1_done:
                 sp114 = (u32) ((u32) M2C_FIELD(sp180, u8 *, 0) << 0x1C) >> 0x1C;
                 temp_r1_50 = (u8) M2C_FIELD(sp180, u8 *, 3) >> 4;
                 ((struct PlayerD368 *)arg0)->fB0 = (u16) temp_r1_50;
-                M2C_FIELD((arg0 + 0xB0), s16 *, 8) = (s16) temp_r1_50;
+                M2C_FIELD((arg0 + PLAYER_FIELD(0xB0)), s16 *, 8) = (s16) temp_r1_50;
                 sp1A4 = (u32) ((u32) M2C_FIELD(sp180, u16 *, 4) << 0x16) >> 0x1C;
                 sp124 = 1;
                 temp_r0_126 = (u8) M2C_FIELD(sp180, u8 *, 6) >> 3;
@@ -4148,21 +4182,21 @@ retry63_1_done:
                 switch (temp_r0_128) {              /* switch 20 */
                 case 0:                             /* switch 20 */
                     if (((struct PlayerD368 *)arg0)->f10 == 9) {
-                        var_r1_17 = 0x50029;
+                        var_r1_17 = RES_ID(0x50029);
                     } else {
                         goto selectorLoad49;
                     }
                     goto selectorCall49;
                 case 5:                             /* switch 20 */
                     if (((struct PlayerD368 *)arg0)->f10 == 9) {
-                        var_r1_17 = 0x5001B;
+                        var_r1_17 = RES_ID(0x5001B);
                     } else {
                         goto selectorLoad49;
                     }
                     goto selectorCall49;
                 case 1:                             /* switch 20 */
                     if (((struct PlayerD368 *)arg0)->f10 == 9) {
-                        var_r1_17 = 0x5009D;
+                        var_r1_17 = RES_ID(0x5009D);
                     } else {
                         goto selectorLoad49;
                     }
@@ -4170,14 +4204,14 @@ retry63_1_done:
                 case 6:                             /* switch 20 */
                     temp_r1_51 = ((struct PlayerD368 *)arg0)->f10;
                     if (temp_r1_51 == 9) {
-                        var_r1_17 = 0x5009C;
+                        var_r1_17 = RES_ID(0x5009C);
                     } else {
                         var_r1_17 = animationRows338D368[((struct PlayerD368 *)arg0)->f64][temp_r1_51];
                     }
                     goto selectorCall49;
                 case 7:                             /* switch 20 */
                     if (((struct PlayerD368 *)arg0)->f10 == 9) {
-                        var_r1_17 = 0x50088;
+                        var_r1_17 = RES_ID(0x50088);
                     } else {
                         goto selectorLoad49;
                     }
@@ -4196,7 +4230,7 @@ selectorDone49:
                 sp114 = (u32) ((u32) M2C_FIELD(sp180, u8 *, 0) << 0x1C) >> 0x1C;
                 temp_r1_52 = (u8) M2C_FIELD(sp180, u8 *, 3) >> 4;
                 ((struct PlayerD368 *)arg0)->fB0 = (u16) temp_r1_52;
-                M2C_FIELD((arg0 + 0xB0), s16 *, 8) = (s16) temp_r1_52;
+                M2C_FIELD((arg0 + PLAYER_FIELD(0xB0)), s16 *, 8) = (s16) temp_r1_52;
                 sp1A4 = (u32) ((u32) M2C_FIELD(sp180, u16 *, 4) << 0x16) >> 0x1C;
                 sp124 = 1;
                 break;
@@ -4207,7 +4241,7 @@ selectorDone49:
                 sp114 = (u32) ((u32) M2C_FIELD(sp180, u8 *, 0) << 0x1C) >> 0x1C;
                 temp_r1_53 = ((u8) M2C_FIELD(sp180, u8 *, 3) >> 4) + 8;
                 ((struct PlayerD368 *)arg0)->fB0 = temp_r1_53;
-                M2C_FIELD((arg0 + 0xB0), u16 *, 8) = temp_r1_53;
+                M2C_FIELD((arg0 + PLAYER_FIELD(0xB0)), u16 *, 8) = temp_r1_53;
                 sp124 = 1;
                 sp1A4 = (u32) ((u32) M2C_FIELD(sp180, u16 *, 4) << 0x16) >> 0x1C;
                 break;
@@ -4217,7 +4251,7 @@ selectorDone49:
                 } else {
                     d368_sub_08065158(&sp10, animationRows343D368[((struct PlayerD368 *)arg0)->f64].second[((struct PlayerD368 *)arg0)->f10], 0, -1, (0));
                     ((struct PlayerD368 *)arg0)->fB4 = 0U;
-                    *(u16 *)((arg0 + 0xB4) - 2) = 0;
+                    *(u16 *)((arg0 + PLAYER_FIELD(0xB4)) - 2) = 0;
                     sp114 = (u32) ((u32) M2C_FIELD(sp180, u8 *, 0) << 0x1C) >> 0x1C;
                     temp_r0_129 = (u8) M2C_FIELD(sp180, u8 *, 3) >> 4;
                     ((struct PlayerD368 *)arg0)->fB0 = (u16) temp_r0_129;
@@ -4277,7 +4311,7 @@ selectorDone49:
                             } else if (temp_r0_134 != 9) {
 
                             } else {
-                                d368_sub_08065158(&sp10, 0x5011A, 0, -1, (0));
+                                d368_sub_08065158(&sp10, RES_ID(0x5011A), 0, -1, (0));
                             }
                             sp1A4 = ((union RecordD368 *)sp180)->w1_b6_n4.value;
                             break;
@@ -4299,7 +4333,7 @@ selectorDone49:
                                         }
                                 break;
                             case 9:
-                                d368_sub_08065158(&sp10, 0x5011D, 0, -1, (0));
+                                d368_sub_08065158(&sp10, RES_ID(0x5011D), 0, -1, (0));
                                 break;
                             }
                             break;
@@ -4310,7 +4344,7 @@ selectorDone49:
                             temp_r0_136 = ((struct PlayerD368 *)arg0)->f10;
                             if (temp_r0_136 != 5) {
                             if (temp_r0_136 == 9) {
-                                d368_sub_08065158(&sp10, 0x500E9, 0, -1, (0));
+                                d368_sub_08065158(&sp10, RES_ID(0x500E9), 0, -1, (0));
 
                             }
                             }
@@ -4323,7 +4357,7 @@ selectorDone49:
                             temp_r0_137 = ((struct PlayerD368 *)arg0)->f10;
                             if (temp_r0_137 != 5) {
                             if (temp_r0_137 == 9) {
-                                d368_sub_08065158(&sp10, 0x500F5, 0, -1, (0));
+                                d368_sub_08065158(&sp10, RES_ID(0x500F5), 0, -1, (0));
 
                             }
                             }
@@ -4342,7 +4376,7 @@ selectorDone49:
                                 }
                                 break;
                             case 9:
-                                d368_sub_08065158(&sp10, 0x5012C, 0, -1, (0));
+                                d368_sub_08065158(&sp10, RES_ID(0x5012C), 0, -1, (0));
                                 break;
                             }
                             break;
@@ -4350,7 +4384,7 @@ selectorDone49:
                             temp_r0_139 = ((struct PlayerD368 *)arg0)->f10;
                             if (temp_r0_139 != 5) {
                             if (temp_r0_139 == 9) {
-                                d368_sub_08065158(&sp10, 0x50128, 0, -1, (0));
+                                d368_sub_08065158(&sp10, RES_ID(0x50128), 0, -1, (0));
 
                             }
                             }
@@ -4393,7 +4427,7 @@ selectorDone49:
                     }
                     d368_sub_08065158(&sp10, animationRows343D368[((struct PlayerD368 *)arg0)->f64].second[((struct PlayerD368 *)arg0)->f10], 0, -1, (0));
                     ((struct PlayerD368 *)arg0)->fB4 = 0U;
-                    *(u16 *)((arg0 + 0xB4) - 2) = 0;
+                    *(u16 *)((arg0 + PLAYER_FIELD(0xB4)) - 2) = 0;
                     sp114 = (u32) ((u32) M2C_FIELD(sp180, u8 *, 0) << 0x1C) >> 0x1C;
                     ((struct PlayerD368 *)arg0)->fB0 = (u16) ((u8) M2C_FIELD(sp180, u8 *, 3) >> 4);
                     temp_r0_140 = ((struct PlayerD368 *)arg0)->fC;
@@ -4511,7 +4545,7 @@ animationClassDoneD368:
                 } else {
                     d368_sub_08065158(&sp10, animationRows338D368[((struct PlayerD368 *)arg0)->f64][((struct PlayerD368 *)arg0)->f10], 0, -1, (0));
                     ((struct PlayerD368 *)arg0)->fB4 = 0U;
-                    *(u16 *)((arg0 + 0xB4) - 2) = 0;
+                    *(u16 *)((arg0 + PLAYER_FIELD(0xB4)) - 2) = 0;
                     sp114 = (u32) ((u32) M2C_FIELD(sp180, u8 *, 0) << 0x1C) >> 0x1C;
                     temp_r0_147 = (u8) M2C_FIELD(sp180, u8 *, 3) >> 4;
                     ((struct PlayerD368 *)arg0)->fB0 = (u16) temp_r0_147;
@@ -4537,7 +4571,7 @@ animationClassDoneD368:
                 } else {
                     d368_sub_08065158(&sp10, animationRows343D368[((struct PlayerD368 *)arg0)->f64].second[((struct PlayerD368 *)arg0)->f10], 0, -1, (0));
                     ((struct PlayerD368 *)arg0)->fB4 = 0U;
-                    *(u16 *)((arg0 + 0xB4) - 2) = 0;
+                    *(u16 *)((arg0 + PLAYER_FIELD(0xB4)) - 2) = 0;
                     sp114 = (u32) ((u32) M2C_FIELD(sp180, u8 *, 0) << 0x1C) >> 0x1C;
                     temp_r0_149 = ((u8) M2C_FIELD(sp180, u8 *, 3) >> 4) + 8;
                     ((struct PlayerD368 *)arg0)->fB0 = temp_r0_149;
@@ -4557,7 +4591,7 @@ animationClassDoneD368:
                 } else {
                     d368_sub_08065158(&sp10, animationRows338D368[((struct PlayerD368 *)arg0)->f64][((struct PlayerD368 *)arg0)->f10], 0, -1, (0));
                     ((struct PlayerD368 *)arg0)->fB4 = 0U;
-                    *(u16 *)((arg0 + 0xB4) - 2) = 0;
+                    *(u16 *)((arg0 + PLAYER_FIELD(0xB4)) - 2) = 0;
                     sp114 = (u32) ((u32) M2C_FIELD(sp180, u8 *, 0) << 0x1C) >> 0x1C;
                     temp_r0_151 = ((u8) M2C_FIELD(sp180, u8 *, 3) >> 4) + 0x10;
                     ((struct PlayerD368 *)arg0)->fB0 = temp_r0_151;
@@ -4582,10 +4616,10 @@ animationClassDoneD368:
                                                             }
                                                         } else if (temp_r0_153 == 8) {
                             block_1544:
-                                                            d368_sub_08065158(&sp10, 0x500DA, 0, -1, (0));
+                                                            d368_sub_08065158(&sp10, RES_ID(0x500DA), 0, -1, (0));
                                                         }
                                                     } else {
-                                                        d368_sub_08065158(&sp10, 0x500D9, 0, -1, (sp124));
+                                                        d368_sub_08065158(&sp10, RES_ID(0x500D9), 0, -1, (sp124));
                                                     }
                                                     temp_r0_154 = (u8) M2C_FIELD(sp180, u8 *, 3) >> 4;
                                                     ((struct PlayerD368 *)arg0)->fB0 = (u16) temp_r0_154;
@@ -4604,7 +4638,7 @@ animationClassDoneD368:
                 if ((((struct PlayerD368 *)arg0)->fB0 != ((struct PlayerD368 *)arg0)->fB8) || (((u32) ((u32) M2C_FIELD(sp180, u8 *, 0) << 0x1C) >> 0x1C) != sp114)) {
                     d368_sub_08065158(&sp10, animationRows338D368[((struct PlayerD368 *)arg0)->f64][((struct PlayerD368 *)arg0)->f10], 0, -1, (0));
                     ((struct PlayerD368 *)arg0)->fB4 = 0U;
-                    *(u16 *)((arg0 + 0xB4) - 2) = 0;
+                    *(u16 *)((arg0 + PLAYER_FIELD(0xB4)) - 2) = 0;
                     sp114 = (u32) ((u32) M2C_FIELD(sp180, u8 *, 0) << 0x1C) >> 0x1C;
                     temp_r0_155 = ((u8) M2C_FIELD(sp180, u8 *, 3) >> 4) + 0x18;
                     ((struct PlayerD368 *)arg0)->fB0 = temp_r0_155;
@@ -4631,7 +4665,7 @@ animationClassDoneD368:
                                 }
                                 if (((struct PlayerD368 *)arg0)->f30 & 0x2000) {
                                     ((struct PlayerD368 *)arg0)->fA4 = -1;
-                                    M2C_FIELD((arg0 + 0xA4), s32 *, 4) = -1;
+                                    M2C_FIELD((arg0 + PLAYER_FIELD(0xA4)), s32 *, 4) = -1;
                                 }
                             }
                             d368_sub_080657C4(((struct PlayerD368 *)arg0)->f0, 0);
@@ -4698,7 +4732,7 @@ animationClassDoneD368:
                 } else if (d368_sub_0800CD8C() != 0) {
 
                 } else if (sp15C == 1) {
-                    lookupStats = (void *) d368_sub_08007290(M2C_FIELD(d368_gUnk_030034E0, u16 *, 0x132) | 0x110000);
+                    lookupStats = (void *) d368_sub_08007290(M2C_FIELD(d368_gUnk_030034E0, u16 *, SAVE_FIELD(0x132)) | 0x110000);
                     temp_r1_55 = ((struct PlayerD368 *)arg0)->f148;
                     if (((u8) M2C_FIELD(temp_r1_55, u8 *, 6) >> 3) == 6) {
                         var_r5 = 1;
@@ -4710,8 +4744,8 @@ animationClassDoneD368:
                     var_r4_11 = 0;
                     for (sp128 = 0; sp128 < d368_sub_08002164(); sp128++) {
                         u8 *plD = (u8 *)&d368_gUnk_03003CE0; temp_r1_56 = PLAYER_SIZE * sp128;
-                        temp_r2_63 = *(void **)(temp_r1_56 + ((u8 *)&d368_gUnk_03003CE0 + 0x148));
-                        if ((((u32) ((u32) M2C_FIELD(temp_r2_63, u8 *, 0) << 0x1C) >> 0x1C) == 0xE) && (*(u16 *)(temp_r1_56 + plD + 0xB6) != 0)) {
+                        temp_r2_63 = *(void **)(temp_r1_56 + ((u8 *)&d368_gUnk_03003CE0 + PLAYER_FIELD(0x148)));
+                        if ((((u32) ((u32) M2C_FIELD(temp_r2_63, u8 *, 0) << 0x1C) >> 0x1C) == 0xE) && (*(u16 *)(temp_r1_56 + plD + PLAYER_FIELD(0xB6)) != 0)) {
                             if (((u8) M2C_FIELD(temp_r2_63, u8 *, 6) >> 3) == 6) {
                                 var_r4_11 += 1;
                                 if (var_r5 != 0) {
@@ -4723,7 +4757,7 @@ animationClassDoneD368:
                         }
                     }
                     if (var_r4_11 == d368_sub_0800CBCC()) {
-                        d368_sub_08067F94((u32) M2C_FIELD(lookupStats, u32 *, 0xA4) >> 4, var_r6_8, var_r4_11);
+                        d368_sub_08067F94((u32) M2C_FIELD(lookupStats, u32 *, ITEM_FIELD(0xA4)) >> 4, var_r6_8, var_r4_11);
                         d368_sub_0800CBEC();
                     }
                 }
@@ -4732,7 +4766,7 @@ animationClassDoneD368:
                 d368_sub_08065158(&sp10, animationRows338D368[((struct PlayerD368 *)arg0)->f64][0], 0, -1, (0));
                 sp114 = (u32) ((u32) M2C_FIELD(sp180, u8 *, 0) << 0x1C) >> 0x1C;
                 ((struct PlayerD368 *)arg0)->fB0 = 0x21U;
-                M2C_FIELD((arg0 + 0xB0), s16 *, 8) = 0x21;
+                M2C_FIELD((arg0 + PLAYER_FIELD(0xB0)), s16 *, 8) = 0x21;
                 sp124 = 1;
                 break;
             }
@@ -4759,7 +4793,7 @@ animationClassDoneD368:
         } else {
             sp10.f1C = (s8) ((struct PlayerD368 *)arg0)->f0;
             if (!(0x200 & M2C_FIELD(d368_gUnk_03005CF4, u16 *, 4))) {
-                ((struct PlayerD368 *)arg0)->fB6 = (u16) d368_sub_08065370(&sp10, ((struct PlayerD368 *)arg0)->fB0, arg0 + 0xB2, arg0 + 0xB4, (sp124));
+                ((struct PlayerD368 *)arg0)->fB6 = (u16) d368_sub_08065370(&sp10, ((struct PlayerD368 *)arg0)->fB0, arg0 + PLAYER_FIELD(0xB2), arg0 + PLAYER_FIELD(0xB4), (sp124));
             }
             if (((struct PlayerD368 *)arg0)->f20 != 0xD) {
                 if (((struct PlayerD368 *)arg0)->f11E != 0) {
@@ -4796,13 +4830,13 @@ animationClassDoneD368:
                     temp_r0_162 = M2C_FIELD(d368_gUnk_03006440, u32 *, 0);
                     switch (temp_r0_162) {
                     case 1:
-                        d368_sub_08007870(0x5C, 0x48, ((struct PlayerD368 *)arg0)->fB0, M2C_FIELD((arg0 + 0xB0), u16 *, 2), 3, &sp10.f1C, sp10.f8, sp10.f0);
+                        d368_sub_08007870(0x5C, 0x48, ((struct PlayerD368 *)arg0)->fB0, M2C_FIELD((arg0 + PLAYER_FIELD(0xB0)), u16 *, 2), 3, &sp10.f1C, sp10.f8, sp10.f0);
                         break;
                     case 2:
                     case 3:
                     case 4:
                     case 6:
-                        d368_sub_08007870(0x24, 0x54, ((struct PlayerD368 *)arg0)->fB0, M2C_FIELD((arg0 + 0xB0), u16 *, 2), 3, &sp10.f1C, sp10.f8, sp10.f0);
+                        d368_sub_08007870(0x24, 0x54, ((struct PlayerD368 *)arg0)->fB0, M2C_FIELD((arg0 + PLAYER_FIELD(0xB0)), u16 *, 2), 3, &sp10.f1C, sp10.f8, sp10.f0);
                         break;
                     }
                 }
