@@ -5952,6 +5952,393 @@ void hud14170(struct Actor14170 *arg0) asm("sub_08014170");
  * the displays. */
 void hud14170(struct Actor14170 *arg0)
 {
+#ifdef REGION_USA
+    u8 spr1[0x34];
+    u8 spr2[0x34];
+    u8 pad[8];
+    struct Nib14170 a;
+    struct Nib14170 b;
+    struct Nib14170 c;
+    s16 sx;
+    s16 sy;
+    u16 tile;
+    u16 tmp;
+    struct Rgb14170 color;
+    struct Tile14170 *buf1;
+    struct Tile14170 *buf2;
+    struct Tile14170 *buf3;
+    s32 pal;
+    s32 gfx;
+    u16 fade;
+    u16 blink;
+    u16 dhp, dmp, dx3;
+    u16 mhp, mmp, mx3;
+
+    u16 i;
+    u16 lim;
+    u32 k;
+    register u32 loadedCapacity asm("r0");
+    u16 j;
+    u32 *stats;
+    u32 max;
+    s16 d;
+    s16 cur;
+    s32 hcur;
+    s32 v;
+
+    /* Emit nothing; the instruction count sets the GCSE hash size, which orders the spill slots. */
+#define PAD9 asm(""); asm(""); asm(""); asm(""); asm(""); asm(""); asm(""); asm(""); asm("");
+    PAD9 PAD9 PAD9 PAD9 PAD9 PAD9
+#undef PAD9
+    t071Init(spr1, RES_ID(0x50061), 0, 0x80000000, 0);
+    t071Init(spr2, RES_ID(0x50060), 0, 0x80000000, 0);
+    pal = sub_08007290(0x40000002);
+#ifdef REGION_USA
+    gfx = sub_08007290(0x10010003);
+#else
+    gfx = sub_08007290(gUnk_03003470 + 0x10010003);
+#endif
+    sub_080653CC();
+    buf1 = sub_08001494(0xA0);
+    buf2 = sub_08001494(0xA0);
+    buf3 = sub_08001494(0x60);
+    CpuFastSet((void *)(gfx + 0x60), buf1, 0x28);
+    CpuFastSet((void *)(gfx + 0x160), buf2, 0x28);
+    CpuFastSet((void *)(gfx + 0x260), buf3, 0x18);
+    blink = 0;
+    mhp = mmp = dhp = dmp = 0xFFFF;
+    while (sub_0800CB78() == 0 && sub_0800CD00() == 0) {
+        while ((sub_0800CD8C() != 0 || sub_0800CFB8() != 0) && sub_0800CB78() == 0 && sub_0800CD00() == 0) {
+            mhp = mmp = dhp = dmp = 0xFFFF;
+            sub_080003F0();
+        }
+        while (sub_0800CD34() != 0 || sub_0800CDF8() != 0) {
+            mhp = mmp = dhp = dmp = 0xFFFF;
+            fade14170(0, 2);
+            sub_080003F0();
+        }
+
+        i = (s16)dhp != arg0->fC4;
+        if ((s16)mhp != arg0->f62)
+            i = 1;
+        if (i) {
+            u16 n;
+
+            if (arg0->fC4 > arg0->f62) {
+                arg0->fC4 = arg0->f62;
+                dhp = arg0->fC4;
+            }
+            if ((s16)dhp > arg0->f62)
+                dhp = arg0->f62;
+            mhp = arg0->f62;
+            d = dhp;
+            if (d > 0) {
+                u16 diff;
+                s16 delta;
+                s32 r;
+                if (d < arg0->fC4) {
+                    diff = arg0->fC4 - d;
+                    if ((s16)diff > 1)
+                        diff = (s16)diff / 2;
+                    delta = diff;
+                    r = d + delta;
+                } else {
+                    diff = d - arg0->fC4;
+                    if ((s16)diff > 1)
+                        diff = (s16)diff / 2;
+                    delta = diff;
+                    r = d - delta;
+                }
+                dhp = r;
+            } else {
+                dhp = arg0->fC4;
+            }
+            hcur = arg0->fC4;
+            n = (s16)dhp * 40 / arg0->f62;
+            if (hcur > 0 && n == 0)
+                n = 1;
+            /* The do/while(0) nesting raises the loop-depth weight of the
+               hoisted bound copy so it is allocated before n (r2 vs r3). */
+            {
+                for (i = 0; i < n >> 3; i++) {
+                    buf1[i].w[2] = 0x44444444;
+                    buf1[i].w[3] = 0x44444444;
+                    buf1[i].w[4] = 0x44444444;
+                    buf1[i].w[5] = 0x44444444;
+                }
+            }
+            if (n & 7) {
+                a.cnt = n & 7;
+                a.nib = 4;
+                b.nib = 0x33333330;
+                a.val = 0;
+                b.val = 0;
+                c.val = 0;
+                for (j = 0; j < a.cnt; j++) {
+                    a.val |= a.nib << (j * 4);
+                    b.val = b.nib << (j * 4);
+                }
+                buf1[i].w[2] = a.val | b.val;
+                buf1[i].w[3] = a.val | b.val;
+                buf1[i].w[4] = a.val | b.val;
+                buf1[i].w[5] = a.val | b.val;
+                i++;
+            }
+            for (; i <= 4; i++) {
+                buf1[i].w[2] = 0x33333333;
+                buf1[i].w[3] = 0x33333333;
+                buf1[i].w[4] = 0x33333333;
+                buf1[i].w[5] = 0x33333333;
+            }
+            sub_08001348(buf1, (void *)0x06008060, 0xA0);
+        }
+
+        i = (s16)dmp != arg0->fC2;
+        if ((s16)mmp != arg0->f60)
+            i = 1;
+        if (i) {
+            u16 n;
+
+            if (arg0->fC2 > arg0->f60)
+                arg0->fC2 = arg0->f60;
+            cur = dmp = arg0->fC2;
+            mmp = arg0->f60;
+            hcur = cur;
+            v = dmp;
+            if (hcur <= 0)
+                v = 0;
+            n = v * 40 / arg0->f60;
+            if (hcur > 0 && n == 0)
+                n = 1;
+            {
+                {
+                    for (i = 0; i < n >> 3; i++) {
+                        buf2[i].w[2] = 0xAAAAAAAA;
+                        buf2[i].w[3] = 0xAAAAAAAA;
+                        buf2[i].w[4] = 0xAAAAAAAA;
+                        buf2[i].w[5] = 0xAAAAAAAA;
+                    }
+                }
+            }
+            if (n & 7) {
+                a.cnt = n & 7;
+                a.nib = 0xA;
+                b.nib = 0x33333330;
+                a.val = 0;
+                b.val = 0;
+                for (j = 0; j < a.cnt; j++) {
+                    a.val |= a.nib << (j * 4);
+                    b.val = b.nib << (j * 4);
+                }
+                buf2[i].w[2] = a.val | b.val;
+                buf2[i].w[3] = a.val | b.val;
+                buf2[i].w[4] = a.val | b.val;
+                buf2[i].w[5] = a.val | b.val;
+                i++;
+            }
+            for (; i <= 4; i++) {
+                buf2[i].w[2] = 0x33333333;
+                buf2[i].w[3] = 0x33333333;
+                buf2[i].w[4] = 0x33333333;
+                buf2[i].w[5] = 0x33333333;
+            }
+            sub_08001348(buf2, (void *)0x06008160, 0xA0);
+        }
+
+        i = (s16)dx3 != arg0->fC6;
+        stats = (u32 *)sub_08007290(*(u16 *)(gSave14170 + SAVE_FIELD(0x132)) | 0x110000);
+        if ((s16)mx3 != stats[ITEM_FIELD(0xA0) / 4] + arg0->f79)
+            i = 1;
+        if (arg0->fC6 >= stats[ITEM_FIELD(0xA0) / 4] + arg0->f79) {
+            fade -= 8;
+            fade &= 0xFF;
+            color.r = (u32)(fade * 0xF00) >> 16;
+            color.g = (u32)(fade * 0x1F00) >> 16;
+            color.b = 0;
+            gPal14170[0xFF] = *(u16 *)&color;
+            sub_08000B38();
+        } else {
+            color.r = 15;
+            color.g = 31;
+            color.b = 0;
+            gPal14170[0xFF] = *(u16 *)&color;
+        }
+        if (i) {
+            u16 n;
+
+            {
+                /* Reassigning p in the clamp block makes cse1 invalidate it
+                   when it skips the block, so the reload after the join
+                   computes a fresh address instead of reusing p. v keeps the
+                   loaded value in r3. */
+                s16 *p = &arg0->fC6;
+                v = *p;
+                if (v > stats[ITEM_FIELD(0xA0) / 4] + arg0->f79) {
+                    p = &arg0->fC6;
+                    *p = stats[ITEM_FIELD(0xA0) / 4] + arg0->f79;
+                }
+            }
+            cur = dx3 = arg0->fC6;
+            max = stats[ITEM_FIELD(0xA0) / 4]; max += arg0->f79; mx3 = max;
+            if (cur <= 0) v = 0; else v = dx3;
+            n = v * 24 / max;
+            if (cur > 0 && n == 0)
+                n = 1;
+            {
+                {
+                    for (i = 0; i < n >> 3; i++) {
+                        buf3[i].w[2] = 0xFFFFFFFF;
+                        buf3[i].w[3] = 0xFFFFFFFF;
+                        buf3[i].w[4] = 0xFFFFFFFF;
+                        buf3[i].w[5] = 0xFFFFFFFF;
+                    }
+                }
+            }
+            if (n & 7) {
+                a.cnt = n & 7;
+                a.nib = 0xF;
+                b.nib = 0x33333330;
+                a.val = 0;
+                b.val = 0;
+                for (j = 0; j < a.cnt; j++) {
+                    a.val |= a.nib << (j * 4);
+                    b.val = b.nib << (j * 4);
+                }
+                buf3[i].w[2] = a.val | b.val;
+                buf3[i].w[3] = a.val | b.val;
+                buf3[i].w[4] = a.val | b.val;
+                buf3[i].w[5] = a.val | b.val;
+                i++;
+            }
+            for (; i <= 2; i++) {
+                buf3[i].w[2] = 0x33333333;
+                buf3[i].w[3] = 0x33333333;
+                buf3[i].w[4] = 0x33333333;
+                buf3[i].w[5] = 0x33333333;
+            }
+        }
+        sub_08001348(buf3, (void *)0x06008260, 0x60);
+
+        if (sub_0800CC98() == 0) {
+            if ((u16)(arg0->f20 - 3) <= 1) {
+                t071Coords((arg0->f8C << 8) >> 16, (arg0->f90 << 8) >> 16, &sx, &sy, 0x30, 0);
+                if (arg0->f10 != 9) {
+                    i = lv14170();
+                    {
+                        s32 ret;
+                        s32 b5 = (s8)arg0->f6C * 5;
+                        /* hcur doubles as the level counter. Loading the table
+                           base and b5 * 2 into locals inside the body lengthens
+                           the doubled value's lifetime, so loop.c hoists it in
+                           its first pass (lsls r6 before the table-pointer giv). */
+                        for (hcur = 7; hcur >= 0; hcur--) {
+                            u16 *tbl = gUnk_0847ACE8;
+                            s32 bb = b5 * 2;
+                            s32 t = tbl[hcur];
+                            u16 threshold = bb + t;
+                            if ((s16)threshold < 0)
+                                threshold = 0;
+                            if (arg0->fC2 >= (s16)threshold) {
+                                ret = hcur;
+                                goto found;
+                            }
+                        }
+                        ret = 0;
+                    found:
+                        j = ret;
+                    }
+                    if (i > j) {
+                        loadedCapacity = arg0->f26;
+                        goto clampLevel14170;
+                    }
+                    loadedCapacity = arg0->f26;
+                    goto checkCapacity14170;
+                } else {
+                    i = lv14170();
+                    j = sub_08079FD0(sub_0801DEB8()) - 1;
+                    if (i > j) {
+                        loadedCapacity = arg0->f26;
+                    clampLevel14170:
+                        i = j;
+                    checkCapacity14170:
+                        /* Both lookup paths share the original capacity check. */
+                        k = loadedCapacity;
+                        if (i <= k)
+                            goto validate14170;
+                        goto inactive14170;
+                    }
+                    {
+                        register u16 capacity asm("r0") = arg0->f26;
+                        k = capacity;
+                    }
+                    if (i > k)
+                        i = 0;
+                }
+            validate14170:
+                if (i != 0) {
+                    if (k <= 0xF && arg0->f20 != 5) {
+                        anim14170(spr1, k + 6, &tile, &tmp, 1);
+                        draw14170(spr1, sx, sy - 0x20, arg0->f26 + 6, tile);
+                    }
+                } else {
+                inactive14170:
+                    if (arg0->f20 != 5) {
+                        draw14170(spr1, sx, sy - 0x20, arg0->f26 & 0xFFFF, arg0->f24 >> 1);
+                    }
+                }
+            } else if ((u16)(arg0->f20 - 6) <= 1) {
+                t071Coords((arg0->f8C << 8) >> 16, (arg0->f90 << 8) >> 16, &sx, &sy, 0x30, 0);
+                if (arg0->f67 != 0) {
+                    if (arg0->f26 > 0x10) {
+                        anim14170(spr2, 7, &tile, &tmp, 1);
+                        draw14170(spr2, sx, sy - 0x20, 7, tile);
+                    } else {
+                        draw14170(spr2, sx, sy - 0x20, 0, arg0->f26 >> 1);
+                    }
+                } else if (arg0->f26 > 7) {
+                    if (arg0->f20 != 8) {
+                        anim14170(spr2, 7, &tile, &tmp, 1);
+                        draw14170(spr2, sx, sy - 0x20, 7, tile);
+                    }
+                } else if (arg0->f20 != 8) {
+                    draw14170(spr2, sx, sy - 0x20, 0, arg0->f26);
+                }
+            }
+        }
+
+        if (!(arg0->f30 & 0x80)) {
+            CpuFastSet((void *)(pal + 4), gBg14170, 0x20);
+            if (sub_0800CC98() == 0) {
+                if ((arg0->f30 & 8) && blink < 0x28) {
+                    gBg14170[0x17] = 0xF017;
+                    gBg14170[0x18] = 0xF018;
+                    gBg14170[0x19] = 0xF019;
+                    gBg14170[0x1A] = 0xF01A;
+                } else {
+                    gBg14170[0x1A] = 0;
+                    gBg14170[0x19] = 0;
+                    gBg14170[0x18] = 0;
+                    gBg14170[0x17] = 0;
+                }
+                blink++;
+                if (blink > 0x3C)
+                    blink = 0;
+            }
+            fade14170(0, 2);
+            num14170(6, 1, arg0->f62, 0);
+            num14170(2, 1, arg0->fC4, 0);
+            num14170(0xE, 1, arg0->f60 / 10, 0);
+            if (arg0->fC2 != 0)
+                num14170(0xA, 1, arg0->fC2 / 10, 0);
+            else
+                num14170(0xA, 1, 0, 0);
+        }
+        sub_080003F0();
+    }
+    sub_08001538((s32)buf1);
+    sub_08001538((s32)buf2);
+    sub_08001538((s32)buf3);
+#else
     u8 spr1[0x34];
     u8 spr2[0x34];
     u8 pad[8];
@@ -6335,6 +6722,7 @@ void hud14170(struct Actor14170 *arg0)
     sub_08001538((s32)buf1);
     sub_08001538((s32)buf2);
     sub_08001538((s32)buf3);
+#endif
 }
 /* [TaskRunClass0ChargedLunge] Moves local charged attacker at table speed plus modifier and resolves collision
  * until animation completes or state changes; preserves states14/10/11 and spectator before normal reset and
