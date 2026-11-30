@@ -4935,7 +4935,9 @@ struct T025World27C {
 struct T025Sprite27C { u32 f0; u32 f4; u8 *f8; u32 fC; u8 p10[0xC]; u8 f1C[0x18]; };
 struct T025Player27C { u8 p0[PLAYER_FIELD(0x2C)]; u16 f2C; u8 p2E[PLAYER_SIZE - PLAYER_FIELD(0x2D) - 1]; };
 extern struct T025World27C *t025World27C asm("gUnk_03005CF4");
-extern struct T025Resource27C t025Resources27C[] asm("gUnk_0849E760");
+/* Records indexed from 1: the table proper starts 0x10 after gUnk_0849E770. */
+extern u8 t025ResourceData27C[] asm("gUnk_0849E770");
+#define t025Resources27C ((struct T025Resource27C *)(t025ResourceData27C + 0x10) - 1)
 extern struct T025Config27C t025Configs27C[] asm("gUnk_084B1860");
 extern struct T025Player27C t025Players27C[] asm("gUnk_03003CE0");
 extern s32 t025Init27C(void *, s32, s32, s32, s32) asm("sub_08065158");
