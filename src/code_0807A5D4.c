@@ -9745,12 +9745,15 @@ struct Shop6478 {
     u8 sprite[0x34];
 };
 struct Save855D4 {
-    u8 pad0[0x150];
+    u8 pad0[SAVE_FIELD(0x150)];
     struct { u16 type; u16 id; u8 pad[0xC]; } slots[25];
     u8 pad2E0[0xC10 - 0x2E0];
     u8 counts[1];
 };
 struct Item855D4 {
+#ifdef REGION_USA
+    u16 names[6][31];
+#endif
     s16 unk0, unk2, unk4, unk6, unk8;
     u8 padA[6];
     s32 unk10;
@@ -9769,7 +9772,7 @@ struct Win855D4 {
     s16 atk;
     s16 def;
     u8 pad1D0[0x204 - 0x1D0];
-    u8 item[0xD8];
+    u8 item[sizeof(struct Item855D4)];
     u8 pad2DC[4];
 };
 struct Sprite855D4 { u8 pad0[0xC]; u32 unkC; u8 pad10[0xC]; u8 unk1C; u8 pad1D[0x34 - 0x1D]; };
@@ -9841,6 +9844,518 @@ void sub_080855D4_v(void) asm("sub_080855D4");
  * TryAddItemToBag, decrements collection count only on success. No spending currency or purchase logic. */
 void sub_080855D4_v(void)
 {
+#ifdef REGION_USA
+    TextChar name[0x20];
+    TextChar desc[3][0x20];
+    u8 pad_c8[0x28];
+    struct Win855D4 winBuf;
+    struct Sprite855D4 spriteB;
+    u8 spriteA[0x34];
+    struct { u16 type; u16 id; u8 pad[0xC]; } use;
+    struct { s32 x; s32 y; } pts[25];
+    s32 speed[25];
+    s32 pos[25];
+    u8 state[25];
+    u16 zero;
+    union { struct { u32 cnt:16; u32 spare:16; } bits; u16 half; u32 word; } bg;
+    s32 ox;
+    s32 oy;
+    u32 count;
+    u32 last;
+    u8 *text;
+    const TextChar *s;
+    u8 *data;
+    u8 *pal;
+    u32 n;
+    u32 i;
+    u32 j;
+    TextChar c;
+    TextChar c2;
+
+    f855_009F8(0x200, 0, 1);
+    f855_009C0(0x1D00, 0, 1);
+    bg.bits.cnt = 0x1E00;
+    f855_00AA8(3, &bg.word);
+    gBgOfs855D4[1] = 0;
+    gBgOfs855D4[0] = 0;
+    gBgOfs855D4[3] = 0;
+    gBgOfs855D4[2] = 0;
+    gBgOfs855D4[5] = 0;
+    gBgOfs855D4[4] = 0;
+    gBgOfs855D4[7] = 0;
+    gBgOfs855D4[6] = 0;
+    f855_0B650(0x47, 0x1E, 0x06000000, 0, 0xF);
+    f855_0CF90();
+    f855_1A664(0, 0x14);
+    f855_003F0();
+    f855_003F0();
+    f855_1A664(0, 0x14);
+    f855_003F0();
+
+    n = 0;
+    for (i = 0; i <= 0x18; i++) {
+        if (gSave855D4->slots[i].type == 8) {
+            if (gSave855D4->counts[gSave855D4->slots[i].id] <= 0x62) {
+                gSave855D4->counts[gSave855D4->slots[i].id]++;
+                gSave855D4->slots[i].type = 0;
+                gSave855D4->slots[i].id = 0;
+                n++;
+            }
+        }
+    }
+    f855_65158(spriteA, RES_ID(0x500AF), 1, -1, 0);
+    for (i = 0; i < n; i++) {
+        j = f855_008C8() & 0xFF;
+        pts[i].x = gSin855D4[j + 0x40] * 0xF0 + 0x78;
+        pts[i].y = gSin855D4[j] * 0xF0 + 0x50;
+        pos[i] = 0;
+        speed[i] = (f855_008C8() & 0xF) + 8;
+        state[i] = 0;
+    }
+    f855_1AA34(0x1E);
+    while (f855_1AAE0() == 0) {
+        if (f855_0CDF8() != 0)
+        {
+            f855_0CCB8();
+            f855_0CE54();
+            return;
+        }
+        f855_003F0();
+    }
+    while (!(gKeys855D4 & 1)) {
+        if (f855_0CDF8() != 0)
+        {
+            f855_0CCB8();
+            f855_0CE54();
+            return;
+        }
+        for (i = 0; i < n; i++) {
+            f855_659F4(&ox, pts[i].x, 0x7800, pos[i]);
+            f855_659F4(&oy, pts[i].y, 0x5000, pos[i]);
+            if (state[i] != 2)
+                f855_65230(spriteA, ox >> 8, oy >> 8, 0, 0x1D);
+            pos[i] += speed[i];
+            if (pos[i] > 0x200 && state[i] == 0) {
+                f855_5865C(0x60);
+                state[i] = 1;
+            }
+            if (pos[i] > 0x3FF) {
+                pos[i] = 0x400;
+                speed[i] = 0;
+                state[i] = 2;
+            }
+        }
+        f855_003F0();
+        if (gKeys855D4 & 2)
+            goto exit;
+    }
+    f855_5865C(0x177);
+    f855_1AA8C(0x3C);
+    /* item is scoped to the shop loops: its later pseudo number puts the GCSE
+       temps for item+0xD4/+0xD6 before the winBuf.def address (ROM slot order). */
+    {
+    const struct Item855D4 *item;
+
+    while (f855_1AAE0() == 0) {
+        for (i = 0; i < n; i++) {
+            f855_659F4(&ox, pts[i].x, 0x7800, pos[i]);
+            f855_659F4(&oy, pts[i].y, 0x5000, pos[i]);
+            if (state[i] == 0)
+                f855_65230(spriteA, ox >> 8, oy >> 8, 0, 0x1D);
+            pos[i] += speed[i];
+            if (pos[i] > 0x3FF) {
+                pos[i] = 0x400;
+                if (state[i] == 0) {
+                    f855_5865C(0x60);
+                    state[i] = 1;
+                    speed[i] = 0;
+                }
+            }
+        }
+        f855_003F0();
+    }
+    f855_020F4();
+    f855_0B7DC(0x2E, 0x1A, 0x06000000, 0, 1);
+    f855_0B650(0x30, 0x1B, 0x06000000, 0, 1);
+    f855_0B650(0x2F, 0x1E, 0x06000000, 0, 1);
+    f855_0B650(0x31, 0x1F, 0x06000000, 0, 2);
+    f855_0B650(0x49, 0x1D, 0x06000000, 0, 0xF);
+    pal = f855_07290(0x7000B);
+    f855_00AF0(0xF, pal + 0x1E0, 1);
+    f855_65158(gShop855D4->sprite, 0x50006, 0, -1, 0);
+    f855_009F8(0x200, 0, 1);
+    f855_009C0(0x1F00, 0, 1);
+    bg.bits.cnt = 0x5A01;
+    f855_00AA8(1, &bg.word);
+    bg.bits.cnt = 0x5E01;
+    f855_00AA8(2, &bg.word);
+    bg.bits.cnt = 0x1D03;
+    f855_00AA8(3, &bg.word);
+    gShop855D4->mode = 0;
+    gShop855D4->cat = 0;
+    gShop855D4->cursor = 0;
+    gShop855D4->index = 0;
+    gShop855D4->running = 1;
+    gShop855D4->grid = 0;
+    for (j = 0; j <= 7; j++) {
+        winBuf.slots[j].id = 0xFFFF;
+        zero = 0;
+        f855_CpuSet(&zero, winBuf.slots[j].data, 0x01000018);
+    }
+    for (count = 0; gTab855D4[count][1] != 0x64; count++)
+        last = gTab855D4[count][1];
+    f855_003F0();
+    f855_1A664(0, 0x13);
+    f855_003F0();
+    f855_00C08(0xC, 2);
+    f855_1AA34(0x14);
+
+    while (gShop855D4->running != 0) {
+        s32 r = f855_0CDF8();
+        if (r != 0)
+        {
+            f855_0CCB8();
+            f855_0CE54();
+            return;
+        }
+        if (f855_1AAE0() == 0 || f855_58DB0() != 0) {
+            gKeys855D4 = r;
+            gRep855D4 = r;
+            gKey130C855D4 = r;
+        }
+        if (f855_021A8() != 0)
+            return;
+        switch (gShop855D4->mode) {
+        case 0:
+            if (gRep855D4 & 0x80) {
+                if (gTab855D4[gShop855D4->index + gShop855D4->cursor + 1][1] == gShop855D4->cat) {
+                    gShop855D4->cursor++;
+                    f855_5865C(0xE);
+                }
+            } else if (gRep855D4 & 0x40) {
+                if (gShop855D4->cursor != 0) {
+                    gShop855D4->cursor--;
+                    f855_5865C(0xE);
+                }
+            } else if (gKeys855D4 & 0x100) {
+                f855_5865C(0x177);
+                if (++gShop855D4->cat > last)
+                    gShop855D4->cat = 0;
+                for (i = 0; gTab855D4[i][1] != gShop855D4->cat; i++)
+                    ;
+                gShop855D4->index = i;
+                f855_1A664(0, 0x13);
+                gShop855D4->cursor = 0;
+            } else if (gKeys855D4 & 0x200) {
+                f855_5865C(0x177);
+                if (--gShop855D4->cat < 0)
+                    gShop855D4->cat = last;
+                for (i = 0; gTab855D4[i][1] != gShop855D4->cat; i++)
+                    ;
+                gShop855D4->index = i;
+                f855_1A664(0, 0x13);
+                gShop855D4->cursor = 0;
+            } else if (gKeys855D4 & 1) {
+                f855_5865C(0xF);
+                gShop855D4->index += gShop855D4->cursor;
+                gShop855D4->shown = gShop855D4->index + 1;
+                gShop855D4->mode = 1;
+                f855_1A664(0, 0x13);
+            } else if (gKeys855D4 & 2) {
+                f855_5865C(0x10);
+                gShop855D4->running = 0;
+            }
+            break;
+        case 1:
+            if (gKeys855D4 & 1) {
+                gShop855D4->mode = 3;
+                f855_5865C(0xF);
+            } else if (gKeys855D4 & 2) {
+                for (i = 0; gTab855D4[i][1] != gShop855D4->cat; i++)
+                    ;
+                gShop855D4->index = i;
+                gShop855D4->mode = 0;
+                f855_1A664(0, 0x13);
+                f855_5865C(0x10);
+            } else if (gRep855D4 & 0x20) {
+                if (--gShop855D4->index < 0)
+                    gShop855D4->index = 0;
+                f855_5865C(0x177);
+            } else if (gRep855D4 & 0x10) {
+                if (++gShop855D4->index >= count)
+                    gShop855D4->index = count - 1;
+                f855_5865C(0x177);
+            } else if (gKeys855D4 & 0x177) {
+                gShop855D4->index += 10;
+                if (gShop855D4->index >= count)
+                    gShop855D4->index = count - 1;
+                f855_5865C(0x177);
+            } else if (gKeys855D4 & 0x200) {
+                gShop855D4->index -= 10;
+                if (gShop855D4->index < 0)
+                    gShop855D4->index = 0;
+                f855_5865C(0x177);
+            }
+            break;
+        case 3:
+            if (gKeys855D4 & 1) {
+                if (gShop855D4->grid == 0xD
+                    && gSave855D4->counts[gTab855D4[gShop855D4->index][0]] != 0) {
+                    use.type = 8;
+                    use.id = gTab855D4[gShop855D4->index][0];
+                    if (f855_5AB20(&use) != 0) {
+                        s32 k;
+                        gSave855D4->counts[gTab855D4[gShop855D4->index][0]]--;
+                        k = gShop855D4->index;
+                        gShop855D4->shown = k + 1;
+                        if (gSave855D4->counts[gTab855D4[k][0]] == 0)
+                            gShop855D4->mode = 1;
+                        f855_5865C(0x26);
+                    } else {
+                        f855_5865C(0x61);
+                    }
+                }
+            } else if (gKeys855D4 & 2) {
+                gShop855D4->shown = gShop855D4->index + 1;
+                gShop855D4->mode = 1;
+                f855_5865C(0xE);
+            } else if (gRep855D4 & 0x20) {
+                gShop855D4->grid &= ~1;
+                f855_5865C(0xE);
+            } else if (gRep855D4 & 0x10) {
+                gShop855D4->grid |= 1;
+                f855_5865C(0xE);
+            } else if (gRep855D4 & 0x40) {
+                if (gShop855D4->grid > 1) {
+                    gShop855D4->grid -= 2;
+                    f855_5865C(0xE);
+                }
+            } else if (gRep855D4 & 0x80) {
+                if (gShop855D4->grid <= 0xB) {
+                    gShop855D4->grid += 2;
+                    f855_5865C(0xE);
+                }
+            }
+            break;
+        }
+
+        switch (gShop855D4->mode) {
+        case 0:
+            gBgOfs855D4[2] = 0;
+            gBgOfs855D4[3] = 0;
+            gBgOfs855D4[4] = 0;
+            gBgOfs855D4[5] = 0;
+            for (i = 0; gTab855D4[gShop855D4->index + i][1] == gShop855D4->cat; i++) {
+                if (gSave855D4->counts[gTab855D4[gShop855D4->index + i][0]] != 0) {
+                    data = f855_07290(gTab855D4[gShop855D4->index + i][0] | 0x120000);
+                    if (f855_0CE30() != 0)
+                        s = gItemsB855D4[*(u16 *)(data + 0x176)].names[gLang855D4];
+                    else
+                        s = gItemsA855D4[*(u16 *)(data + 0x176)].names[gLang855D4];
+                } else {
+                    s = gNoItem855D4.names[gLang855D4];
+                }
+                j = 0;
+                c = *s;
+                while (c != 0) {
+                    name[j] = c;
+                    j++;
+                    s++;
+                    c = *s;
+                }
+                name[j] = TEXT_CTRL(0xFD);
+                f855_1A3D0((u8 *)name, 5, i * 2 + 2);
+            }
+            gShop855D4->tx = 0x20;
+            gShop855D4->ty = gShop855D4->cursor * 16 + 0x18;
+            f855_65230(gShop855D4->sprite, gShop855D4->x, gShop855D4->y, 0x15, 0);
+            gShop855D4->shown = 0x64;
+            {
+                s32 t = gShop855D4->cursor + 1;
+                f855_5FB7C(0xE, 0x13, gShop855D4->index + t, 0);
+            }
+            f855_5FB7C(0x12, 0x13, count, 0);
+            break;
+        case 3:
+            {
+                u32 g = gShop855D4->grid;
+                gShop855D4->tx = (g & 1) * 0x48 + 0x74;
+                gShop855D4->ty = (g >> 1) * 8 + 0x24;
+            }
+        case 1:
+            gBgOfs855D4[4] = 0x100;
+            gBgOfs855D4[5] = 0;
+            gBgOfs855D4[2] = 0x100;
+            gBgOfs855D4[3] = 0;
+            if (gShop855D4->shown != gShop855D4->index) {
+                if (gSave855D4->counts[gTab855D4[gShop855D4->index][0]] != 0) {
+                    data = f855_07290(gTab855D4[gShop855D4->index][0] | 0x120000);
+                    if (f855_0CE30() != 0)
+                        item = &gItemsB855D4[*(u16 *)(data + 0x176)];
+                    else
+                        item = &gItemsA855D4[*(u16 *)(data + 0x176)];
+                } else {
+                    item = &gNoItem855D4;
+                }
+                f855_memcpy(winBuf.item, item, sizeof(struct Item855D4));
+                s = item->names[gLang855D4];
+                j = 0;
+                c2 = *s;
+                while (c2 != 0) {
+                    name[j] = c2;
+                    j++;
+                    s++;
+                    c2 = *s;
+                }
+                name[j] = TEXT_CTRL(0xFD);
+                data = f855_07290(gTab855D4[gShop855D4->index][0] | 0x120000);
+                text = f855_07290(*(u16 *)(data + 0x17A) | 0x140000);
+                s = (TextChar *)(text + TEXT_HEADER);
+                i = 0;
+                j = 0;
+                while (*s != TEXT_CTRL(0xFD)) {
+                    if (*s == TEXT_CTRL(0xFF)) {
+                        desc[i][j] = TEXT_CTRL(0xFD);
+                        i++;
+                        j = 0;
+                    } else {
+                        desc[i][j] = *s;
+                        j++;
+                    }
+                    s++;
+                }
+                desc[i][j] = TEXT_CTRL(0xFD);
+                f855_1C8F0(&winBuf);
+                f855_5FB7C(0x14, 4, winBuf.atk, 0);
+                f855_5FB7C(0x14, 5, winBuf.def, 0);
+                f855_5FB7C(0x14, 6, item->unk8, 0);
+                f855_5FB7C(0x14, 7, item->unk0, 0);
+                f855_5FB7C(0x14, 8, item->unk2, 0);
+                f855_5FB7C(0x14, 9, item->unk4, 0);
+                f855_5FB7C(0x14, 0xA, item->unk6, 0);
+                f855_5FB7C(0x1B, 4, item->unk14, 0);
+                f855_5FB7C(0x1B, 5, item->unk16, 0);
+                f855_5FB7C(0x1B, 6, item->unk18, 0);
+                f855_5FB7C(0x1B, 7, item->unk1A, 0);
+                f855_5FB7C(0x1B, 8, item->unk1C, 0);
+                f855_5FB7C(0x1B, 9, item->unk1E, 0);
+                gShop855D4->shown = gShop855D4->index;
+                f855_65158(&spriteB, gAnim855D4[item->unkD4 + 0xA][0], 4, -1, 0);
+                spriteB.unk1C = 4;
+                f855_00AF0(0x14, (void *)(spriteB.unkC + (item->unkD6 << 5)), 1);
+                f855_5FB7C(0xE, 0x13, gShop855D4->index + 1, 0);
+                f855_5FB7C(0x12, 0x13, count, 0);
+                f855_5FB7C(0x1B, 0xB, gSave855D4->counts[gTab855D4[gShop855D4->index][0]], 0);
+            }
+            f855_5FB7C(0x11, 0xC, item->unk6 * 3, 0);
+            f855_5FB7C(0x11, 0xD, item->unk4 * 2, 0);
+            f855_5FB7C(9, 0xD, item->unk10, 0);
+            if (item->unk22 != 0) {
+                switch (item->unk22) {
+                case 1:
+                    text = f855_07290(0x140541);
+                    break;
+                case 2:
+                    text = f855_07290(0x140540);
+                    break;
+                }
+                s = (TextChar *)(text + TEXT_HEADER);
+                if (gSave855D4->counts[gTab855D4[gShop855D4->index][0]] != 0)
+                    f855_1A3D0((u8 *)s, 0x12, 0xC);
+            }
+            f855_1A3D0((u8 *)name, 0x10 - (f855_1A638((u8 *)name) >> 1), 1);
+            f855_659BC(gShop855D4->sprite, 0xBC, 0x55, 0x25, 0, 1);
+            if (gShop855D4->mode == 3) {
+                if (gShop855D4->grid == 0xD)
+                    f855_65230(gShop855D4->sprite, gShop855D4->x, gShop855D4->y + 8, 0xB, 0);
+                else
+                    f855_65230(gShop855D4->sprite, gShop855D4->x, gShop855D4->y, 0xB, 0);
+                if (gShop855D4->grid <= 0xC) {
+                    f855_1A664(0xF, 4);
+                    text = f855_07290(gGridText855D4[gShop855D4->grid] | 0x140000);
+                    f855_1A3D0(text + TEXT_HEADER, 2, 0xF);
+                } else {
+                    f855_1A664(0xF, 4);
+                    text = f855_07290(0x140542);
+                    s = (TextChar *)(text + TEXT_HEADER);
+                    i = 0;
+                    j = 0;
+                    while (*s != TEXT_CTRL(0xFD)) {
+                        if (*s == TEXT_CTRL(0xFF)) {
+                            desc[i][j] = TEXT_CTRL(0xFD);
+                            i++;
+                            j = 0;
+                        } else {
+                            desc[i][j] = *s;
+                            j++;
+                        }
+                        s++;
+                    }
+                    desc[i][j] = TEXT_CTRL(0xFD);
+                    f855_1A3D0((u8 *)desc[0], 2, 0xF);
+                    f855_1A3D0((u8 *)desc[1], 2, 0x11);
+                }
+            } else if (gSave855D4->counts[gTab855D4[gShop855D4->index][0]] != 0) {
+                f855_1A3D0((u8 *)desc[0], 2, 0xF);
+                f855_1A3D0((u8 *)desc[1], 2, 0x11);
+            } else {
+                f855_1A664(0xF, 4);
+            }
+            {
+                if (gSave855D4->counts[gTab855D4[gShop855D4->index][0]] != 0) {
+                    switch (gTab855D4[gShop855D4->index][0]) {
+                    case 0x75:
+                    case 0x76:
+                    case 0x77:
+                        f855_659BC(&spriteB, 0x34, 0x48, 0, 0, 3);
+                        break;
+                    case 0x66:
+                    case 0x67:
+                    case 0x68:
+                        f855_659BC(&spriteB, 0x34, 0x5C, 0, 0, 3);
+                        break;
+                    case 0x90:
+                        f855_659BC(&spriteB, 0x34, 0x59, 0, 0, 3);
+                        break;
+                    case 0x84:
+                    case 0x85:
+                    case 0x86:
+                        f855_659BC(&spriteB, 0x34, 0x56, 0, 0, 3);
+                        break;
+                    default:
+                        switch (item->unk45) {
+                        case 0:
+                            f855_659BC(&spriteB, 0x34, 0x50, 0, 0, 3);
+                            break;
+                        case 1:
+                            f855_659BC(&spriteB, 0x34, 0x56, 0, 0, 3);
+                            break;
+                        case 2:
+                            f855_659BC(&spriteB, 0x34, 0x5C, 0, 0, 3);
+                            break;
+                        }
+                        break;
+                    }
+                }
+            }
+            break;
+        }
+        gShop855D4->x += (gShop855D4->tx - gShop855D4->x) / 2;
+        gShop855D4->y += (gShop855D4->ty - gShop855D4->y) / 2;
+        f855_003F0();
+    }
+    }
+exit:
+    f855_1ABE8(6);
+    while (f855_1AAE0() == 0)
+        f855_003F0();
+    f855_57624(0x1E);
+    pal = f855_07290(0x70003);
+    f855_00AF0(0xF, pal + 0x1E0, 1);
+    f855_1A664(0, 0x14);
+    f855_0CFA4();
+    f855_00420(0x11201100);
+#else
     u8 name[0x20];
     u8 desc[5][0x20];
     u8 pad_c8[8];
@@ -10368,6 +10883,7 @@ exit:
     f855_1A664(0, 0x14);
     f855_0CFA4();
     f855_00420(0x11201100);
+#endif
 }
 /* [FreeMonsterCardCatalogManager] No arguments or meaningful return. Frees current pointer global0x03006478
  * then clears it; no null check, pointee-zeroing, nested cleanup or task cancellation.0x080867F8 registers it
