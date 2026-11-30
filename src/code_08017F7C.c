@@ -963,7 +963,7 @@ u16 value;
     flags = (u32 *)&gUnk_030056FC;
     one = 1;
     active = *flags;
-    for (; i <= 4; i++, entry += 0x2E0) {
+    for (; i <= 4; i++, entry += ENEMY_SIZE) {
         if ((active & (one << i)) && *(u16 *)(entry + 2) == value) return 1;
     }
     return 0;
