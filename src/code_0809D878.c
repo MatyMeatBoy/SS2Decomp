@@ -1986,7 +1986,7 @@ void sub_080A099C(void)
         sub_080003F0();
     }
 }
-struct SubA0B44 { u8 pad0[0xD6]; u16 paletteOffset; };
+struct SubA0B44 { u8 pad0[ENEMY_DATA_FIELD(0xD6)]; u16 paletteOffset; };
 struct ActorA0B44 {
     u16 id; u8 pad2[10]; u16 state; u8 padE[6];
     s32 x, y; u8 pad1C[0x34]; u32 serial;
@@ -2024,7 +2024,9 @@ void sub_080A0B44(void)
     u16 frame1, tick1, frame2, tick2;
     s16 screenX, screenY;
     s32 velocity[2];
+#ifndef REGION_USA
     register struct ActorA0B44 **ref asm("sl");
+#endif
     struct SubA0B44 *sub;
     struct PlayerA0B44 *target;
     VecA0B44 pos;
@@ -2045,8 +2047,12 @@ void sub_080A0B44(void)
     s32 distance;
     u32 serial;
 
+#ifdef REGION_USA
+    sub = &actorA0B44->sub;
+#else
     ref = &actorA0B44;
     sub = &(*ref)->sub;
+#endif
     initA0B44(&sprite1, 0x5000A, variantA0B44, -1, 1);
     initA0B44(&sprite2, 0x5000A, variantA0B44, -1, 1);
     sprite1.payload[0] = variantA0B44;
@@ -2108,12 +2114,22 @@ void sub_080A0B44(void)
             animA0B44(&sprite2, anim, &frame2, &tick2, animArg);
         if (sub_0800CCCC() == 0 && sub_0800CD8C() == 0 && sub_0800CD34() == 0 &&
             (zero = sub_0800CC98()) == 0) {
+#ifndef REGION_USA
             palette = &sub->paletteOffset;
+#endif
             if (state == 0 || state == 1) {
+#ifdef REGION_USA
+                sub_08000AF0(variantA0B44 + 16, sprite1.palette + (sub->paletteOffset << 5), 1);
+#else
                 sub_08000AF0(variantA0B44 + 16, sprite1.palette + (*palette << 5), 1);
+#endif
                 {
+#ifdef REGION_USA
+                    struct ActorA0B44 *a = actorA0B44;
+#else
                     register struct ActorA0B44 **r asm("r2") = ref;
                     struct ActorA0B44 *a = *r;
+#endif
                     screenA0B44((s32)((u32)a->x << 8) >> 16, (s32)((u32)a->y << 8) >> 16, &screenX,
                                 &screenY, zero, zero);
                 }
@@ -2131,12 +2147,20 @@ void sub_080A0B44(void)
                 }
                 object->y = screenY;
                 {
+#ifdef REGION_USA
+                    struct ActorA0B44 *a = actorA0B44;
+#else
                     struct ActorA0B44 *a = *ref;
+#endif
                     pos.x = a->x + 0x1000;
                     pos.y = a->y - 0x3000;
                 }
             }
+#ifdef REGION_USA
+            sub_08000AF0(variantA0B44 + 16, sprite2.palette + (sub->paletteOffset << 5), 1);
+#else
             sub_08000AF0(variantA0B44 + 16, sprite2.palette + (*palette << 5), 1);
+#endif
             screenA0B44((s32)((u32)pos.x << 8) >> 16, (s32)((u32)pos.y << 8) >> 16, &screenX,
                         &screenY, zero, zero);
             object = drawA0B44(screenX, 0x9F, anim, frame2, 1, sprite2.payload, sprite2.data,
@@ -2180,18 +2204,26 @@ void sub_080A0B44(void)
             u32 seenByteOffset;
             ((struct PlayerA0B44 *)playerBase)[motionPlayer].motion = 0xFFFE;
             player = sub_080020F4();
+#ifdef REGION_USA
+            actor = actorA0B44;
+#else
             actor = *ref;
+#endif
             seenByteOffset = actor->id << 2;
             seenByteOffset += player * PLAYER_SIZE;
             
-            playerBase += 0xE4;
+            playerBase += PLAYER_FIELD(0xE4);
             *(u32 *)(seenByteOffset + (u32)playerBase) = actor->serial++;
         }
+#ifdef REGION_USA
+        hit = 1;
+#else
         {
             register u32 hitOne asm("r2") = 1;
             asm("" : "+r"(hitOne));
             hit = hitOne;
         }
+#endif
     next:
         sub_080003F0();
         lastRunning = running;
