@@ -1366,6 +1366,9 @@ void sub_08069C44(struct Z069A *arg) {
         }
         x+=z069Sin[((s16)angle)+0x40]*2;
         y+=z069Sin[((s16)angle)]*2;
+#ifdef REGION_USA
+        asm("" : : "r"(x), "r"(y));
+#endif
         z069Coords((s16)(x>>8),(s16)(y>>8),&dx,&dy,0x30,t);
         shade=sub_0800BC44(x>>8,y>>8,0);
         {
