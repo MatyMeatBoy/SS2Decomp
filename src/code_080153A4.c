@@ -1614,12 +1614,6 @@ struct AI16F28 {
     struct Roll16F28 tables[11][3]; /* 0x254 */
     u8 pad2D8[ENEMY_SIZE - ENEMY_FIELD(0x2D8)];
 };
-/* USA indexes enemy slots by multiplying (ENEMY_SIZE no longer strength-reduced); EU walks an offset. */
-#ifdef REGION_USA
-#define OBJ16F28_AT(objsp, i, off) ((i) * ENEMY_SIZE + (u32)*(objsp))
-#else
-#define OBJ16F28_AT(objsp, i, off) ((u8 *)*(objsp) + (off))
-#endif
 struct Obj16F28 {
     u16 id;
     u16 f2;
@@ -1703,6 +1697,31 @@ end:
     return res;
 }
 
+#ifdef REGION_USA
+/* Same roll with a real loop: the first test is duplicated in front of it. */
+static inline u8 rollw16F28(struct Roll16F28 *t)
+{
+    u32 i;
+    register u32 r asm("r2");
+    u8 sum;
+    u8 res;
+    r = (u8)(sub_080008C8() % 100U);
+    res = 0xFF;
+    i = 0;
+    sum = t->chance;
+    while (r >= sum) {
+        i++;
+        t++;
+        if (i > 2)
+            goto end;
+        sum += t->chance;
+    }
+    res = t->result;
+end:
+    return res;
+}
+#endif
+
 struct Vec16F28 { s32 x, y; };
 #define TGT(o) (((u8 *)(o))[0x1FC])
 
@@ -1740,6 +1759,7 @@ static inline void seek16F28(struct Obj16F28 *self, u16 *range, u32 tx, u32 ty)
  * unchecked. Counter uses ++f8A > 900; zero-start expiry is the 901st update. */
 void sub_08016F28(struct Obj16F28 *self)
 {
+#ifdef REGION_USA
     u8 act;
     s32 dist;
     u32 active;
@@ -1790,25 +1810,35 @@ void sub_08016F28(struct Obj16F28 *self)
                         u32 i;
                         u32 off;
                         u32 r;
-                        struct Obj16F28 **objsp = &objs16F28;
-                        tx = -1;
-                        for (i = 0, off = 0; i <= 4; off += ENEMY_SIZE, i++) {
+                        struct Obj16F28 **objsp;
+                        u32 bi;
+                        bi = -1;
+                        i = 0;
+                        asm("" : "=r"(objsp) : "0"(&objs16F28));
+                        nearLoop:
+                        {
                             struct Obj16F28 *o;
-                            if ((used16F28 & (1 << i)) && (o = (struct Obj16F28 *)OBJ16F28_AT(objsp, i, off)) != self) {
+                            u32 m = 1 << i;
+ register u32 *up asm("r2") = &used16F28;
+ if ((*up & m) && (o = (struct Obj16F28 *)((u8 *)*objsp + i * ENEMY_SIZE)) != self) {
                                 s32 dx = (o->x - self->x) >> 8;
                                 s32 dy = (o->y - self->y) >> 8;
                                 u16 d = Sqrt(dx * dx + dy * dy);
                                 if (bestD > d) {
                                     bestD = d;
-                                    tx = i;
+                                    bi = i;
                                 }
                             }
                         }
-                        if (tx == -1)
+                        i++;
+                        if (i <= 4) goto nearLoop;
+                        asm("" : : "r"(bestD), "r"(bestD), "r"(bi));
+                        if (bi == -1)
                             r = 0xFF;
                         else {
+                            asm("" : : "r"(dp));
                             *dp = bestD;
-                            r = tx;
+                            r = bi;
                         }
                         { u8 *p = &TGT(self); r <<= 4; *p = (*p & 0xF) | r; }
                     }
@@ -1823,9 +1853,9 @@ void sub_08016F28(struct Obj16F28 *self)
                         diff = lead16F28->f20 - ai->f10;
                     if (ai->f4E < diff) {
                         if (dist < ai->near48)
-                            act = roll16F28(ai->tables[8]);
+                            act = rollw16F28(ai->tables[8]);
                         else if (dist < ai->mid4A)
-                            act = roll16F28(ai->tables[9]);
+                            act = rollw16F28(ai->tables[9]);
                         else
                             act = roll16F28(ai->tables[10]);
                     }
@@ -1833,19 +1863,67 @@ void sub_08016F28(struct Obj16F28 *self)
                         u16 pct = self->hp * 100 / self->maxhp;
                         if (ai->hp4C > pct) {
                             if (dist < ai->near48)
-                                act = roll16F28(ai->tables[5]);
+                                act = rollw16F28(ai->tables[5]);
                             else if (dist < ai->mid4A)
-                                act = roll16F28(ai->tables[6]);
+                                act = rollw16F28(ai->tables[6]);
                             else
                                 act = roll16F28(ai->tables[7]);
                         }
                         if (act == 0xFF) {
-                            if (dist <= ai->near48)
-                                act = roll16F28(ai->tables[2]);
-                            else if (dist <= ai->mid4A)
-                                act = roll16F28(ai->tables[3]);
-                            else
-                                act = roll16F28(ai->tables[4]);
+                            struct Roll16F28 *t;
+                            register u32 r asm("r2");
+                            u32 n;
+                            u8 sum;
+                            u8 res;
+                            if (dist <= ai->near48) {
+                                t = ai->tables[2];
+                                r = (u8)(sub_080008C8() % 100U);
+                                res = 0xFF;
+                                n = 0;
+                                sum = t->chance;
+                                while (r >= sum) {
+                                    n++;
+                                    t++;
+                                    if (n > 2)
+                                        goto rolled;
+                                    sum += t->chance;
+                                }
+                            setAct:
+                                res = t->result;
+                            } else if (dist <= ai->mid4A) {
+                                t = ai->tables[3];
+                                r = (u8)(sub_080008C8() % 100U);
+                                res = 0xFF;
+                                n = 0;
+                                sum = t->chance;
+                                while (r >= sum) {
+                                    n++;
+                                    t++;
+                                    if (n > 2)
+                                        goto rolled;
+                                    sum += t->chance;
+                                }
+                                goto setAct;
+                            } else {
+                                t = ai->tables[4];
+                                r = (u8)(sub_080008C8() % 100U);
+                                res = 0xFF;
+                                n = 0;
+                                sum = t->chance;
+                                goto test4;
+                            loop4:
+                                n++;
+                                t++;
+                                if (n > 2)
+                                    goto rolled;
+                                sum += t->chance;
+                            test4:
+                                if (r >= sum)
+                                    goto loop4;
+                                goto setAct;
+                            }
+                        rolled:
+                            act = res;
                         }
                     }
                 } else {
@@ -1853,6 +1931,7 @@ void sub_08016F28(struct Obj16F28 *self)
                     TGT(self) &= 0xF;
                 }
             }
+            asm("" : : "r"(act));
             if (act == 0xD && self->f74 < ai->f20 && self->action != 0xFF)
                 act = self->action;
             if (act != 0xFF) {
@@ -1884,7 +1963,7 @@ void sub_08016F28(struct Obj16F28 *self)
                         objsp = &objs16F28;
                         for (off = 0; i <= 4; off += ENEMY_SIZE, i++) {
                             if (self->id != i && (*usedp & (1 << i))) {
-                                e = (struct Obj16F28 *)OBJ16F28_AT(objsp, i, off);
+                                e = (struct Obj16F28 *)((u8 *)*objsp + i * ENEMY_SIZE);
                                 if (self->dir == e->dir) {
                                     self->dir++;
                                     if (self->dir > 15)
@@ -2060,6 +2139,328 @@ void sub_08016F28(struct Obj16F28 *self)
             self->flags |= 1;
         break;
     }
+#else
+    u8 act;
+    s32 dist;
+    u32 active;
+    u32 dir;
+    struct Obj16F28 *e;
+    u32 tx, ty;
+    struct AI16F28 *ai;
+
+    ai = &self->ai;
+    act = 0xFF;
+
+    if (self->flags & 2) {
+        if (++self->f8A > 900) {
+            self->flags &= ~2;
+            gs16F28->fC = 0;
+            self->f8A = 0;
+        }
+    }
+    {
+        u32 r = sub_08002204();
+        active = (-r | r) >> 31;
+    }
+    if (active) {
+        if (self->state == 10 && self->f6E != 0) {
+            act = roll16F28(ai->tables[0]);
+            self->flags |= 1;
+        }
+        if (self->action == 0xE) {
+            if (self->phase > 1 && act == 0xFF && self->f74 == 1) {
+                act = roll16F28(ai->tables[1]);
+                self->flags |= 1;
+            }
+        } else if (act == 0xFF && self->f74 == 1) {
+            act = roll16F28(ai->tables[1]);
+            self->flags |= 1;
+        }
+        if (self->f62 == 10)
+            self->flags &= ~1;
+    }
+    if (self->flags & 1) {
+        if (active) {
+            if (act == 0xFF) {
+                dist = 0xF0;
+                if (self->flags & 2) {
+                    {
+                        s32 *dp = &dist;
+                        s32 bestD = 0xFFFF;
+                        u32 i;
+                        u32 off;
+                        u32 r;
+                        struct Obj16F28 **objsp = &objs16F28;
+                        tx = -1;
+                        for (i = 0, off = 0; i <= 4; off += ENEMY_SIZE, i++) {
+                            struct Obj16F28 *o;
+                            if ((used16F28 & (1 << i)) && (o = (struct Obj16F28 *)((u8 *)*(objsp) + (off))) != self) {
+                                s32 dx = (o->x - self->x) >> 8;
+                                s32 dy = (o->y - self->y) >> 8;
+                                u16 d = Sqrt(dx * dx + dy * dy);
+                                if (bestD > d) {
+                                    bestD = d;
+                                    tx = i;
+                                }
+                            }
+                        }
+                        if (tx == -1)
+                            r = 0xFF;
+                        else {
+                            *dp = bestD;
+                            r = tx;
+                        }
+                        { u8 *p = &TGT(self); r <<= 4; *p = (*p & 0xF) | r; }
+                    }
+                } else {
+                    self->thi = nearest16F28(self, &dist);
+                }
+                if (self->thi <= 9) {
+                    s32 diff;
+                    if (self->flags & 2)
+                        diff = objs16F28[self->thi].ai.f10 - ai->f10;
+                    else
+                        diff = lead16F28->f20 - ai->f10;
+                    if (ai->f4E < diff) {
+                        if (dist < ai->near48)
+                            act = roll16F28(ai->tables[8]);
+                        else if (dist < ai->mid4A)
+                            act = roll16F28(ai->tables[9]);
+                        else
+                            act = roll16F28(ai->tables[10]);
+                    }
+                    if (act == 0xFF) {
+                        u16 pct = self->hp * 100 / self->maxhp;
+                        if (ai->hp4C > pct) {
+                            if (dist < ai->near48)
+                                act = roll16F28(ai->tables[5]);
+                            else if (dist < ai->mid4A)
+                                act = roll16F28(ai->tables[6]);
+                            else
+                                act = roll16F28(ai->tables[7]);
+                        }
+                        if (act == 0xFF) {
+                            if (dist <= ai->near48)
+                                act = roll16F28(ai->tables[2]);
+                            else if (dist <= ai->mid4A)
+                                act = roll16F28(ai->tables[3]);
+                            else
+                                act = roll16F28(ai->tables[4]);
+                        }
+                    }
+                } else {
+                    act = 1;
+                    TGT(self) &= 0xF;
+                }
+            }
+            if (act == 0xD && self->f74 < ai->f20 && self->action != 0xFF)
+                act = self->action;
+            if (act != 0xFF) {
+                self->flags &= ~1;
+                if (self->action != act) {
+                    self->phase = 0;
+                    self->action = act;
+                    if (self->flags & 2) {
+                        e = &objs16F28[self->thi];
+                        dir = dir16F28(self, e->x >> 8, e->y >> 8);
+                        self->dir = dir;
+                    } else {
+                        struct Plr16F28 *pl;
+                        u32 prod = self->thi * sizeof(struct Plr16F28);
+                        pl = players16F28;
+                        pl = (struct Plr16F28 *)((u8 *)pl + prod);
+                        if ((s32)(*((u8 *)pl->pos + 4) << 26) < 0)
+                            self->flags |= 1;
+                        dir = dir16F28(self, pl->pos->x, pl->pos->y);
+                        self->dir = dir;
+                    }
+                    {
+                        u32 i;
+                        u32 off;
+                        u32 *usedp;
+                        struct Obj16F28 **objsp;
+                        i = 0;
+                        usedp = &used16F28;
+                        objsp = &objs16F28;
+                        for (off = 0; i <= 4; off += ENEMY_SIZE, i++) {
+                            if (self->id != i && (*usedp & (1 << i))) {
+                                e = (struct Obj16F28 *)((u8 *)*(objsp) + (off));
+                                if (self->dir == e->dir) {
+                                    self->dir++;
+                                    if (self->dir > 15)
+                                        self->dir = 0;
+                                }
+                            }
+                        }
+                    }
+                    notify16F28(self->id);
+                }
+            } else {
+                self->action = 0;
+            }
+        }
+        self->phase = 0;
+    }
+    if (self->flags & 2) {
+        e = &objs16F28[self->thi];
+        do { dir = dir16F28(self, e->x >> 8, e->y >> 8); } while (0);
+        tx = (u32)(e->x << 8) >> 16;
+        ty = (u32)(e->y << 8) >> 16;
+    } else {
+        struct Plr16F28 *pl;
+        u32 prod = self->thi * sizeof(struct Plr16F28);
+        pl = players16F28;
+        pl = (struct Plr16F28 *)((u8 *)pl + prod);
+        if ((s32)(*((u8 *)pl->pos + 4) << 26) < 0)
+            self->flags |= 1;
+        do { dir = dir16F28(self, pl->pos->x, pl->pos->y); } while (0);
+        tx = pl->pos->x;
+        ty = pl->pos->y;
+    }
+    switch (self->action) {
+    case 1:
+        self->f6 = 0;
+        self->input = 0;
+        self->f42 = 0;
+        if (!active)
+            break;
+        if (++self->phase > 30)
+            self->flags |= 1;
+        break;
+    case 2:
+        self->f6 = 0;
+        self->input = 0;
+        self->f42 = 0;
+        if (!active)
+            break;
+        if (++self->phase > 60)
+            self->flags |= 1;
+        break;
+    case 3:
+        self->f6 = 0;
+        self->input = 0;
+        self->f42 = 0;
+        if (!active)
+            break;
+        if (++self->phase > 90)
+            self->flags |= 1;
+        break;
+    case 4:
+        follow16F28(self, ai->near48);
+        self->f6 = 0;
+        if (!active)
+            break;
+        if (self->f7A & 0x20)
+            self->input = 0;
+        if (self->input == 0) {
+            self->flags |= 1;
+            self->f8 = dirs16F28[dir];
+        }
+        break;
+    case 5:
+        follow16F28(self, ai->mid4A);
+        self->f6 = 0;
+        if (!active)
+            break;
+        if (self->f7A & 0x20)
+            self->input = 0;
+        if (self->input == 0) {
+            self->flags |= 1;
+            self->f8 = dirs16F28[dir];
+        }
+        break;
+    case 6:
+        seek16F28(self, &ai->near48, tx, ty);
+        if (++self->f44 > 180) {
+            self->f44 = 0;
+            self->input = 0;
+        }
+        self->f6 = 0;
+        if (!active)
+            break;
+        if (self->f7A & 0x20)
+            self->input = 0;
+        if (self->input == 0) {
+            self->flags |= 1;
+            self->f8 = dirs16F28[dir];
+        }
+        break;
+    case 7:
+        seek16F28(self, &ai->mid4A, tx, ty);
+        if (++self->f44 > 180) {
+            self->f44 = 0;
+            self->input = 0;
+        }
+        self->f6 = 0;
+        if (!active)
+            break;
+        if (self->f7A & 0x20)
+            self->input = 0;
+        if (self->input == 0) {
+            self->flags |= 1;
+            self->f8 = dirs16F28[dir];
+        }
+        break;
+    case 8: case 9: case 10: case 11: case 12:
+    case 15: case 16: case 17:
+    case 22: case 23: case 24: case 25: case 26: case 27: case 28: case 29: case 30:
+        break;
+    case 13:
+        self->f8 = dirs16F28[dir];
+        self->f6 = 1;
+        self->input = 1;
+        self->f42 = 0;
+        if (!active)
+            break;
+        if (self->f74 > self->ai.f20)
+            self->flags |= 1;
+        break;
+    case 14:
+        self->f6 = 1;
+        self->input = 1;
+        self->f42 = 0;
+        if (!active)
+            break;
+        switch (self->phase) {
+        case 0:
+            self->f8 = dirs16F28[dir];
+            if (self->f74 > self->ai.f20)
+                self->phase++;
+            break;
+        case 1:
+            if (self->state == 0)
+                self->phase = 2;
+            break;
+        case 2:
+            self->flags |= 1;
+            break;
+        }
+        break;
+    case 18: case 19: case 20: case 21:
+        self->f8 = dirs16F28[dir];
+        self->f6 = 2;
+        self->input = 2;
+        self->f42 = 0;
+        if (!active)
+            break;
+        if (self->f74 > self->ai.f20)
+            self->flags |= 1;
+        break;
+    case 31: case 32: case 33: case 34: case 35: case 36: case 37: case 38: case 39: case 40: case 41: case 42: case 43: case 44: case 45: case 46: case 47: case 48: case 49: case 50: case 51: case 52: case 53: case 54: case 55: case 56: case 57: case 58: case 59: case 60: case 61: case 62: case 63: case 64: case 65: case 66: case 67: case 68: case 69: case 70: case 71: case 72: case 73: case 74: case 75: case 76: case 77: case 78: case 79: case 80: case 81: case 82: case 83: case 84: case 85: case 86: case 87: case 88: case 89: case 90: case 91: case 92: case 93: case 94: case 95: case 96: case 97: case 98: case 99: case 100: case 101: case 102: case 103: case 104: case 105: case 106: case 107: case 108: case 109: case 110: case 111: case 112: case 113: case 114:
+        self->f8 = dirs16F28[dir];
+        self->f6 = 2;
+        self->input = 2;
+        if (!active)
+            break;
+        if (self->f74 > self->ai.f20)
+            self->flags |= 1;
+        break;
+    default:
+        if (!(self->f7A & 4))
+            self->flags |= 1;
+        break;
+    }
+#endif
 }
 struct T015CEntity { u16 id; u8 pad2[0xA]; u16 kind; u8 padE[6]; s32 x,y; u8 pad1C[0x5A]; u16 cursor; u8 pad78[2]; u16 flags; u8 pad7C[ENEMY_FIELD(0x210) - 0x7C]; u32 active; u8 pad214[ENEMY_FIELD(0x22E) - ENEMY_FIELD(0x214)]; u8 radius; };
 extern struct T015CEntity *T015CEntities asm("gUnk_030056F4");
