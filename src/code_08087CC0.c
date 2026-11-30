@@ -3284,7 +3284,7 @@ extern struct C0Slot gSlotsC0[] asm("gUnk_03003E28");
 extern u16 gSeatPosC0[][3][3] asm("gUnk_084F0C30");
 extern s32 C0Draw(u32, u32, u32, u32, u32, void *, s32, s32) asm("sub_08007870");
 extern u8 C0Vc(u32) asm("sub_08001108");
-#define C0_CENTER_TEXT(id) do { temp_r4_15 = sub_08007290(id) + 2; sub_0801A3D0(temp_r4_15, (u16)(0xF - ((u32)sub_0801A638(temp_r4_15) >> 1)), 0x12); } while (0)
+#define C0_CENTER_TEXT(id) do { temp_r4_15 = sub_08007290(id) + TEXT_HEADER; sub_0801A3D0(temp_r4_15, (u16)(0xF - ((u32)sub_0801A638(temp_r4_15) >> 1)), 0x12); } while (0)
 /* Clear the per-category counters, then draw every free portrait at its seat. */
 #define C0_DRAW_ALL() \
     for (loopCounterC0 = 0; loopCounterC0 < 5; loopCounterC0++) \
@@ -3376,7 +3376,7 @@ void sub_0808C0C4_v(void) {
     gKeysC0[0xC / 2] = 0;
     sub_0800B974(0x38U, 0x1EU);
     sub_0800B650(0x35, 0x1F, 0x06000000, 0U, 0xF);
-    sub_08065158(&sp18, 0x50067, 9, -1, 0);
+    sub_08065158(&sp18, RES_ID(0x50067), 9, -1, 0);
     sub_080653CC();
     sub_080009F8(0x200, 0, 1);
     sub_080009C0(0x1D00, 0, 1);
@@ -3394,9 +3394,14 @@ void sub_0808C0C4_v(void) {
     sub_08000AA8(3U, bgHalfC0);
     for (loopCounterC0 = 0; loopCounterC0 < sub_08002164(); loopCounterC0++) {
         portraitBaseC0 = ((u8 *)portraitsC0);
+#ifdef REGION_USA
+        temp_r4 = portraitBaseC0 + (0x34 * loopCounterC0);
+#endif
         portraitTableC0 = gPortraitC0;
         playerTableC0 = gPlayersC0;
+#ifndef REGION_USA
         temp_r4 = portraitBaseC0 + (0x34 * loopCounterC0);
+#endif
         temp_r0 = (struct C0Player *)(loopCounterC0 * PLAYER_SIZE + (u32)playerTableC0);
         portraitLookupC0 = temp_r0->unk10 * 4;
         portraitRowC0 = temp_r0->unk64 * 0x58;
@@ -3406,6 +3411,9 @@ void sub_0808C0C4_v(void) {
         sub_08065158(temp_r4, portraitLookupC0, 0, -1, 0);
         temp_r4[0x1C] = (s8) loopCounterC0;
     }
+#ifdef REGION_USA
+    sub_08065158(&sp4C, 0x50002, 0, -1, 0);
+#else
     switch (gUnk_03003470) {
     case 0:
         sub_08065158(&sp4C, 0x50002, 0, 0x80000000, 0);
@@ -3426,6 +3434,7 @@ block_10:
         sub_08065158(&sp4C, 0x5015E, 0, 0x80000000, 0);
         break;
     }
+#endif
     sp160 = 0;
     sub_080003F0();
     sub_080003F0();
@@ -3453,7 +3462,7 @@ loop_15:
     /* Main menu loop: invariants (player table, stride) are hoisted out of it. */
     for (;;) {
         playerStrideC0 = PLAYER_SIZE;
-        selPlayerC0 = (struct C0Player *)(sub_08007290(0x1401F6) + 2);
+        selPlayerC0 = (struct C0Player *)(sub_08007290(0x1401F6) + TEXT_HEADER);
         sub_0801A3D0((u8 *)selPlayerC0, (u16) (0xF - ((u32) sub_0801A638((u8 *)selPlayerC0) >> 1)), 0x12);
         for (loopCounterC0 = 0; loopCounterC0 < 5; loopCounterC0++)
             sp150[loopCounterC0] = 0;
@@ -3465,7 +3474,7 @@ loop_15:
 loop_24BodyC0:
         playerBaseC0 = (u8 *)gPlayersC0;
         {
-            u8 *b148 = playerBaseC0 + 0x148;
+            u8 *b148 = playerBaseC0 + PLAYER_FIELD(0x148);
             temp_r0_2 = (struct C0Item **)(b148 + var_r9);
         }
         temp_r1 = *temp_r0_2;
@@ -3582,7 +3591,7 @@ selectionCheckC0:
         do {
             u32 k;
             u16 *cn;
-            temp_r4_10 = sub_08007290(0x1401F6) + 2;
+            temp_r4_10 = sub_08007290(0x1401F6) + TEXT_HEADER;
             sub_0801A3D0(temp_r4_10, (u16) (0xF - ((u32) sub_0801A638(temp_r4_10) >> 1)), 0x12);
             for (var_r5_2 = 0, k = loopCounterC0 + 1; var_r5_2 < 5; var_r5_2++)
                 sp150[var_r5_2] = 0;
@@ -3605,7 +3614,7 @@ selectionCheckC0:
             u16 *cnt;
             for (var_r5_2 = 0, cnt = sp150, off = 0; var_r5_2 < sub_08002164(); off += PLAYER_SIZE, var_r5_2++) {
                 u8 *base = (u8 *)gPlayersC0;
-                u8 *b148 = base + 0x148;
+                u8 *b148 = base + PLAYER_FIELD(0x148);
                 struct C0Item **pit = (struct C0Item **)(b148 + off);
                 if (((*pit)->unk0 >> 4) == 0) {
                     if (var_r5_2 == sub_080020F4()) {
@@ -3662,6 +3671,13 @@ loop_82:
         goto block_94;
     }
     confirmFlagsC0 = temp_r0_7;
+#ifdef REGION_USA
+    if (confirmFlagsC0 == 1) {
+        if (sp160 == 0) {
+            sub_0805865C(0xF);
+            goto loop_113CheckC0;
+        }
+#else
     switch (confirmFlagsC0) {
     case 1:
         if (sp160 != 0)
@@ -3669,12 +3685,21 @@ loop_82:
         sub_0805865C(0xF);
         goto loop_113CheckC0;
     case 2:
+#endif
         goto block_10;
+#ifdef REGION_USA
+    }
+    if (confirmFlagsC0 == 2) {
+block_10:
+        sub_0805865C(0x10);
+        goto loop_15;
+#else
     default:
         goto block_94;
+#endif
     }
 block_94:
-    temp_r4_15 = sub_08007290(0x1401F7) + 2;
+    temp_r4_15 = sub_08007290(0x1401F7) + TEXT_HEADER;
     sub_0801A3D0(temp_r4_15, (u16) (0xF - ((u32) sub_0801A638(temp_r4_15) >> 1)), 0x12);
     sub_08065370(&sp4C, 4U, (s32)&sp10[1], (s32)&sp14[1], 1);
     sub_08065370(&sp4C, 5U, (s32) &sp10, (s32) &sp14, 1);
