@@ -273,6 +273,258 @@ extern s32 divFF63(s32 *, u32) asm("sub_08000498");
  * independently anchored by original ASM. */
 void sub_0805FFBC(s32 x, s32 y, struct ItemName63 *item, s32 flags)
 {
+#ifdef REGION_USA
+    TextChar buf[30];
+    TextChar numeric[30];
+    s32 value;
+    u8 *res;
+    u8 *suffix;
+    s32 broken;
+    u32 level;
+    u32 grade;
+    s32 cursed;
+    u32 mode;
+    TextChar *name;
+    s32 n;
+    u8 i;
+    u32 k;
+    s16 off;
+
+    if (item == NULL)
+        goto clear;
+    suffix = NULL;
+    broken = 0;
+    level = 0;
+    grade = 0;
+    cursed = 0;
+    mode = flags & 0x7FFFFFFF;
+    switch (item->kind) {
+    case 1:
+        res = resFF63(item->id | 0x100000);
+        name = (TextChar *)(res + gUnk_03003470 * 31 * sizeof(TextChar));
+        broken = 0;
+        level = 0;
+        grade = 0;
+        break;
+    /* Cases 2-5 each load the suffix name themselves (not a shared label):
+       the per-case copies are cross-jumped into one, but each copy's reloads
+       advance the reload-register rotation the way the ROM's do. */
+    case 2:
+    {
+        u8 *r = resFF63(item->id | 0xB0000);
+        name = (TextChar *)(r + gUnk_03003470 * 31 * sizeof(TextChar));
+        broken = item->broken;
+        level = item->level;
+        grade = item->grade;
+        if (grade == 0)
+            grade = *(u16 *)(r + 0x194);
+        if (item->suffix != 0)
+            suffix = resFF63((item->suffix - 1) | 0x130000);
+        break;
+    }
+    case 3:
+        name = (TextChar *)(resFF63(item->id | 0xC0000) + gUnk_03003470 * 31 * sizeof(TextChar));
+        broken = item->broken;
+        level = item->level;
+        grade = item->grade;
+        if (item->suffix != 0)
+            suffix = resFF63((item->suffix - 1) | 0x130000);
+        break;
+    case 4:
+        name = (TextChar *)(resFF63(item->id | 0xD0000) + gUnk_03003470 * 31 * sizeof(TextChar));
+        broken = item->broken;
+        level = item->level;
+        grade = item->grade;
+        if (item->suffix != 0)
+            suffix = resFF63((item->suffix - 1) | 0x130000);
+        break;
+    case 7:
+        name = (TextChar *)(resFF63(item->id | 0x110000) + gUnk_03003470 * 31 * sizeof(TextChar));
+        broken = 0;
+        level = 0;
+        break;
+    case 5:
+    {
+        u8 *r = resFF63(item->id | 0xE0000);
+        name = (TextChar *)(r + gUnk_03003470 * 31 * sizeof(TextChar));
+        broken = item->broken;
+        level = item->level;
+        grade = item->grade;
+        if (*(u32 *)(r + 0x17C) != 0)
+            cursed = 1;
+    }
+        if (item->suffix != 0)
+            suffix = resFF63((item->suffix - 1) | 0x130000);
+        break;
+    case 6:
+        name = (TextChar *)(resFF63(item->id | 0xF0000) + gUnk_03003470 * 31 * sizeof(TextChar));
+        broken = 0;
+        level = 0;
+        grade = 0;
+        break;
+    case 9:
+        name = (TextChar *)(resFF63(item->id | 0x150000) + gUnk_03003470 * 31 * sizeof(TextChar));
+        break;
+    case 10:
+        if (sub_0800CC98() == 0) {
+            u32 *div;
+            TextChar *out;
+            s32 started;
+            register s32 *valuePtr asm("sl");
+            value = *(s32 *)&item->suffix;
+            div = digitDivFF63;
+            out = numeric;
+            started = 0;
+            /* k is the function-scope counter also used as the name index in
+               mode 1; sharing it makes caller-saving unprofitable, so it takes r8. */
+            k = 0;
+            valuePtr = &value;
+            for (; k <= 5; k++, div++) {
+                *out = divFF63(valuePtr, *div) + 0x41;
+                if (started != 0 || *out != 0x41) {
+                    out++;
+                    started = 1;
+                }
+            }
+            out[0] = 7;
+            out[1] = 0;
+            name = numeric;
+        } else {
+            name = (TextChar *)(resFF63(0x160000) + gUnk_03003470 * 31 * sizeof(TextChar));
+        }
+        break;
+    case 8:
+        name = (TextChar *)(resFF63(item->id | 0x120000) + gUnk_03003470 * 31 * sizeof(TextChar));
+        break;
+    default:
+    clear:
+        clearFF63(y, 2);
+        return;
+    }
+
+    switch (mode) {
+    case 0:
+        if (broken != 0) {
+            TextChar *src, *dst;
+            buf[0] = 0x101;
+            n = 0;
+            if (*name != 0) {
+                src = name;
+                dst = buf + 1;
+                do {
+                    *dst++ = *src++;
+                    n++;
+                } while (*src != 0);
+            }
+            buf[n + 1] = TEXT_CTRL(0xFD);
+            break;
+        }
+        if (grade != 0) {
+            if (grade == 7)
+                grade = 6;
+            buf[0] = grade + 0x101;
+            n = 1;
+        } else {
+            n = 0;
+        }
+        if (cursed != 0) {
+            buf[n] = 0x12D;
+            n++;
+        }
+        for (i = 0; name[i] != 0 && i <= 0xF; i++)
+            buf[i + n] = name[i];
+        n += i;
+        i = 0;
+        if (suffix != NULL) {
+            buf[n] = 0x51;
+            n++;
+            if (*(TextChar *)(suffix + ({ u32 o = ((gUnk_03003470 << 5) - gUnk_03003470) * 2; o; })) != 0) {
+                do {
+                    buf[i + n] = *(TextChar *)(suffix + ({ u32 o = ((gUnk_03003470 << 5) - gUnk_03003470) * 2; u32 c = i * 2; c += o; c; }));
+                    i++;
+                } while (*(TextChar *)(suffix + ({ u32 o = ((gUnk_03003470 << 5) - gUnk_03003470) * 2; u32 c = i * 2; c += o; c; })) != 0);
+            }
+        }
+        i = i + n;
+        if (level != 0) {
+            if (level <= 9) {
+                u32 tens;
+                buf[i++] = 0x4C;
+                tens = level / 10;
+                level = level % 10;
+                if (tens != 0)
+                    buf[i++] = tens + 0x41;
+                buf[i++] = level + 0x41;
+            } else {
+                buf[i++] = 0x4C;
+                buf[i++] = level + 0x10C;
+            }
+            buf[i] = TEXT_CTRL(0xFD);
+        }
+        buf[i] = TEXT_CTRL(0xFD);
+        break;
+    case 1:
+        i = 0;
+        if (broken != 0) {
+            buf[0] = 0x101;
+            i = 1;
+        } else if (item->kind == 1) {
+            if (*(u16 *)(res + 0x178) == 1) {
+                u32 v;
+                if (checkFF63() == 0)
+                    v = *(u16 *)(res + 0x17A) * (*(u16 *)(gUnk_030034E0 + SAVE_FIELD(0x48)) << 2);
+                else
+                    v = *(u16 *)(res + 0x17A);
+                for (i = 0; name[i] != TEXT_CTRL(0xFD) && name[i] != 0xEF; i++)
+                    buf[i] = name[i];
+                k = i + 3;
+                if (name[i] != TEXT_CTRL(0xFD)) {
+                    n = v / 100;
+                    v = v % 100;
+                    if (n != 0)
+                        buf[i++] = n + 0xEF;
+                    n = v / 10;
+                    v = v % 10;
+                    buf[i++] = n + 0xEF;
+                    buf[i++] = v + 0xEF;
+                }
+                for (; name[k] != 0; k++, i++)
+                    buf[i] = name[k];
+            } else {
+                while (name[i] != TEXT_CTRL(0xFD)) {
+                    buf[i] = name[i];
+                    i++;
+                }
+            }
+        } else {
+            while (name[i] != 0) {
+                buf[i] = name[i];
+                i++;
+            }
+        }
+        buf[i] = TEXT_CTRL(0xFD);
+        break;
+    case 2:
+        i = 0;
+        if (broken != 0) {
+            buf[0] = 0x101;
+            i = 1;
+        } else {
+            while (name[i] != TEXT_CTRL(0xFD)) {
+                buf[i] = name[i];
+                i++;
+            }
+        }
+        buf[i] = 0;
+        break;
+    }
+    off = 0;
+    if (flags < 0) {
+        n = widthFF63((u8 *)buf) >> 1;
+        off = -n;
+    }
+    textFF63((u8 *)buf, off + x, y);
+#else
     u8 buf[32];
     u8 numeric[32];
     s32 value;
@@ -562,6 +814,7 @@ void sub_0805FFBC(s32 x, s32 y, struct ItemName63 *item, s32 flags)
         off = -n;
     }
     textFF63(buf, off + x, y);
+#endif
 }
 struct HudPlayer63 {
     u8 pad0[PLAYER_FIELD(0x20)];
