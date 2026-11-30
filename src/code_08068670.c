@@ -7152,6 +7152,229 @@ s32 t75Draw(s32, s32, s32, u32, u32, void *, u32, u32) asm("sub_08007870");
  * applies/upgrades kind4 timed slots only on authoritative local target/owner. No targets draws forward
  * fallback. Final owner-done wait precedes flagclear; invalid owner>3 may leave player pointer uninitialized. */
 void sub_08072D5C(struct T75Arg *arg0) {
+#ifdef REGION_USA
+    struct T75Desc desc;
+    u8 targets[8];
+    u8 delays[8];
+    u16 xs[6];
+    u16 ys[6];
+    s16 x, y;
+    struct T75Pl *player;
+    u16 lv;
+    s32 sx, sy;
+    u16 hits, n;
+    u32 myId, owner, bit;
+    struct T75Pl *p;
+    struct T75En *e;
+    struct T75Pos *pos;
+    struct T75Eff *eff;
+    u16 i, count;
+    u32 kind;
+    u32 num;
+    u8 pal;
+    s32 dx;
+    s16 idx;
+    u32 power;
+    char ten;
+
+    asm("");asm("");asm("");asm("");asm("");asm("");asm("");asm("");
+    myId = (u16)sub_080020F4();
+    owner = arg0->owner;
+    bit = arg0->bit;
+    lv = arg0->level;
+    kind = lv;
+    if (owner <= 3)
+        player = &gT75Players[owner];
+    if (myId == owner) {
+        struct T75Pl *me = &gT75Players[sub_080020F4()];
+        power = (u16)(sub_0806898C(arg0->fC, *(s32 *)&arg0->level) - 1);
+        me->hp -= power;
+        if ((s16)me->hp < 0)
+            me->hp = 0;
+    }
+    xs[0] = 0;
+    ys[0] = 0;
+    delays[0] = 0;
+    for (i = 1; i <= 4; i++) {
+        xs[i] = 0;
+        ys[i] = 0;
+        delays[i] = delays[i - 1] + (u8)(sub_080008C8() % 20 + 10);
+    }
+    if (kind != 0)
+        player->ready = 2;
+    if (player->ready <= 1) {
+        do {
+            if (player->state == 10 || !(gGameState->flags & 2)) {
+                gT75Flags[owner] &= ~(1 << bit);
+                return;
+            }
+            sub_080003F0();
+        } while (player->ready <= 1);
+    }
+    sx = (player->pos->h0 >> 4) << 8;
+    sy = (u32)(player->pos->h2 << 20) >> 12;
+    count = 0;
+    n = 0;
+    if (sub_0800CDF8() == 0) {
+        if (arg0->mode <= 3) {
+            num = sub_08002164();
+            for (i = 0; i < num && sub_0800CD8C() == 0; i++) {
+                p = &gT75Players[i];
+                pos = p->pos;
+                if ((u32)(((u8 *)pos)[0] << 28) >> 28 == 0xE || p->team == player->team || p->state == 0xB || p->team == 0)
+                    continue;
+                x = (pos->h0 >> 4) - (sx >> 8);
+                y = ((u32)(pos->h2 << 20) >> 20) - (sy >> 8);
+                dx = x;
+                if (dx < 0) dx = -dx;
+                if (dx >= gT75Ranges[kind].x) continue;
+                dx = y;
+                if (dx < 0) dx = -dx;
+                if (dx >= gT75Ranges[kind].y) continue;
+                if ((u32)((s32)(lv * 2000 - 1000) / (p->w48 + p->s3C)) > sub_080008C8() % 100) {
+                    targets[n++] = i;
+                    count++;
+                }
+            }
+        } else {
+            for (i = 0; i <= 4 && sub_0800CD8C() == 0; i++) {
+                if (((u32)gUnk_030056FC & (1 << i)) == 0)
+                    continue;
+                e = &gT75Enemies[i];
+                if (e->state == 0xB || ((u8 *)e)[0x1DC] == 0)
+                    continue;
+                x = (u32)(e->x - sx) >> 8;
+                y = (u32)((e->y - sy) << 8) >> 16;
+                dx = x;
+                if (dx < 0) dx = -dx;
+                if (dx >= gT75Ranges[kind].x) continue;
+                dx = y;
+                if (dx < 0) dx = -dx;
+                if (dx >= gT75Ranges[kind].y) continue;
+                if ((u32)((s32)(lv * 2000 - 1000) / (e->w214 + e->s208)) > sub_080008C8() % 100) {
+                    targets[n++] = i;
+                    count++;
+                }
+            }
+        }
+    }
+    if ((myId == owner || owner > 3) && sub_0800CCCC() == 0 && sub_0800CD34() == 0)
+        sub_0805865C(0x16B);
+    t75Init(&desc, RES_ID(0x5008D), 8, -1, 0);
+    desc.f1C = 7;
+    desc.f1D = 8;
+    if (count == 0) {
+        idx = (s16)(gT75Dirs[((u8 *)player->pos)[3] >> 4] << 4);
+        sx += gUnk_080B9704[idx + 0x40] * 30;
+        sy += gUnk_080B9704[idx] * 30;
+        hits = 0;
+        do {
+            t75Coords((s16)(sx >> 8), (s16)(sy >> 8), &x, &y, 0x30, 0);
+            pal = sub_0800BC44(sx >> 8, sy >> 8, 0);
+            if (sub_08065370(&desc, 10, (s32)&xs[0], (s32)&ys[0], 0))
+                hits++;
+            if (sub_0800CC98() == 0 && sub_0800CD8C() == 0 && sub_0800CCCC() == 0) {
+                if (!(gUnk_03002344 & 1))
+                    sub_08000AF0(0x17, (void *)desc.fC, 2);
+                t75Draw(x, y, 10, xs[0], pal, &desc.f1C, desc.f8, desc.f0);
+            }
+            sub_080003F0();
+        } while (hits == 0);
+    } else {
+        hits = 0;
+        while (hits < n && (owner != sub_080020F4() || ((u16)(player->state - 0xB) > 1 && sub_0800D11C() == 0))) {
+            if (arg0->mode <= 3) {
+                for (i = 0; i < n; i++) {
+                    u8 *tp = &targets[i];
+                    u8 *d;
+                    p = &gT75Players[*tp];
+                    t75Coords(p->pos->h0 >> 4, (u32)(p->pos->h2 << 20) >> 20, &x, &y, 0x30, 0);
+                    pal = sub_0800BC44(sx >> 8, sy >> 8, 0);
+                    d = &delays[i];
+                    asm("");asm("");asm("");asm("");
+                    if (*d == 0) {
+                        ten = 10; if (sub_08065370(&desc, ten, (s32)&xs[i], (s32)&ys[i], 0)) {
+                            hits++;
+                            *d = 0xF0;
+                            if (myId == *tp) {
+                                eff = t75Find(p, 4, myId);
+                                if (eff != NULL) {
+                                    if (eff->h6 < lv) {
+                                        eff->h6 = lv;
+                                        eff->h0 = (lv + 5) * 30;
+                                        eff->h2 = myId;
+                                        if (sub_0800CCCC() == 0 && sub_0800CD34() == 0)
+                                            sub_0805865C(0x1A);
+                                    }
+                                } else {
+                                    eff = t75Alloc(p, 4);
+                                    if (eff != NULL) {
+                                        eff->h6 = lv;
+                                        eff->h0 = (lv + 5) * 30;
+                                        eff->h2 = myId;
+                                        eff->h4 = 4;
+                                    }
+                                }
+                            }
+                        }
+                        if (sub_0800CC98() == 0 && sub_0800CD8C() == 0 && sub_0800CCCC() == 0) {
+                            if (!(gUnk_03002344 & 1))
+                                sub_08000AF0(0x17, (void *)desc.fC, 2);
+                            t75Draw(x, y, ten, xs[i], pal, &desc.f1C, desc.f8, desc.f0);
+                        }
+                    } else if (*d != 0xF0) {
+                        (*d)--;
+                    }
+                }
+            } else {
+                for (i = 0; i < n; i++) {
+                    u8 *d;
+                    e = &gT75Enemies[targets[i]];
+                    t75Coords((e->x << 8) >> 16, (e->y << 8) >> 16, &x, &y, 0x30, 0);
+                    pal = sub_0800BC44(sx >> 8, sy >> 8, 0);
+                    d = &delays[i];
+                    if (*d == 0) {
+                        ten = 10; if (sub_08065370(&desc, ten, (s32)&xs[i], (s32)&ys[i], 0)) {
+                            hits++;
+                            *d = 0xF0;
+                            if (myId == owner) {
+                                eff = t75FindE(e, 4, owner);
+                                if (eff != NULL) {
+                                    if (eff->h6 < lv) {
+                                        eff->h6 = lv;
+                                        eff->h0 = (lv + 5) * 30;
+                                        eff->h2 = owner;
+                                        if (sub_0800CCCC() == 0 && sub_0800CD34() == 0)
+                                            sub_0805865C(0x1A);
+                                    }
+                                } else {
+                                    eff = t75AllocE(e, 4);
+                                    if (eff != NULL) {
+                                        eff->h6 = lv;
+                                        eff->h0 = (lv + 5) * 30;
+                                        eff->h2 = owner;
+                                        eff->h4 = 4;
+                                    }
+                                }
+                            }
+                        }
+                        if (sub_0800CC98() == 0 && sub_0800CD8C() == 0 && sub_0800CCCC() == 0) {
+                            if (!(gUnk_03002344 & 1))
+                                sub_08000AF0(0x17, (void *)desc.fC, 2);
+                            t75Draw(x, y, ten, xs[i], pal, &desc.f1C, desc.f8, desc.f0);
+                        }
+                    } else if (*d != 0xF0) {
+                        (*d)--;
+                    }
+                }
+            }
+            sub_080003F0();
+        }
+    }
+    while (player->done == 0)
+        sub_080003F0();
+    gT75Flags[owner] &= ~(1 << bit);
+#else
     struct T75Desc desc;
     u8 targets[8];
     u8 delays[8];
@@ -7373,6 +7596,7 @@ void sub_08072D5C(struct T75Arg *arg0) {
     while (player->done == 0)
         sub_080003F0();
     gT75Flags[owner] &= ~(1 << bit);
+#endif
 }
 struct Buff07356C { s16 timer; u16 owner; u16 type; u16 level; u8 pad8[0x20]; };
 struct Pos07356C { u16 x; u16 y; u8 f4; };
