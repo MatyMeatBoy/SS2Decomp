@@ -2072,6 +2072,81 @@ extern u16 T015CProbe(u8,s32,s32,s32) asm("sub_0800B118");
  * for nonzero probe result. Advances cursor, resetting to actor id+1 when beyond range; parity mismatch
  * preserves cursor/flags. Radius temporary narrows to byte. */
 void sub_08017C6C(struct T015CEntity *p) {
+#ifdef REGION_USA
+    s32 x, y, px, py, ax, ay;
+    s16 c, dx, dy, dist, ang, delta;
+    u16 hit;
+    u32 rad;
+    u32 r, raw, raw2, raw3, mask;
+    u16 *cp;
+    u16 *fp;
+    u32 flags;
+    s32 cs;
+    u32 *fl;
+    s32 draw, d2, a, idx;
+    s16 *sines;
+    u8 *angles;
+    u32 minus;
+    struct T015CEntity *q;
+    x = p->x;
+    y = p->y;
+    cp = &p->cursor;
+    c = *cp;
+    if ((u16)c > 4) goto reset;
+    if ((gUnk_03002344 & 1) != (p->id & 1)) return;
+    fp = &p->flags;
+    flags = *fp & 0xFFEF;
+    *fp = flags;
+    
+    raw = p->radius << 16;
+    r = raw >> 16;
+    if (raw == 0 || p->active == 0xFF) goto next;
+    q = (struct T015CEntity *)((u8 *)T015CEntities + c * ENEMY_SIZE);
+    fl = &gUnk_030056FC;
+    mask = 1 << c;
+    if (!(*fl & mask) || p->kind == 0xB) goto next;
+    raw2 = (q->radius + r) << 16;
+    rad = raw2 >> 16;
+    if (raw2 == 0) goto next;
+    asm("");asm("");
+    dx = (s16)((x - q->x) >> 8);
+    dy = (s16)((y - q->y) >> 8);
+    ax = dx;
+    if (dx < 0) ax = -dx;
+    if (ax > 7) goto next;
+    ay = dy;
+    if (dy < 0) ay = -dy;
+    if (ay > 7) goto next;
+    { register u32 bit asm("r0"); register u32 mk asm("r1"); mk = 0x10; bit = flags; bit |= mk; *fp = bit; }
+    dist = Sqrt(dx * dx + dy * dy);
+    ang = (u16)ArcTan2(dx, dy) >> 8;
+    draw = (({ s32 e = rad << 16; asm("" : "+r"(e)); e >> 16; }) - (s16)dist) << 16;
+    cs = gUnk_080B9704[ang + 0x40];
+    d2 = draw >> 17;
+    px = x + cs * d2;
+    py = y + gUnk_080B9704[ang] * d2;
+    raw3 = T015CProbe(T015CDirections[(u16)ang >> 4], px, py, 0) << 16;
+    hit = raw3 >> 16;
+    if (raw3) {
+        register u32 h asm("r0");
+        h = hit << 16;
+        angles = T015CAngles;
+        minus = 0xFFFF0000;
+        h = (s32)(h + minus) >> 15;
+        ang = *(u16 *)(h + (u32)angles) << 4;
+        px = x + gUnk_080B9704[ang + 0x40] * d2;
+        py = y + gUnk_080B9704[ang] * d2;
+        p->x = px;
+        p->y = py;
+    }
+
+next:
+    cp = &p->cursor;
+    *cp = *cp + 1;
+    if (*cp <= 5) return;
+reset:
+    *cp = p->id + 1;
+#else
     s32 x;
     s32 y;
     s32 dx,ax;
@@ -2196,6 +2271,7 @@ next:
     if((u16)nextvalue<=5) return;
 reset:
     *cp=p->id+1;
+#endif
 }
 
 
