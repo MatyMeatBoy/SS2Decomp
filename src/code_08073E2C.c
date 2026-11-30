@@ -1868,6 +1868,318 @@ void sub_080761A4_c(struct Arg61A4 *arg) asm("sub_080761A4");
  * player flag 0x200000 and cumulatively adds 0x18 to attack byte+A9 on successful rolls. */
 void sub_080761A4_c(struct Arg61A4 *arg)
 {
+#ifdef REGION_USA
+    struct Spr61A4 spr;
+    u8 atk[ITEM_FIELD(0xC4)];
+    s16 dx, dy;
+    u16 frame, timer;
+    u16 ang;
+    struct Pos61A4 pos;
+    struct Pos61A4 opos;
+    struct Box61A4 box;
+    struct Box61A4 box2;
+    struct Ene61A4 *e;
+    u16 target;
+    u32 lo;
+    u32 serial;
+    u32 kind;
+    s32 x, y;
+    s32 iter;
+    u32 dirIdx;
+    u16 local;
+    u32 base;
+    u32 big;
+    s32 power;
+    u32 who;
+    s32 n;
+    struct Ply61A4 *p;
+    struct Ply61A4 *q;
+    struct Ene61A4 *e2;
+    s32 d;
+    u16 j;
+    u32 cnt;
+    s32 t;
+    s32 hit;
+    s32 ok;
+    u8 c;
+    u8 shade;
+    s32 sx, sy;
+    s32 spd;
+    u32 delay;
+
+    spd = 4;
+    local = sub_080020F4();
+    target = arg->target;
+    who = arg->who;
+    kind = (u8)arg->flags;
+    n = arg->n;
+    p = &p61A4[who];
+    ok = 0;
+    timer = 0;
+    frame = 0;
+    big = (u32)-(arg->flags & 0x8000) >> 31;
+    x = (p->entity->xRaw >> 4) << 8;
+    y = (u32)(p->entity->yRaw << 20) >> 12;
+    lo = (u32)(((u8 *)p->entity)[0] << 28) >> 28;
+    if (who == local) {
+        serial = (u16)p->serial;
+        {
+            void *src = tmpl61A4();
+            memcpy(atk, src, ITEM_FIELD(0xC4));
+        }
+        if (*(u16 *)(atk + ITEM_FIELD(0xBC)) == 0) {
+            u8 *iv = inv61A4;
+            iv += *(u16 *)(iv + SAVE_FIELD(0x68)) * 16;
+            *(u16 *)(atk + ITEM_FIELD(0xBC)) = iv[SAVE_FIELD(0x77)];
+        }
+        if (kind != 0)
+            power = p->power * 3;
+        else
+            power = p->power;
+    }
+    if (kind == 0) {
+        init61A4(&spr, RES_ID(0x50021), 0, 0x80000000, 0);
+        base = 0x10;
+    } else {
+        init61A4(&spr, RES_ID(0x500C9), 0, 0x80000000, 0);
+        base = (u16)((kind - 1) * 8);
+    }
+    spr.palette[0] = who;
+    delay = 2;
+    if (target > 3) {
+        for (j = 0; j <= 4; j++) {
+            if (e61A4Mask & (1 << j)) {
+                e = &e61A4Base[j];
+                if (e->state != 11 && e->f2 == target)
+                    break;
+            }
+        }
+        if (j > 4)
+            target = 0xFF;
+    }
+    if (target != 0xFF) {
+        if (target > 3) {
+            dx = (e->x - x) >> 8;
+            dy = (e->y - y) >> 8;
+            /* d doubles as the angle temporary (ROM keeps it in r4). */
+            d = (u16)atan61A4(dx, dy) >> 8;
+            t = (u8)d;
+            if (t > 0x80)
+                d = (u16)(t - 0x100);
+            ang = d;
+            {
+                s16 sa = ang;
+                if (sa < 0)
+                    ang = sa + 0x100;
+            }
+            {
+                s16 sb = ang;
+                if (sb > 0x100)
+                    ang = sb - 0x100;
+            }
+        } else {
+            dx = (p61A4[target].entity->xRaw >> 4) - (x >> 8);
+            dy = ((u32)(p61A4[target].entity->yRaw << 20) >> 20) - (y >> 8);
+            d = (u16)atan61A4(dx, dy) >> 8;
+            t = (u8)d;
+            if (t > 0x80)
+                d = (u16)(t - 0x100);
+            ang = d;
+            {
+                s16 sa = ang;
+                if (sa < 0)
+                    ang = sa + 0x100;
+            }
+            {
+                s16 sb = ang;
+                if (sb > 0x100)
+                    ang = sb - 0x100;
+            }
+        }
+    } else {
+        ang = dir61A4[((u8 *)p->entity)[3] >> 4];
+    }
+    if (target == 0xFF)
+        target = arg->target;
+    x += move61A4(sin61A4[(s16)ang + 0x40] * 2, spd);
+    y += move61A4(sin61A4[(s16)ang] * 2, spd);
+    while (p->ready < delay) {
+        if (p->state == 10) {
+            m61A4[who] &= ~(1 << arg->slot);
+            return;
+        }
+        sub_080003F0();
+    }
+    iter = n * 18 / 10 + 10;
+    if (p->state != 13 && !sub_0800CCCC() && !sub_0800CD34() && n > 0)
+        sub_0805865C(n + 0x100);
+    if (who == local)
+        pre61A4(&p61A4[who]);
+    dirIdx = ((u8 *)p->entity)[3] >> 4;
+    while (iter-- != 0 && !sub_08056E90() && p->state != 11 && p->state != 12 && !sub_0800D11C()) {
+        hit = 0;
+        pos.x = x;
+        pos.y = y;
+        box.w = 8;
+        box.h = 8;
+        if (target <= 3) {
+            box2.w = 0x10;
+            box2.h = 0x10;
+            cnt = sub_08002164();
+            for (j = 0; j < cnt; j++) {
+                if (who == j)
+                    continue;
+                if (sub_0800CDF8())
+                    break;
+                q = &p61A4[j];
+                if (q->team == p->team || q->team == 0)
+                    continue;
+                if ((u32)(((u8 *)q->entity)[0] << 28) >> 28 == 14)
+                    continue;
+                opos.x = (q->entity->xRaw >> 4) << 8;
+                opos.y = (u32)(q->entity->yRaw << 20) >> 12;
+                if (!test61A4(&pos, &opos, &box, &box2))
+                    continue;
+                if (q->state != 11 && q->hist[who] != serial && !(q->flags & 0x2000))
+                    ok = 1;
+                else
+                    ok = 0;
+                if (!ok)
+                    continue;
+                if (roll61A4(power, q->power)) {
+                    if (big) {
+                        atk[ITEM_FIELD(0xA9)] += 0x18;
+                        sub_08022100(q->id);
+                        p->flags |= 0x200000;
+                    }
+                    if (who == sub_080020F4()) {
+                        u16 s = p->state;
+                        u16 f;
+                        p->state = lo;
+                        f = p->f26;
+                        p->f26 = kind;
+                        hitP61A4(p, q, atk, 0);
+                        p->state = s;
+                        p->f26 = f;
+                        q->hist[p->id] = serial;
+                        sub_0805865C(0x1A);
+                    }
+                    if (big)
+                        p->flags &= ~0x200000;
+                    hit = 1;
+                } else if (!(sub_0800086C() & 1)) {
+                    if (who == sub_080020F4()) {
+                        u16 s = p->state;
+                        u16 f;
+                        p->state = lo;
+                        f = p->f26;
+                        p->f26 = kind;
+                        hitP61A4(p, q, atk, 1);
+                        p->state = s;
+                        p->f26 = f;
+                        q->hist[p->id] = serial;
+                        sub_0805865C(0x1A);
+                    }
+                    hit = 1;
+                } else {
+                  if (who == sub_080020F4()) {
+                    sub_080223F4(q->x, q->y);
+                    q->hist[p->id] = serial;
+                    if (!sub_0800CCCC() && !sub_0800CD34())
+                        sub_0805865C(0x55);
+                  }
+                  hit = 1;
+                }
+            }
+        } else {
+            for (j = 0; j <= 4 && !sub_0800CDF8(); j++) {
+                if (!(e61A4Mask & (1 << j)))
+                    continue;
+                e2 = &e61A4Base[j];
+                if (e2->team == p->team || e2->team == 0)
+                    continue;
+                box2.w = e2->w;
+                box2.h = e2->h;
+                if (!test61A4(&pos, &e2->x, &box, &box2))
+                    continue;
+                if (e2->state != 11 && e2->serial != serial && !((e2->hp - e2->dmg) & 0x8000) && e2->hp != e2->dmg)
+                    ok = 1;
+                else
+                    ok = 0;
+                if (!ok)
+                    continue;
+                if (roll61A4(power, e2->power)) {
+                    if (big) {
+                        atk[ITEM_FIELD(0xA9)] += 0x18;
+                        sub_08022100(e->id + 4);
+                        p->flags |= 0x200000;
+                    }
+                    if (who == local) {
+                        u16 s = p->state;
+                        u16 f;
+                        p->state = lo;
+                        f = p->f26;
+                        p->f26 = kind;
+                        hitE61A4(p, e2, atk, 0);
+                        p->state = s;
+                        p->f26 = f;
+                        e2->owner = who;
+                        e2->hitMask |= 1 << who;
+                        sub_0805865C(0x1A);
+                    }
+                    if (big)
+                        p->flags &= ~0x200000;
+                } else if (who == local) {
+                    register u32 b asm("r1") = sub_0800086C() & 1;
+                    if (!b) {
+                        u16 s = p->state;
+                        u16 f;
+                        p->state = lo;
+                        f = p->f26;
+                        p->f26 = kind;
+                        hitE61A4(p, e2, atk, 1);
+                        p->state = s;
+                        p->f26 = f;
+                        e2->owner = who;
+                        e2->hitMask |= 1 << who;
+                        sub_0805865C(0x1A);
+                    } else {
+                        sub_080223F4(e2->x, e2->y);
+                        e2->serial = serial;
+                        if (!sub_0800CCCC() && !sub_0800CD34())
+                            sub_0805865C(0x55);
+                    }
+                }
+                hit = 1;
+            }
+        }
+        if (who == local && wall61A4(&pos, &box))
+            hit = 1;
+        if (kind == 0 && hit)
+            break;
+        c = sub_0800AE50(x, y, 0);
+        if ((c & 0xF) && !(c & 0x10))
+            break;
+        x += move61A4(sin61A4[(s16)ang + 0x40], spd);
+        y += move61A4(sin61A4[(s16)ang], spd);
+        if (!sub_0800CC98() && !sub_0800CD8C() && !sub_0800CCCC()) {
+            pos61A4((s16)(sx = x >> 8), (s16)(sy = y >> 8), &dx, &dy, 0x30, 0);
+            shade = sub_0800BC44(sx, sy, 0);
+            d = dirIdx;
+            step61A4(&spr, (u16)(base + d), &frame, &timer, 1);
+            if (gUnk_03003170.curLevel == 4 && sub_0800CDC0())
+                shade = 0;
+            draw61A4(dx + off61A4[(s16)d][0], dy + off61A4[(s16)d][1], base + d, frame, shade, spr.palette, spr.data, spr.base);
+        }
+        sub_080003F0();
+    }
+    if (who == local && p->state == 5) {
+        p->state = 0;
+        p->f122 = 0;
+        p->f28 = kind;
+    }
+    m61A4[who] &= ~(1 << arg->slot);
+#else
     struct Spr61A4 spr;
     u8 atk[0xC4];
     s16 dx, dy;
@@ -2181,6 +2493,7 @@ void sub_080761A4_c(struct Arg61A4 *arg)
         p->f28 = kind;
     }
     m61A4[who] &= ~(1 << arg->slot);
+#endif
 }
 struct TaskA88 { u32 f0, f4, f8, fC, f10, f14, f18, f1C, f20, f24; };
 struct InfoA88 { u32 who, i, a, pad, c, b; };
