@@ -1976,7 +1976,7 @@ void sub_08076BA0(struct Arg6BA0 *arg)
 {
     s16 ang; /* declared first: orders the GCSE copies of ang and who*4 on the stack as in ROM */
     struct Spr6BA0 spr;
-    u8 atk[0xC4];
+    u8 atk[ITEM_FIELD(0xC4)];
     s16 dx, dy;
     struct Pos6BA0 pos;
     struct Pos6BA0 opos;
@@ -2011,7 +2011,7 @@ void sub_08076BA0(struct Arg6BA0 *arg)
 
     spd = 5;
     local = sub_080020F4();
-    init6BA0(&spr, 0x5002E, 0, 0x80000000, 0);
+    init6BA0(&spr, RES_ID(0x5002E), 0, 0x80000000, 0);
     target = arg->target;
     who = arg->who;
     slot = arg->slot;
@@ -2030,12 +2030,12 @@ void sub_08076BA0(struct Arg6BA0 *arg)
         serial = (u16)p->serial;
         {
             void *src = tmpl6BA0();
-            memcpy(atk, src, 0xC4);
+            memcpy(atk, src, ITEM_FIELD(0xC4));
         }
-        if (*(u16 *)(atk + 0xBC) == 0) {
+        if (*(u16 *)(atk + ITEM_FIELD(0xBC)) == 0) {
             u8 *iv = inv6BA0;
-            iv += *(u16 *)(iv + 0x68) * 16;
-            *(u16 *)(atk + 0xBC) = iv[0x77];
+            iv += *(u16 *)(iv + SAVE_FIELD(0x68)) * 16;
+            *(u16 *)(atk + ITEM_FIELD(0xBC)) = iv[SAVE_FIELD(0x77)];
         }
         if (kind != 0)
             power = p->power * 3;
@@ -2046,12 +2046,19 @@ void sub_08076BA0(struct Arg6BA0 *arg)
         for (j = 0; j <= 4; j++) {
             if (e6BA0Mask & (1 << j)) {
                 e = &e6BA0Base[j];
+#ifdef REGION_USA
+                if (e->state != 11 && e->f2 == target)
+                    break;
+#else
                 if (e->state != 11)
                     if (e->f2 == target)
                         goto found;
+#endif
             }
         }
+#ifndef REGION_USA
     found:
+#endif
         if (j > 4)
             target = 0xFF;
     }
@@ -2075,9 +2082,14 @@ void sub_08076BA0(struct Arg6BA0 *arg)
                     ang = sa - 0x100;
             }
         } else {
+#ifdef REGION_USA
+            dx = (p6BA0[target].entity->xRaw >> 4) - (x >> 8);
+            dy = ((u32)(p6BA0[target].entity->yRaw << 20) >> 20) - (y >> 8);
+#else
             struct Ent6BA0 *te = p6BA0[target].entity;
             dx = (te->xRaw >> 4) - (x >> 8);
             dy = ((u32)(te->yRaw << 20) >> 20) - (y >> 8);
+#endif
             hit = (u16)atan6BA0(dx, dy) >> 8;
             t = (u8)hit;
             if (t > 0x80)
@@ -2166,7 +2178,7 @@ void sub_08076BA0(struct Arg6BA0 *arg)
                     goto pnext;
                 if (roll6BA0(power, q->power)) {
                     if (big) {
-                        atk[0xA9] += 0x18;
+                        atk[ITEM_FIELD(0xA9)] += 0x18;
                         sub_08022100(q->id);
                         p->flags |= 0x200000;
                     }
@@ -2227,7 +2239,7 @@ void sub_08076BA0(struct Arg6BA0 *arg)
                     continue;
                 if (roll6BA0(power, e2->power)) {
                     if (big) {
-                        atk[0xA9] += 0x18;
+                        atk[ITEM_FIELD(0xA9)] += 0x18;
                         sub_08022100(e->id + 4);
                         p->flags |= 0x200000;
                     }
