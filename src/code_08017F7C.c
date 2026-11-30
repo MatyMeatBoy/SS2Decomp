@@ -949,8 +949,8 @@ u32 sub_08019CE8(u8 *obj)
     }
     return 0;
 }
-u32 sub_08019D34(value)
-u16 value;
+u32 hasActor19D34(u16 value) asm("sub_08019D34");
+u32 hasActor19D34(u16 value)
 {
     u8 *entry;
     u32 i;
