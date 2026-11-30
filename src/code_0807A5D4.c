@@ -6097,6 +6097,110 @@ block_61:
  * manager bit1. Does not claim debounce, exact input-newness or explicit text erase. */
 void sub_0808381C(u32 index)
 {
+#ifdef REGION_USA
+    struct Desc8381C { u32 w0, w4, w8; u8 *pal; u8 p10[0xC]; u8 f1C; u8 p1D[0x17]; };
+    struct Desc8381C desc;
+    TextChar text[32];
+    TextChar liveText[32];
+    u32 visible;
+    TextChar *source;
+    u16 countdown;
+    u16 textLength;
+    u16 dictionaryOffset;
+    u16 i;
+    u16 last;
+    u32 zero;
+    extern u16 keys8381C asm("gUnk_03001324");
+
+    sub_08065158(&desc, gUnk_084ECBDC[index], 0, -1, 0);
+    if (index == 9 || index == 3 || index == 4) {
+        sub_08000AF0(0x1E, desc.pal, 1);
+        desc.f1C = 0x0E;
+    } else {
+        sub_08000AF0(0x1E, desc.pal + 0x1C0, 1);
+    }
+    source = (TextChar *)sub_08007290(gUnk_084ECC04[index] | 0x140000);
+    *(u32 *)((u8 *)gUnk_03006440 + 0x28) |= 2;
+    countdown = 0x40;
+    textLength = 0;
+    dictionaryOffset = 0;
+    i = 0;
+    while (({ u32 k = (i + 2) * 2; *(TextChar *)((u32)source + k); }) != TEXT_CTRL(0xFD)) {
+        if (({ u32 k = (i + 2) * 2; *(TextChar *)((u32)source + k); }) == TEXT_CTRL(0xFC)) {
+            TextChar *dictionary;
+            TextChar *destination = &text[textLength++];
+            dictionary = (TextChar *)gUnk_030034E0;
+            { u32 k = dictionaryOffset++ * 2; *destination = *(TextChar *)((u32)dictionary + k); }
+            if (({ u32 k = dictionaryOffset * 2; *(TextChar *)((u32)dictionary + k); }) == TEXT_CTRL(0xFD))
+                i++;
+        } else {
+            { TextChar *d = &text[textLength++]; u32 k = (i++ + 2) * 2; *d = *(TextChar *)((u32)source + k); }
+        }
+    }
+    text[textLength] = TEXT_CTRL(0xFD);
+    while ((s16)countdown > 0) {
+        if (sub_0800CDF8() != 0 || sub_080021A8() != 0)
+            goto done;
+        if (countdown == 1)
+            countdown = 0;
+        { s32 sc = countdown << 16; s32 v = sc >> 16; countdown = v - (sc >> 17); }
+        sub_08065230(&desc, (s16)countdown + 0xF0, 0x88, 0, 0);
+        sub_080003F0();
+    }
+    for (i = 0; i <= (u32)sub_0801A638((u8 *)text);) {
+        if (sub_0800CDF8() != 0 || sub_080021A8() != 0)
+            goto done;
+        { TextChar *d = &liveText[i]; zero = 0; *d = text[i]; }
+        asm("" : : "r"(zero));asm("" : : "r"(zero));
+        liveText[i + 1] = -3;
+        i++;
+        sub_08065230(&desc, 0xF0, 0x88, 0, 0);
+        sub_0801A3D0((u8 *)liveText, (u16)(0xF - ((u32)sub_0801A638((u8 *)text) >> 1)), 0x12);
+        sub_080003F0();
+        asm("");
+        asm("");
+        asm("");
+        asm("");
+        asm("");
+        asm("");
+    }
+    last = i - 1;
+    i = 0;
+    while ((keys8381C & 1) == 0) {
+        if (sub_0800CDF8() != 0 || sub_080021A8() != 0)
+            goto done;
+        if (i++ <= 0x1D)
+            visible = 1;
+        else if (i > 0x1D)
+            visible = 0;
+        if (i > 0x28)
+            i = 0;
+        if (visible) {
+            liveText[last] = 0xFF;
+            liveText[last + 1] = -3;
+        } else {
+            liveText[last] = -3;
+        }
+        sub_08065230(&desc, 0xF0, 0x88, 0, 0);
+        sub_0801A3D0((u8 *)liveText, (u16)(0xF - ((u32)sub_0801A638((u8 *)text) >> 1)), 0x12);
+        sub_080003F0();
+    }
+    countdown = 0;
+    sub_0805865C(0x0F);
+    do {
+        if (sub_0800CDF8() != 0 || sub_080021A8() != 0)
+            goto done;
+        if (countdown == 0x9F)
+            countdown = 0xA0;
+        { s32 v = (s16)countdown; countdown = v - ((v - 0xA0) >> 1); }
+        sub_08065230(&desc, (s16)countdown + 0xF0, 0x88, 0, 0);
+        sub_080003F0();
+    } while ((s16)countdown <= 0x9F);
+    sub_080003F0();
+    sub_080003F0();
+done:
+    *(u32 *)((u8 *)gUnk_03006440 + 0x28) &= ~2u;
+#else
     /* Empty constraints preserve the original register lifetimes and truncations. */
     u32 descriptorWords[13];
     u8 text[32];
@@ -6266,6 +6370,7 @@ void sub_0808381C(u32 index)
 done:
     manager = (u8 *)gUnk_03006440;
     *(u32 *)(manager + 0x28) &= ~2u;
+#endif
 }
 /* [RunItemMenuMessageWithVariantPanels] Full-word r0 message-table index. Chooses visual mode from
  * flag-query0x08057AE8(21) only when current area0, otherwise mode2. Mode0 initializes three descriptor
