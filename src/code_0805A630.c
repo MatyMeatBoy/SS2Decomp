@@ -1702,6 +1702,212 @@ struct C208Range { u16 value; u16 upper; };
  * clear. */
 s32 sub_0805C208(void *arg0, s32 arg1)
 {
+#ifdef REGION_USA
+    u8 *o0;
+    u8 *o1;
+    u8 *o2;
+    u8 *o3;
+    struct C208Slot *slot;
+    u32 flags;
+    u32 rollElement;
+    u32 rollBonus;
+    u32 rollLevel;
+    struct C208Range *table;
+    u32 count;
+    register u32 upper asm("r3");
+    u32 low;
+    u32 i;
+    u32 r;
+    u8 *p;
+
+    slot = arg0;
+    flags = arg1;
+    rollElement = 0;
+    rollBonus = 0;
+    rollLevel = 0;
+    switch (slot->type) {
+    case 2:
+        o0 = (u8 *)sub_08007290(slot->arg | 0xB0000);
+        if (ITEM_KIND(o0) == 9) {
+            table = (struct C208Range *)gUnk_08478044;
+            r = sub_080008C8();
+            if ((r & 0xF) <= 7) {
+                rollBonus = 1;
+                rollLevel = 1;
+            } else {
+                rollBonus = 1;
+            }
+        } else {
+            table = (struct C208Range *)gUnk_08477F3C;
+            r = sub_080008C8();
+            r &= 0xF;
+            if (r <= 2) {
+                rollLevel = 1;
+                rollElement = 1;
+                rollBonus = 1;
+            } else if (r <= 7) {
+                r = sub_080008C8();
+                r &= 0xF;
+                if (r <= 4) {
+                    rollBonus = 1;
+                    rollLevel = 1;
+                } else if (r <= 10) {
+                    rollLevel = 1;
+                    rollElement = 1;
+                } else {
+                    rollElement = 1;
+                    rollBonus = 1;
+                }
+            } else {
+                r = sub_080008C8();
+                r &= 0xF;
+                if (r <= 4)
+                    rollLevel = 1;
+                else if (r <= 9)
+                    rollBonus = 1;
+                else
+                    rollElement = 1;
+            }
+        }
+        break;
+    case 5:
+        o1 = (u8 *)sub_08007290(slot->arg | 0xE0000);
+        if (*(u32 *)(o1 + 0x17C))
+            table = (struct C208Range *)gUnk_08478220;
+        else
+            table = (struct C208Range *)gUnk_08478158;
+        rollLevel = 0;
+        break;
+    case 3:
+        o3 = (u8 *)sub_08007290(slot->arg | 0xC0000);
+        table = (struct C208Range *)gUnk_08478158;
+        rollLevel = 0;
+        break;
+    case 4:
+        o2 = (u8 *)sub_08007290(slot->arg | 0xD0000);
+        table = (struct C208Range *)gUnk_08478158;
+        rollLevel = 0;
+        break;
+    default:
+        return 1;
+    }
+    switch (slot->type) {
+    case 3:
+    case 4:
+    case 5:
+        r = sub_080008C8();
+        r &= 0xF;
+        if (r <= 7) {
+            r = sub_080008C8();
+            r &= 0xF;
+            if (r <= 7)
+                rollBonus = 1;
+            else
+                rollElement = 1;
+        } else {
+            rollBonus = 1;
+            rollElement = 1;
+        }
+    }
+    if (rollBonus) {
+        count = table[0].value;
+        r = sub_080008C8();
+        r %= table[0].upper;
+        table++;
+        for (low = 0, i = 0; i < count; i++, low = upper, table++) {
+            upper = table->upper;
+            if (low <= r && upper >= r) {
+                slot->bonus = table->value;
+                break;
+            }
+        }
+    }
+    if (rollLevel) {
+        table = (struct C208Range *)gUnk_084782F4;
+        count = table[0].value + 1;
+        r = sub_080008C8();
+        r %= table[0].upper + 1;
+        table++;
+        for (low = 0, i = 0; i < count; i++, low = upper + 1, table++) {
+            upper = table->upper;
+            if (low <= r && upper >= r) {
+                slot->level = table->value;
+                break;
+            }
+        }
+    }
+    if (rollElement) {
+        if (flags & 1)
+            table = (struct C208Range *)gUnk_08478378;
+        else if (sub_0800CE30())
+            table = (struct C208Range *)gUnk_08478338;
+        else
+            table = (struct C208Range *)gUnk_08478310;
+        count = table[0].value + 1;
+        r = sub_080008C8();
+        r %= table[0].upper + 1;
+        table++;
+        for (low = 0, i = 0; i < count; i++, low = upper + 1, table++) {
+            upper = table->upper;
+            if (low <= r && upper >= r) {
+                slot->element = table->value;
+                break;
+            }
+        }
+    }
+    switch (slot->type) {
+    case 2:
+        for (i = 0; i <= 2; i++) {
+            if (*(u16 *)(o0 + 0x188 + i * 4) != 0) {
+                slot->bonus = 0;
+                slot->element = 0;
+                slot->level = 0;
+                flags = 1;
+                break;
+            }
+        }
+        break;
+    case 3:
+        for (i = 0; i <= 2; i++) {
+            if (*(u16 *)(o3 + 0x180 + i * 4) != 0) {
+                slot->bonus = 0;
+                slot->element = 0;
+                slot->level = 0;
+                flags = 1;
+                break;
+            }
+        }
+        break;
+    case 4:
+        for (i = 0; i <= 2; i++) {
+            if (*(u16 *)(o2 + 0x180 + i * 4) != 0) {
+                slot->bonus = 0;
+                slot->element = 0;
+                slot->level = 0;
+                flags = 1;
+                break;
+            }
+        }
+        break;
+    case 5:
+        for (i = 0; i <= 2; i++) {
+            if (*(u16 *)(o1 + 0x184 + i * 4) != 0) {
+                slot->bonus = 0;
+                slot->element = 0;
+                slot->level = 0;
+                flags = 1;
+                break;
+            }
+        }
+        break;
+    }
+    if (*(u32 *)&slot->bonus != 0) {
+        if (flags & 1)
+            slot->flag = 0;
+        else
+            slot->flag = 1;
+    }
+#else
     u8 *o0;
     u8 *o1;
     u8 *o2;
@@ -1922,6 +2128,7 @@ s32 sub_0805C208(void *arg0, s32 arg1)
         slot->flag = v;
     }
     /* Only unknown slot types return a value (1); callers ignore it. */
+#endif
 }
 struct LootT { u16 chance; u16 pad; u16 *groups[8]; };
 extern struct LootT gUnk_084E6DD8[];
