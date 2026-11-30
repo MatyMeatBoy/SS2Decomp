@@ -1205,12 +1205,17 @@ extern s16 gUnk_084ECBB0[];
 extern s16 gUnk_084ECBBC[];
 extern u32 gUnk_084ECBC8[];
 struct Item82 { u16 kind; u16 sub; u32 count; u8 flag; u8 flag2; u8 pad[6]; };
-struct Inv82 { u8 pad0[0x54]; u16 f54; u16 f56[9]; u16 equip; u16 f6A; u8 pad6C[4]; struct Item82 belt[9]; struct Item82 equipA, equipB, equipC, equipD, equipE; struct Item82 items[25]; struct Item82 bank[75]; };
+struct Inv82 { u8 pad0[SAVE_FIELD(0x54)]; u16 f54; u16 f56[9]; u16 equip; u16 f6A; u8 pad6C[4]; struct Item82 belt[9]; struct Item82 equipA, equipB, equipC, equipD, equipE; struct Item82 items[25]; struct Item82 bank[75]; };
+#ifdef REGION_USA
+#define SHOP82_PRICES 0x174
+#else
+#define SHOP82_PRICES 0x136
+#endif
 struct Mgr82 {
     u32 mode; u32 cursor; u32 prev; u32 fC; s32 f10; u32 f14; u32 state; u32 heldFrom; u32 heldIdx; s32 f24; u32 flags;
     u32 f2C; u32 f30; s32 f34; u32 f38; s32 f3C; u32 f40; u32 page; u32 f48; u8 pad4C[0x54 - 0x4C]; u32 f54; u32 f58; u32 f5C; u32 f60; u8 pad64[4];
     u16 f68; s16 f6A; u32 f6C; u32 f70; struct { u32 t, n; } anim[6]; u8 padA4[0xE0 - 0xA4]; s32 fE0; s32 fE4; s32 posX; s32 posY;
-    struct Item82 *cur; struct Item82 held; struct Item82 stock[75]; struct { u8 pad[0x136]; u16 f136[6]; } *f5B4; u8 sprite[4];
+    struct Item82 *cur; struct Item82 held; struct Item82 stock[75]; struct { u8 pad[SHOP82_PRICES]; u16 f136[6]; } *f5B4; u8 sprite[4];
 };
 struct Pos82 { s16 x, y; };
 struct C82 { u32 c; }; /* one u32 field: stores through it stay MEM_IN_STRUCT_P */
@@ -1279,7 +1284,7 @@ void sub_0807C29C(void) {
                 case 2:
                     if (gMgr82->held.kind == 1) {
                         if (cur <= 14) {
-                            if (*(u32 *)(sub_08007290(gMgr82->held.sub | 0x100000) + 0xA4) == 0)
+                            if (*(u32 *)(sub_08007290(gMgr82->held.sub | 0x100000) + ITEM_FIELD(0xA4)) == 0)
                                 break;
                             gMgr82->state = 8;
                             gMgr82->cursor = 0;
@@ -1460,7 +1465,7 @@ void sub_0807C29C(void) {
                     struct Item82 *it;
                     u8 *inventoryBase;
                     inventoryBase = (u8 *)gInv82;
-                    it = (struct Item82 *)(inventoryBase + gMgr82->cursor * 16 + 0x150);
+                    it = (struct Item82 *)(inventoryBase + gMgr82->cursor * 16 + SAVE_FIELD(0x150));
                     if (it->kind == 0)
                         break;
                     if (it->kind != 10) {
@@ -1541,15 +1546,15 @@ void sub_0807C29C(void) {
                         /* (gInv82 + cursor*16) + 0x150 / + 0x158: ROM shares the base-first sum */
                         switch (gInv82->items[gMgr82->cursor].kind) {
                         case 2 ... 5:
-                            if (*((u8 *)gInv82 + gMgr82->cursor * 16 + 0x158) != 0) {
-                                *((u8 *)gInv82 + gMgr82->cursor * 16 + 0x158) = 0;
+                            if (*((u8 *)gInv82 + gMgr82->cursor * 16 + SAVE_FIELD(0x158)) != 0) {
+                                *((u8 *)gInv82 + gMgr82->cursor * 16 + SAVE_FIELD(0x158)) = 0;
                                 gMgr82->f6A = 100;
                                 sub_0807BD78(gMgr82->heldFrom, gMgr82->heldIdx);
                                 DROP82();
                                 sub_0805865C(0x18C);
                                 break;
                             }
-                            item = (struct Item82 *)((u8 *)gInv82 + gMgr82->cursor * 16 + 0x150);
+                            item = (struct Item82 *)((u8 *)gInv82 + gMgr82->cursor * 16 + SAVE_FIELD(0x150));
                             *(struct Item82 *)sp4 = *item;
                             sub_0807BEA0(0, gMgr82->cursor, (void *)hd);
                             sub_0807BEA0(gMgr82->heldFrom, gMgr82->heldIdx, (void *)sp4);
@@ -1582,7 +1587,7 @@ void sub_0807C29C(void) {
                         /* ROM computes &held, then loads gInv82, before the item address */
                         struct Item82 *hh = &gMgr82->held;
                         struct Inv82 *iv = gInv82;
-                        dit = (struct Item82 *)((u8 *)iv + gMgr82->cursor * 16 + 0x150);
+                        dit = (struct Item82 *)((u8 *)iv + gMgr82->cursor * 16 + SAVE_FIELD(0x150));
                         if (hh->kind != dit->kind) {
                             sub_0805865C(0x61);
                             break;
@@ -1634,7 +1639,7 @@ void sub_0807C29C(void) {
                 }
                 /* holding money, tg0 slot occupied */
                 if (gInv82->items[gMgr82->heldIdx].count == gMgr82->held.count) {
-                    item = (struct Item82 *)((u8 *)gInv82 + gMgr82->cursor * 16 + 0x150);
+                    item = (struct Item82 *)((u8 *)gInv82 + gMgr82->cursor * 16 + SAVE_FIELD(0x150));
                     if (item->kind == 10) {
                         u32 vb; /* own money sum (ROM r0; v0 sat in r1 and pushed cursor/cursor*16 to r3/r1). The count loop above uses val. */
                         vb = gInv82->items[gMgr82->cursor].count + gMgr82->held.count;
@@ -2553,7 +2558,7 @@ void sub_0807C29C(void) {
         } else if ((keys29_03001324 & 1) && gMgr82->heldFrom != 0x16) {
             u16 arg;
             if ((u8)sub_0801DE60() == 0)
-                arg = sub_0801E0AC((u8 *)gInv82 + 0x30, 5);
+                arg = sub_0801E0AC((u8 *)gInv82 + SAVE_FIELD(0x30), 5);
             else
                 arg = 0;
             if (sub_0805BD5C(&gMgr82->held, arg) && gMgr82->held.kind == 1) {
@@ -2581,7 +2586,7 @@ void sub_0807C29C(void) {
             } else {
                 u16 kind = gMgr82->held.kind;
                 if (kind != 10)
-                if (kind == 1 && *(u32 *)(sub_08007290(gMgr82->held.sub | 0x100000) + 0xA4) != 0) {
+                if (kind == 1 && *(u32 *)(sub_08007290(gMgr82->held.sub | 0x100000) + ITEM_FIELD(0xA4)) != 0) {
                     gMgr82->state = 8;
                     gMgr82->cursor = 0;
                     gMgr82->prev = kind;
@@ -3584,7 +3589,7 @@ done82:
             gMgr82->prev = gMgr82->cursor;
         }
         if (gMgr82->cursor == gMgr82->f48 && gMgr82->cursor <= 4) {
-            text = (u8 *)sub_08007290(0x140189) + 2;
+            text = (u8 *)sub_08007290(0x140189) + TEXT_HEADER;
             sub_0801A3D0(text, (u16)(15 - (u32)sub_0801A638(text) / 2), 0x12);
         }
         sub_0801A664(0xE, 3);
@@ -3592,7 +3597,7 @@ done82:
         break;
     case 15:
         sub_0807C1D8();
-        text = (u8 *)sub_08007290(0x14018A) + 2;
+        text = (u8 *)sub_08007290(0x14018A) + TEXT_HEADER;
         sub_0801A3D0(text, (u16)(15 - (u32)(sub_0801A638(text) + 1) / 2), 0x12);
         break;
     case 16:
@@ -3623,7 +3628,7 @@ done82:
             }
         }
         gMgr82->posY = gMgr82->f54 + 0x60;
-        text = (u8 *)sub_08007290(0x140186) + 2;
+        text = (u8 *)sub_08007290(0x140186) + TEXT_HEADER;
         sub_0801A3D0(text, (u16)(15 - (u32)(sub_0801A638(text) + 1) / 2), 0x12);
         break;
     case 19:
