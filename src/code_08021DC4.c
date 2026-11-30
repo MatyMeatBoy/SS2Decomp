@@ -4409,11 +4409,15 @@ check_loop_11:
         if (temp_r1 == 4) {
             t025State270->f38 = (s32) t025State270->f98;
             t025State270->f3C = (s32) t025State270->f98;
+#ifdef REGION_USA
+            t025Players270[sub_080020F4()].posA4 = M2C_FIELD(t025State270, struct V2W12 *, 0xA0);
+#else
             restoreId = sub_080020F4();
             restoreBase = t025Players270;
             restoreStride = PLAYER_SIZE;
             temp_r2_4 = (u8 *)restoreBase + restoreId * restoreStride;
             M2C_FIELD(temp_r2_4, struct V2W12 *, 0xA4) = M2C_FIELD(t025State270, struct V2W12 *, 0xA0);
+#endif
             temp_r4_3 = sub_080020F4();
             t025Players270[temp_r4_3].pos8C = t025Players270[sub_080020F4()].posA4;
             restoreIndex = sub_080020F4();
@@ -4495,7 +4499,7 @@ check_loop_33:
     flagBase = (u8 *)t025Players270;
     flagOffset = PLAYER_SIZE;
     flagOffset *= flagIndex;
-    flagBase += 0x30;
+    flagBase += PLAYER_FIELD(0x30);
     flagTarget = (s32 *)(flagOffset + (u32)flagBase);
     *flagTarget &= 0xFFFFFBFF;
     sub_0800BB40();
