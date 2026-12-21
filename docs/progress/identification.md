@@ -1924,7 +1924,7 @@ Graph observations include source locations and distinguish compiling C drafts f
 
 ## Raw data source inventory
 
-10394 incbins reference 15645422 bytes across 2 source files; 10500/11345 labels are descriptive; 25389 explicit data directives.
+10390 incbins reference 15642850 bytes across 2 source files; 10500/11345 labels are descriptive; 25521 explicit data directives.
 Raw incbin ranges include padding and opaque bytes. Descriptive labels and explicit directives do not prove decoded or understood data; no decoding percentage is reported.
 
 ## Source graph limitations

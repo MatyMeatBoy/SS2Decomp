@@ -29,32 +29,7 @@
  "ranges": [
   {
    "rom_offset": 759556,
-   "size": 720,
-   "state": "typed"
-  },
-  {
-   "rom_offset": 760276,
-   "size": 4,
-   "state": "typed"
-  },
-  {
-   "rom_offset": 760280,
-   "size": 248,
-   "state": "typed"
-  },
-  {
-   "rom_offset": 760528,
-   "size": 7168,
-   "state": "typed"
-  },
-  {
-   "rom_offset": 767696,
-   "size": 20,
-   "state": "typed"
-  },
-  {
-   "rom_offset": 767716,
-   "size": 940,
+   "size": 9100,
    "state": "typed"
   },
   {
@@ -44974,17 +44949,7 @@
   },
   {
    "rom_offset": 4896184,
-   "size": 21736,
-   "state": "typed"
-  },
-  {
-   "rom_offset": 4917920,
-   "size": 2300,
-   "state": "typed"
-  },
-  {
-   "rom_offset": 4920220,
-   "size": 1220,
+   "size": 25256,
    "state": "typed"
   },
   {

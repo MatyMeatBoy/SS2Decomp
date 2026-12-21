@@ -11,25 +11,25 @@
 <rect x="186" y="56" width="258" height="12" rx="3" fill="#30363d"/>
 <rect class="progress-fill" x="186" y="56" width="258.000000" height="12" rx="2" fill="#3fb950"/>
 <text x="186" y="83" font-size="10" fill="#8b949e">758,984 / 758,984 bytes</text></g>
-<g id="eu-data"><title>Europe · main: Data · from source — 256 / 16017660 bytes</title>
+<g id="eu-data"><title>Europe · main: Data · from source — 374810 / 16017660 bytes</title>
 <text x="478" y="48" font-size="11">Data · from source</text>
-<text x="736" y="48" text-anchor="end" font-size="11">&lt;0.01%</text>
+<text x="736" y="48" text-anchor="end" font-size="11">2.34%</text>
 <rect x="478" y="56" width="258" height="12" rx="3" fill="#30363d"/>
-<rect class="progress-fill" x="478" y="56" width="0.004123" height="12" rx="2" fill="#58a6ff"/>
-<text x="478" y="83" font-size="10" fill="#8b949e">256 / 16,017,660 bytes</text></g>
+<rect class="progress-fill" x="478" y="56" width="6.037148" height="12" rx="2" fill="#58a6ff"/>
+<text x="478" y="83" font-size="10" fill="#8b949e">374,810 / 16,017,660 bytes</text></g>
 <text x="18" y="119" font-size="12" font-weight="bold">USA</text>
-<g id="usa-code"><title>USA: Code · matching source — 1364 / 757560 bytes</title>
+<g id="usa-code"><title>USA: Code · matching source — 757560 / 757560 bytes</title>
 <text x="186" y="116" font-size="11">Code · matching source</text>
-<text x="444" y="116" text-anchor="end" font-size="11">0.18%</text>
+<text x="444" y="116" text-anchor="end" font-size="11">100.00%</text>
 <rect x="186" y="124" width="258" height="12" rx="3" fill="#30363d"/>
-<rect class="progress-fill" x="186" y="124" width="0.464534" height="12" rx="2" fill="#3fb950"/>
-<text x="186" y="151" font-size="10" fill="#8b949e">1,364 / 757,560 bytes</text></g>
-<g id="usa-data"><title>USA: Data · from source — 0 / 16019084 bytes</title>
+<rect class="progress-fill" x="186" y="124" width="258.000000" height="12" rx="2" fill="#3fb950"/>
+<text x="186" y="151" font-size="10" fill="#8b949e">757,560 / 757,560 bytes</text></g>
+<g id="usa-data"><title>USA: Data · from source — 301148 / 16019084 bytes</title>
 <text x="478" y="116" font-size="11">Data · from source</text>
-<text x="736" y="116" text-anchor="end" font-size="11">0.00%</text>
+<text x="736" y="116" text-anchor="end" font-size="11">1.88%</text>
 <rect x="478" y="124" width="258" height="12" rx="3" fill="#30363d"/>
-<rect class="progress-fill" x="478" y="124" width="0.000000" height="12" rx="2" fill="#58a6ff"/>
-<text x="478" y="151" font-size="10" fill="#8b949e">0 / 16,019,084 bytes</text></g>
+<rect class="progress-fill" x="478" y="124" width="4.850226" height="12" rx="2" fill="#58a6ff"/>
+<text x="478" y="151" font-size="10" fill="#8b949e">301,148 / 16,019,084 bytes</text></g>
 <text x="18" y="187" font-size="12" font-weight="bold">Japan</text>
 <g id="jp-code"><title>Japan: Code · matching source — 1364 / 764376 bytes</title>
 <text x="186" y="184" font-size="11">Code · matching source</text>
