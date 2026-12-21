@@ -20,6 +20,6 @@ _080003E2:
 	str r0, [r4, #0]
 	pop {r0, r1, r2, r3, r4, r5, r6, r7, pc}
 	.2byte 0x0000
-	.4byte 0x0300123C
+	.4byte gUnk_0300123C
 _080003EC: .4byte gUnk_03001244
 	thumb_func_end sub_080003C0

@@ -10,5 +10,5 @@ sub_080003A8: @ 0x080003A8
 	push {r1}
 	pop {pc}
 	.2byte 0x0000
-	.4byte 0x03001248
+	.4byte gUnk_03001248
 	thumb_func_end sub_080003A8

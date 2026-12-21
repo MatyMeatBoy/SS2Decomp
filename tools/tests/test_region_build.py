@@ -261,5 +261,26 @@ class RelocatedFunctionTests(unittest.TestCase):
                         self.assertRegex(value, r'^0x[0-9A-F]{8}$')
 
 
+class UsaSupportTests(unittest.TestCase):
+    def test_only_logo_can_use_reference_before_rodata(self):
+        region_build.check_usa_gaps([(4, 156), (0xB9174, 32)])
+        for gap in [(4, 157), (0xC0, 4), (0xB9172, 4)]:
+            with self.subTest(gap=gap), self.assertRaises(RegionError):
+                region_build.check_usa_gaps([gap])
+
+    def test_table_relocation_preserves_nulls_and_function_targets(self):
+        data = struct.pack('<IIII', 1, 0x0804778D, 0, 0x084B03C8)
+        self.assertEqual(region_build.usa_data_words(data, 4, 16, {0x0804778D: '__usa_fn'}),
+                         '.4byte __usa_fn, 0, 0x085051F8')
+        with self.assertRaises(RegionError):
+            region_build.usa_data_words(data, 4, 16, {})
+
+    def test_raw_data_requires_known_ranges(self):
+        source = '  .incbin "baserom.gba", 0x200, 0x10 @ bytes'
+        self.assertEqual(list(region_build.raw_data_ranges([source])), [(512, 528)])
+        with self.assertRaises(RegionError):
+            list(region_build.raw_data_ranges(['.incbin "baserom.gba"']))
+
+
 if __name__ == '__main__':
     unittest.main()

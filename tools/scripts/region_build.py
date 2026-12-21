@@ -8,6 +8,7 @@ import os
 from pathlib import Path
 import re
 import shutil
+import struct
 import subprocess
 
 from elftools.elf.elffile import ELFFile
@@ -347,6 +348,139 @@ def validate_output_paths(rom, out, output):
         raise RegionError('Regional output must use the .gba extension')
 
 
+def raw_data_ranges(sources):
+    """Fail closed if a reference include no longer has explicit numeric bounds."""
+    for source in sources:
+        for line in source.splitlines():
+            directive = line.split('@', 1)[0].strip()
+            if not directive.startswith('.incbin'):
+                continue
+            match = re.fullmatch(r'\.incbin\s+"baserom\.gba",\s*(0x\w+),\s*(0x\w+)', directive)
+            if not match:
+                raise RegionError('Unrecognized reference data: ' + directive)
+            offset, length = (int(value, 16) for value in match.groups())
+            yield offset, offset + length
+
+
+def check_usa_gaps(gaps):
+    for start, size in gaps:
+        if start < 0xB9174 and (start, size) != (4, 156):
+            raise RegionError('USA code still needs reference bytes at 0x%X' % start)
+
+
+def usa_data_words(eu_build, start, end, callbacks):
+    """Relocate table entries, preserving null slots and Thumb function symbols."""
+    words = []
+    for value, in struct.iter_unpack('<I', eu_build[start:end]):
+        if not value:
+            words.append('0')
+        elif value in callbacks:
+            words.append(callbacks[value])
+        elif 0x0849EF80 <= value < 0x084B0AA0 and value % 4 == 0:
+            words.append('0x%08X' % (value + 0x54E30))
+        else:
+            raise RegionError('Unknown USA table target: 0x%08X' % value)
+    return '.4byte ' + ', '.join(words)
+
+
+def usa_support(out, prefix, compiled, symbols):
+    """Relink startup and reuse audited EU object ranges, never counting them as C."""
+    script = out / 'startup.ld'
+    script.write_text("""SECTIONS {
+  .startup 0x080000C0 : { *(.text) }
+  /DISCARD/ : { *(*) }
+}
+AgbMain = 0x08000619;
+gUnk_0300123C = 0x03001354;
+gUnk_03001240 = 0x03001358;
+gUnk_03001244 = 0x0300135C;
+gUnk_03001248 = 0x03001360;
+gUnk_030012A0 = 0x030013C0;
+gUnk_030024B0 = 0x030025D0;
+ASSERT(SIZEOF(.startup) == 0x558, "Unexpected startup size")
+""", encoding='ascii')
+    calls = out / 'calls.s'
+    calls.write_text('''.global Div, sub_08001204, sub_08001538
+.thumb_set Div, 0x080B7FEC
+.thumb_set sub_08001204, 0x08001204
+.thumb_set sub_08001538, 0x08001538
+''', encoding='ascii')
+    run([prefix + 'as', '-mcpu=arm7tdmi', '-o', out / 'calls.o', calls], out / 'calls.log')
+    startup = out / 'startup.bin'
+    run([prefix + 'ld', '-T', script, '-o', out / 'startup.elf',
+         'build/asm/crt0.o', 'build/asm/sched.o', out / 'calls.o'], out / 'startup.log')
+    run([prefix + 'objcopy', '-O', 'binary', '-j', '.startup', out / 'startup.elf', startup],
+        out / 'startup.objcopy.log')
+    blocks = []
+
+    def add(start, end, kind, source):
+        name = '__usa_support_%06X' % start
+        blocks.append(Fragment(name, ROM_BASE + start, bytes(end - start),
+                               name + ':\n' + source, kind))
+
+    raw = list(raw_data_ranges((ROOT / 'data' / filename).read_text(encoding='utf-8')
+                               for filename in ('rodata.s', 'rodata_libgcc_end.s')))
+
+    def check_data(start, end):
+        if any(start < high and end > low for low, high in raw):
+            raise RegionError('Raw EU bytes in shared data at 0x%X' % start)
+
+    def shared(start, end, eu, kind):
+        # Only fully source-backed ranges of the verified EU build are eligible.
+        if kind == 'rodata':
+            check_data(eu, eu + end - start)
+        add(start, end, kind, '.incbin "shiningsoul2_eu.gba", %d, %d' % (eu, end - start))
+
+    shared(0, 4, 0, 'entry')
+    add(0xA0, 0xC0, 'header', '.ascii "SHININGSOUL2", "AU2E", "EB"\n.byte 0x96\n.zero 10\n.byte 0x38, 0, 0')
+    add(0xC0, 0x618, 'startup', '.incbin "%s"' % startup.as_posix())
+    # Sound driver assembly, including literal pools between C intervals.
+    shared(0xB5F48, 0xB5F58, 0xB64D8, 'm4a')
+    shared(0xB5FC4, 0xB5FCC, 0xB6554, 'm4a')
+    add(0xB5FCC, 0xB5FD0, 'm4a', '.4byte 0x03000F55')
+    shared(0xB5FD0, 0xB6380, 0xB6560, 'm4a')
+    add(0xB6394, 0xB6398, 'm4a', 'bx lr\n.zero 2')
+    add(0xB6416, 0xB641C, 'm4a', 'bx lr\n.4byte 0x080BB278')
+    shared(0xB65D8, 0xB6840, 0xB6B68, 'm4a')
+    add(0xB6844, 0xB6848, 'm4a', '.4byte 0x080BB4EC')
+    shared(0xB6848, 0xB6850, 0xB6DD8, 'm4a')
+    shared(0xB7FE0, 0xB8024, 0xB8570, 'bios')
+    shared(0xB8994, 0xB89D0, 0xB8F24, 'libgcc')
+    shared(0xB8E04, 0xB9174, 0xB9394, 'libgcc/libc')
+    # Trig, MultiSio, map and audio tables in data/rodata.s.
+    shared(0xB9174, 0xB93FC, 0xB9704, 'rodata')
+    add(0xB93FC, 0xB9400, 'rodata', '.4byte 0x030024B0')
+    shared(0xB9400, 0xB9444, 0xB9990, 'rodata')
+    add(0xB9444, 0xB9448, 'rodata', '.byte 0xFF, 0, 0xFD, 0xFF')
+    shared(0xB9448, 0xBB254, 0xB99D8, 'rodata')
+    # Shared, source-defined tables from data/rodata_libgcc_end.s.
+    for eu, end, usa in (
+        (0x477F3C, 0x47838C, 0x484F34),
+        (0x48FB7C, 0x48FEF0, 0x4DC420),
+        (0x49F878, 0x4AA9E0, 0x4F46A8),
+        (0x4AB5B8, 0x4B03C8, 0x5003E8),
+        (0x4B24B0, 0x4E6DD8, 0x5072E0),
+        (0x4EB8D8, 0x4EBCE8, 0x540708),
+        (0x4EC1C0, 0x4ECBE0, 0x540FF0),
+        (0x630F2C, 0x6312B8, 0x62DD9C),
+        (0xE92594, 0xE927D8, 0xE6D5D8),
+    ):
+        shared(usa, usa + end - eu, eu, 'rodata')
+    eu_build = (ROOT / 'shiningsoul2_eu.gba').read_bytes()
+    callbacks = {symbols[item.name[6:]]: item.name for item in compiled
+                 if item.name.startswith('__usa_') and item.name[6:] in symbols}
+    for start, end in ((0x4B03C8, 0x4B0AA0), (0x4B0AA0, 0x4B139C), (0x4B139C, 0x4B16E0)):
+        check_data(start, end)
+        add(start + 0x54E30, end + 0x54E30, 'pointers',
+            usa_data_words(eu_build, start, end, callbacks))
+    ordered = sorted(compiled + blocks, key=lambda fragment: fragment.address)
+    for left, right in zip(ordered, ordered[1:]):
+        end = left.address + len(left.data)
+        if end < ROM_BASE + 0xB9174 and end % 4 == 2 and right.address == end + 2:
+            add(end - ROM_BASE, right.address - ROM_BASE, 'alignment', '.zero 2')
+    return blocks
+
+
 def build(region, rom, out, output, prefix='arm-none-eabi-'):
     if region not in ('usa', 'jp'):
         raise RegionError('Use the standard make compare target for EU')
@@ -373,7 +507,10 @@ def build(region, rom, out, output, prefix='arm-none-eabi-'):
         symbols[name] = value
     shared_count = len(selected)
     selected = validate_intervals(selected + relocated + regional, len(target_data))
-    layout, gaps = render_layout(rom, identity['size'], selected)
+    support = usa_support(out, prefix, selected, symbols) if region == 'usa' else []
+    layout, gaps = render_layout(rom, identity['size'], selected + support)
+    if region == 'usa':
+        check_usa_gaps(gaps)
     defined = {item.name for item in selected}
     calls = (regional_refs | relocated_calls) - defined
     # A .thumb_set symbol is a Thumb entry for BL but a .word of it loses the Thumb bit, so BL
@@ -415,9 +552,12 @@ def build(region, rom, out, output, prefix='arm-none-eabi-'):
     relocated_prefix = '__%s_' % region
     report = {
         'schema_version': 1, 'region': region, 'identity': identity,
-        'method': 'exact normal C intervals (same-address and relocated EU, region-only) with explicit reference-byte gaps',
+        'method': 'exact normal C intervals (same-address and relocated EU, region-only) with separately accounted support and reference-byte gaps',
         'eu_source_rom_sha256': eu_identity['sha256'],
         'compiled_intervals': len(selected), 'compiled_interval_bytes': compiled_bytes,
+        'support_bytes': sum(len(item.data) for item in support),
+        'support_intervals': [{'kind': item.module, 'address': '0x%08X' % item.address,
+                               'bytes': len(item.data)} for item in sorted(support, key=lambda x: x.address)],
         'reference_bytes': sum(length for _, length in gaps), 'rom_bytes': len(result),
         'whole_rom_hash_matches': True,
         'limitation': 'This is not full regional C coverage or the EU matching/name percentage. Unchanged addresses do not establish a general regional relocation map.',
@@ -440,9 +580,9 @@ def build(region, rom, out, output, prefix='arm-none-eabi-'):
     shutil.copyfile(elf_path, output.with_suffix('.elf'))
     print('%s: OK (%s)' % (output.name, identity['sha1']))
     print('%s compiled C intervals (%s same-address EU, %s relocated EU, %s region-only), %s bytes; '
-          '%s reference bytes. Regional C coverage is incomplete.' %
+          '%s support bytes; %s reference bytes. Regional C coverage is incomplete.' %
           (len(selected), shared_count, len(relocated), len(regional), compiled_bytes,
-           report['reference_bytes']))
+           report['support_bytes'], report['reference_bytes']))
     return report
 
 
