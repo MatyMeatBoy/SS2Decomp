@@ -5490,7 +5490,7 @@ void sub_080135C4(u16 id) {
         stack = t6_stack135;
         t6_tasks135[id].f20 = 0;
         t6_players135[id].f13C = sub_08001494(10);
-        t6_cpuset(t6_template135, &t6_players135[id].f2, 10);
+        t6_cpuset(t6_template135, &t6_players135[id].f2, NAME_LENGTH);
         pl->fC = t6_template135->fA;
         pl->fE = t6_template135->fC;
     }

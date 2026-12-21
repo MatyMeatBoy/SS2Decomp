@@ -333,8 +333,6 @@ def main(argv=None):
             values = [word for word in words if word.startswith('0x')]
             if names and values:
                 known[names[0]] = int(values[-1], 16)
-    if args.region != 'usa':
-        parser.exit(1, 'Only the USA layout is described in include/region.h\n')
     target_rom = (ROOT / load_profiles()[args.region]['filename']).read_bytes()
     symbols, fragments, eu_address, relocations, placed, keys = region_diff.candidates(args.region)
     done = {eu for eu, _ in placed}

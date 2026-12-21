@@ -789,7 +789,11 @@ void sub_0800A34C(u32 music, s32 previous, s32 changed) {
                         break;
                     case 14:
                         if (sub_08056E50() == 0) {
+#ifdef REGION_JP
+                            t06_musicA34C(0xA5);
+#else
                             t06_musicA34C(11);
+#endif
                             return;
                         }
                         break;

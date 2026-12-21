@@ -9805,9 +9805,15 @@ void sub_08084F24(void)
     while ((gUnk_03006440 = sub_08001494(0x624)) == 0)
         sub_080003F0();
     *(u32 *)gUnk_03006440 = 0;
+#ifdef REGION_JP
+    while ((task84f24[8] = sub_08001494(0x800)) == 0)
+        sub_080003F0();
+    task84f24[4] = task84f24[8] + 0x7FC;
+#else
     while ((task84f24[8] = sub_08001494(0x900)) == 0)
         sub_080003F0();
     task84f24[4] = task84f24[8] + 0x8FC;
+#endif
     task84f24[2] = 0x64;
     task84f24[9] = (u32)sub_080854A0;
     task84f24[3] = (u32)sub_0807B7B4;
@@ -9824,9 +9830,15 @@ void sub_08084F9C(u32 arg)
     while ((gUnk_03006440 = sub_08001494(0x624)) == 0)
         sub_080003F0();
     *(u32 *)gUnk_03006440 = 0;
+#ifdef REGION_JP
+    while ((task84f9c[8] = sub_08001494(0x800)) == 0)
+        sub_080003F0();
+    task84f9c[4] = task84f9c[8] + 0x7FC;
+#else
     while ((task84f9c[8] = sub_08001494(0xA00)) == 0)
         sub_080003F0();
     task84f9c[4] = task84f9c[8] + 0x9FC;
+#endif
     task84f9c[2] = 0x64;
     task84f9c[9] = (u32)sub_08085518;
     task84f9c[3] = (u32)sub_08082BB0;

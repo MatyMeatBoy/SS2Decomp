@@ -2202,9 +2202,13 @@ void t21_20E08(u32 arg0, s32 arg1)
         state = sub_08065370(&data, 8, (s32)&a, (s32)&b, state);
         if (sub_0800CC98() == 0 && sub_0800CD8C() == 0 && sub_0800CCCC() == 0) {
     if (arg0 <= 3) {
+#ifdef REGION_JP
+        pos = t21_players20E08[arg0].position;
+#else
         playerAddr = arg0 * PLAYER_SIZE;
         playerAddr += (u32)t21_players20E08;
         pos = *(u16 **)playerAddr;
+#endif
         px = pos[0] >> 4;
         py = (u32)(pos[1] << 20) >> 20;
     } else {

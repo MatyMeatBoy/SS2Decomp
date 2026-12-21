@@ -259,9 +259,9 @@ u32 sub_08065D50(void)
         entry = (u8 *)(uintptr_t)gUnk_03006300 + gUnk_03006338 * 0x88;
         *(u32 *)(entry + 4) = 1;
         entry[0] = 0x81;
-        /* USA names are ten halfword characters, copied as five words. */
-        CpuSet((void *)gUnk_030034E0, entry + 8, 0x04000005);
-        entry[1] = 3;
+        /* USA/JP names are halfword characters (ten/eight), copied as words in eight-byte chunks. */
+        CpuSet((void *)gUnk_030034E0, entry + 8, 0x04000000 | NAME_LENGTH / 2);
+        entry[1] = (NAME_LENGTH * 2 + 7) / 8;
         gUnk_03006338++;
         return 1;
     }

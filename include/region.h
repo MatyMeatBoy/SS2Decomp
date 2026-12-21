@@ -18,7 +18,7 @@
 // Item data records (archive 0xB, sub_08007290): the USA name area is longer; fields from EU +0x9C
 // move by 0xD8 (ITEM_FIELD) and the EU u8 kind at +0x9B is a u16 at USA +0x174 (ITEM_KIND).
 // Character names (save +0, ten characters) are NameChar strings: bytes in EU, halfwords in USA,
-// which is where SAVE_FIELD's 10-byte shift comes from.
+// which is where SAVE_FIELD's 10-byte shift comes from. NAME_LENGTH: 10 characters (EU, USA), 8 (JP).
 // Encoded text strings are TextChar (u8 EU, u16 USA); control codes are TEXT_CTRL(0xFD) etc.
 // (EU 0xFD, USA 0xFFFD).
 // Enemy data records (stats such as level/experience): ENEMY_DATA_FIELD (USA +0x174, the same
@@ -39,6 +39,7 @@
 typedef u16 ItemKind;
 #define ITEM_KIND(r) (*(ItemKind *)((u8 *)(r) + ITEM_KIND_OFF))
 typedef u16 NameChar;
+#define NAME_LENGTH 10
 typedef u16 TextChar;
 #define TEXT_CTRL(c) (0xFF00 | (c))
 #define EQUIP_FIELD(o) ((o) + 0xDC)
@@ -63,6 +64,7 @@ typedef u16 EquipLevel;
 typedef u16 ItemKind;
 #define ITEM_KIND(r) (*(ItemKind *)((u8 *)(r) + ITEM_KIND_OFF))
 typedef u16 NameChar;
+#define NAME_LENGTH 8
 typedef u16 TextChar;
 #define TEXT_CTRL(c) (0xFF00 | (c))
 #define EQUIP_FIELD(o) ((o) + 0xDC)
@@ -83,6 +85,7 @@ typedef u16 EquipLevel;
 typedef u8 ItemKind;
 #define ITEM_KIND(r) (*(ItemKind *)((u8 *)(r) + ITEM_KIND_OFF))
 typedef u8 NameChar;
+#define NAME_LENGTH 10
 typedef u8 TextChar;
 #define TEXT_CTRL(c) (c)
 #define EQUIP_FIELD(o) (o)
