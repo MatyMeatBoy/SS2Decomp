@@ -35,10 +35,42 @@ gUnk_080B99C8:
 	.2byte 54463, 7362, 6962, 2498, 4962, 0
 	.global gUnk_080B99D4
 gUnk_080B99D4:
-	.incbin "baserom.gba", 0xB99D4, 0x4
+	.byte 0xA0, 0xFD, 0, 0
 	.global gUnk_080B99D8
 gUnk_080B99D8:
-	.incbin "baserom.gba", 0xB99D8, 0xF8
+	@ Four (x, y) pairs, followed by fixed-width map identifiers.
+	.2byte 33, 49, 80, 92, 156, 92, 205, 49
+	.ascii "DUN12"
+	.zero 3
+	.ascii "DUN11"
+	.zero 3
+	.ascii "DUN10"
+	.zero 3
+	.ascii "DUN9"
+	.zero 4
+	.ascii "DUN8"
+	.zero 4
+	.ascii "DUN7"
+	.zero 4
+	.ascii "DUN6"
+	.zero 4
+	.ascii "DUN5"
+	.zero 4
+	.ascii "DUN4"
+	.zero 4
+	.ascii "DUN3"
+	.zero 4
+	.ascii "DUN2"
+	.zero 4
+	.ascii "DUN1"
+	.zero 4
+	.ascii "TOWN"
+	.zero 4
+	@ Four 16-color palettes.
+	.irp color,0x001F,0x0000,0x03E0,0x7C00
+	.2byte 0x7FFF, \color, \color, \color
+	.zero 24
+	.endr
 	.global gUnk_080B9AD0
 gUnk_080B9AD0:
 	.byte 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
@@ -491,7 +523,7 @@ gUnk_080B9AD0:
 	.byte 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
 	.global gUnk_080BB6D0
 gUnk_080BB6D0:
-	.incbin "baserom.gba", 0xBB6D0, 0x14
+	.4byte 0, 524, 452, 380, 308
 	.global gUnk_080BB6E4
 gUnk_080BB6E4:
 	.byte 4, 0, 0, 0, 100, 0, 0, 0, 2, 0, 0, 0, 60, 0, 0, 0

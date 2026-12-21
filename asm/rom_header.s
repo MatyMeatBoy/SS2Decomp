@@ -7,6 +7,9 @@
 	.global RomHeader
 RomHeader:
 	b Start
-	@ Nintendo logo, game title "SHINING SOUL", game code "AU2P", maker "8P"
-	@ and the rest of the cartridge header are taken from the base ROM.
-	.incbin "baserom.gba", 0x4, 0xBC
+	@ Keep only the cartridge logo from the local dump.
+	.incbin "baserom.gba", 4, 0x9C
+	.ascii "SHINING SOUL", "AU2P", "8P"
+	.byte 0x96, 0, 0
+	.zero 7
+	.byte 0, 0x3E, 0, 0
