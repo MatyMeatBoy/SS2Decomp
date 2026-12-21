@@ -264,7 +264,7 @@ class NamingWorkflowTests(unittest.TestCase):
         self.assertNotIn('branches-ignore:', push)
         push_branches = [line.strip()[2:].strip("'\"") for line in push.splitlines()
                          if line.strip().startswith('- ')]
-        self.assertEqual(push_branches, ['claude/rom-decompilation-research-obsal6'])
+        self.assertEqual(push_branches, ['main'])
         self.assertIn('PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}', text)
         self.assertIn('PR_BASE_BRANCH: ${{ github.base_ref }}', text)
         self.assertIn('fetch-depth: 0', text)

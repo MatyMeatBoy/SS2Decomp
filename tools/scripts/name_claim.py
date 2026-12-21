@@ -19,7 +19,7 @@ from function_names import ANONYMOUS, IDENTIFIER
 ROOT = Path(__file__).resolve().parents[2]
 PREFIX = 'refs/heads/coord/names/'
 MANIFEST = 'coordination/name-claim.json'
-MAIN = 'claude/rom-decompilation-research-obsal6'
+MAIN = 'main'
 CATALOG = 'tools/config/function_names.json'
 REGISTRY = 'tools/config/functions.cfg'
 REPORT = 'docs/progress/functions.json'
