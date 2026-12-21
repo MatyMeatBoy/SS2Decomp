@@ -1,10 +1,18 @@
-# Shining Soul II (Europe) — Decompilation
+# Shining Soul II (Europe and USA) — Decompilation
 
 A **matching** decompilation of *Shining Soul II* for the Game Boy Advance
 (Europe, `AU2P`, En/Fr/De/Es/It): C source that compiles to the original ROM,
 byte for byte.
 
-## Where the project stands
+## Regional builds
+
+![Regional source coverage](docs/progress/regional_progress.svg)
+
+[Regional byte counts](docs/progress/regional_progress.md) � [USA function names and addresses](docs/progress/usa_functions.csv)
+
+Europe (AU2P) and USA (AU2E) rebuild byte for byte with locally supplied dumps. Run `make compare` for Europe and `python3 tools/scripts/region_build.py --region usa` for USA. The latter also requires the European build. Original assembly and libraries count toward matching code. Both builds still read raw assets from the dumps.
+
+## European game progress
 
 | | Question | Status | What is left |
 |---|---|---|---|
@@ -23,7 +31,7 @@ Three views. Click a tab to open it; the figure on each tab is its current progr
 <details open>
 <summary><img src="docs/progress/tab_code.svg?v=tabs10" alt="Code progress"> &nbsp;<b>Code</b>: is it matching?</summary>
 
-![code treemap](https://raw.githubusercontent.com/MatyMeatBoy/SS2Decomp/claude/rom-decompilation-research-obsal6/docs/progress/treemap.svg?v=tabs10)
+![code treemap](https://raw.githubusercontent.com/MatyMeatBoy/SS2Decomp/main/docs/progress/treemap.svg?v=tabs10)
 
 Each cell is one function (area = size in bytes):
 
@@ -52,7 +60,7 @@ See [metric definitions and naming workflow](docs/agents/PROGRESS_AND_NAMES.md).
 <details>
 <summary><img src="docs/progress/tab_names.svg?v=tabs10" alt="Names progress"> &nbsp;<b>Names</b>: do we know what each function does?</summary>
 
-![names treemap](https://raw.githubusercontent.com/MatyMeatBoy/SS2Decomp/claude/rom-decompilation-research-obsal6/docs/progress/names_treemap.svg?v=tabs10)
+![names treemap](https://raw.githubusercontent.com/MatyMeatBoy/SS2Decomp/main/docs/progress/names_treemap.svg?v=tabs10)
 
 Same map as the code view (one cell per function, area = size), coloured by
 identification: green has a name confirmed with evidence or already present in

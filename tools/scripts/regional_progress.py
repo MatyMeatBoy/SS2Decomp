@@ -129,6 +129,8 @@ def collect(root, modules, profiles=None, evidence=None):
             'admitted_c_functions': functions, 'excluded_receipts': excluded,
             'evidence_revision': item.get('evidence_revision'),
         }
+    import freeze_usa
+    freeze_usa.apply(root, result, raw)
     return result
 
 
@@ -171,7 +173,7 @@ def render_markdown(report):
         lines.append('| %s%s | %s | %d / %d | %s | %d / %d |' % (item['name'], ' (main)' if region == 'eu' else '', format_percent(c['percent']), c['matching'], c['total'], format_percent(d['percent']), d['done'], d['total']))
     lines += ['', report['limits'], '',
               'The EU code denominator covers the full configured code span, including SDK, original hand-written assembly and linked code. Matching C, that original assembly (kept as assembly, as in the original) and the linked toolchain libraries enter its numerator; only functions without matching C stay out. The byte counts differ from the main game-only metric because of the wider span.', '',
-              'USA/Japan use frozen exact-build receipts and current active-C status, not the EU percentage. Their reference-ROM reconstruction checksum is an integrity check, not source coverage. A changed data-source hash removes its credit until revalidated.', '',
+              'USA counts exact compiled intervals, assembly, alignment and linked libraries. EU data excludes raw dump includes. USA data counts verified source-backed tables. Run `python3 tools/scripts/freeze_usa.py` after changing build inputs. Japan retains its separate receipts. Their reference-ROM reconstruction checksum is an integrity check, not source coverage. A changed data-source hash removes its credit until revalidated.', '',
               'See [regional build/evidence guide](../agents/REGIONS.md) and [metric definitions](../agents/PROGRESS_AND_NAMES.md).', '']
     return '\n'.join(lines)
 
@@ -180,6 +182,8 @@ def write_outputs(root, out, modules):
     report = collect(root, modules)
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
+    import freeze_usa
+    freeze_usa.names(report, out, modules)
     for extension, text in [('json', json.dumps(report, indent=2) + '\n'),
                              ('svg', render_svg(report)), ('md', render_markdown(report))]:
         (out / ('regional_progress.' + extension)).write_text(text, encoding='utf-8', newline='\n')

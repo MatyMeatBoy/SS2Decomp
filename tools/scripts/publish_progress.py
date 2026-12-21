@@ -6,7 +6,7 @@ import subprocess
 import sys
 
 
-MAIN = "claude/rom-decompilation-research-obsal6"
+MAIN = "main"
 
 
 def publish(root, remote="origin", branch=MAIN, attempts=4, generate=None):

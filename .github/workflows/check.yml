@@ -2,7 +2,7 @@ name: check
 on:
   push:
     branches:
-      - 'claude/rom-decompilation-research-obsal6'
+      - 'main'
   pull_request:
 jobs:
   build:
@@ -68,7 +68,7 @@ jobs:
           /usr/bin/python3 tools/scripts/test_sdk_text_literal_runtime.py --combined
   progress:
     # Agents never commit docs/progress/*: it is regenerated here after every push to the main branch.
-    if: github.event_name == 'push' && github.ref == 'refs/heads/claude/rom-decompilation-research-obsal6'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: build
     runs-on: ubuntu-latest
     permissions:
