@@ -246,7 +246,7 @@ struct Position68 { s32 x, y; };
  * authority/history blocks processing. Local caster, or enemy caster on host path, may overwrite descriptor
  * target with enemy.id+4 and call 694AC; special kinds 4/7 instead call 29B98 directly. */
 s32 sub_08068A00(struct Position68 pos, u8 *attack) {
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
     struct Pl68 { u16 id; u8 p2[PLAYER_FIELD(0x20) - 2]; u16 state; u8 p22[PLAYER_FIELD(0x30) - PLAYER_FIELD(0x22)]; u32 flags; u8 p34[PLAYER_FIELD(0x68) - PLAYER_FIELD(0x34)]; u8 team; u8 p69[PLAYER_FIELD(0xDC) - PLAYER_FIELD(0x69)]; u32 counter; u8 pE0[4]; u32 ehist[5]; u32 phist[4]; u8 p108[PLAYER_FIELD(0x148) - PLAYER_FIELD(0x108)]; struct Po68 { u32 kind : 4, x : 12, y : 12, dir : 4; u8 flags : 6; } *pos; };
     struct En68 { u16 id; u8 p2[10]; u16 state; u8 pE[6]; s32 x, y; u8 p1C[0x34]; u32 counter, lastHit; u16 owner, mask; u8 p5C[0x180]; u8 active; u8 p1DD[ENEMY_FIELD(0x226) - 0x1DD]; u8 kind; u8 p227[ENEMY_SIZE - ENEMY_FIELD(0x227)]; };
     struct At68 { u32 owner, bit, target, kind, f10, level; };
@@ -898,7 +898,7 @@ extern u32 effectApply69(struct Payload69 *) asm("sub_08067D28");
 extern void effectFeedback69(u32,u32,void *) asm("sub_08069224");
 /* [TryQueueScaledStatusEffect] Kinds1/4 use resistance indices0/3 and distinct probability divisors 25/50; all
  * other kinds return. */
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
 void sub_08069080(struct Resist69 *res,u32 magIn,u32 level,u32 unused,u32 target,s32 kind)
 #else
 void sub_08069080(struct Resist69 *res,u16 magnitude,u32 level,u32 unused,u32 target,s32 kind)
@@ -911,7 +911,7 @@ void sub_08069080(struct Resist69 *res,u16 magnitude,u32 level,u32 unused,u32 ta
     u8 who;
     struct EffectEnemy69 *enemy;
     struct EffectPlayer69 *player;
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
     register u32 tgt69 asm("r9") = target;
     u16 magnitude;
     magnitude = magIn;
@@ -951,7 +951,7 @@ afterModify:;
         effectFeedback69(packet.control.bits.kind,magnitude,effectStats69+SAVE_FIELD(0x24));
         player->state=kind;
     }
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
 #undef target
 #endif
 }
@@ -1561,7 +1561,7 @@ void sub_08069C44(struct Z069A *arg) {
         }
         x+=z069Sin[((s16)angle)+0x40]*2;
         y+=z069Sin[((s16)angle)]*2;
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
         asm("" : : "r"(x), "r"(y));
 #endif
         z069Coords((s16)(x>>8),(s16)(y>>8),&dx,&dy,0x30,t);
@@ -3137,7 +3137,7 @@ void sub_0806CDF0(void *arg0)
       if (t071EMask & (1 << var_r5_2))
       {
         {
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
           typeof(pg) table = &gUnk_030056F4;
           s32 o = var_r5_2 * ENEMY_SIZE;
           temp_r4_4 = *table + o;
@@ -3198,7 +3198,7 @@ void sub_0806CDF0(void *arg0)
       }
       if (sp1C == temp_r0)
       {
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
         temp_r0_6 = (var_r9->fC4 += t71Heal[temp_r2]);
 #else
         {
@@ -4387,7 +4387,7 @@ void sub_0806E7D4(struct ArgE7D4 *arg)
                             spawnE7D4(e2->x, e2->y, player, 15, level);
                         }
                         if (sub_0800CC98() == 0 && sub_0800CD8C() == 0 && sub_0800CCCC() == 0) {
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
                             u32 levelFour = 4;
 #else
 #define levelFour 4
@@ -4396,7 +4396,7 @@ void sub_0806E7D4(struct ArgE7D4 *arg)
                                 palE7D4(0x17, spr.fC, 2);
                             if (gUnk_03003170.curLevel == levelFour && sub_0800CDC0())
                                 shadeB = 0;
-#ifndef REGION_USA
+#if !defined(REGION_USA) && !defined(REGION_JP)
 #undef levelFour
 #endif
                             if (sub_0800CB9C() != 0) {
@@ -4944,7 +4944,7 @@ u8 t6fTerrain(s32, s32, s32) asm("sub_0800AE50");
  * Target sentinels0xFF/0xFFFF differ across branches; enemy-owner branches use pl pointer uninitialized in C,
  * and return-origin uses tracked enemy pointer rather than guaranteed owner. */
 void sub_0806FF1C(struct T6fArg *arg0) {
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
     struct T6fDesc desc;
     s16 f0, f1;
     s16 x, y;
@@ -5908,7 +5908,7 @@ struct T6gXY { s32 x, y; };
  * burst helper on completion, then returns and repeats for a finite level-derived count. Abort/normal end
  * clears busy and the requested owner flag. */
 void sub_080710DC(struct T6fArg *arg0) {
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
     struct T6fDesc desc;
     s16 f0, f1;
     s16 x, y;
@@ -6892,7 +6892,7 @@ void sub_08072390(struct T39Arg *arg0) {
     u32 pal;
     u16 n;
     u32 myId, owner, bit, hi;
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
     struct T39Pl *p;
     struct T39Pos *pos;
     struct T39En *e;
@@ -7042,7 +7042,7 @@ void sub_08072390(struct T39Arg *arg0) {
                     p = &gT39Players[*tp];
                     t39Coords(p->pos->h0 >> 4, (u32)(p->pos->h2 << 20) >> 20, &x, &y, 0x30, 0);
                     { u8 c = sub_0800BC44(sx >> 8, sy >> 8, 0); pal = c; }
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
                     pAddr = &p;
 #endif
                     if (delays[i] == 0) {
@@ -7152,7 +7152,7 @@ s32 t75Draw(s32, s32, s32, u32, u32, void *, u32, u32) asm("sub_08007870");
  * applies/upgrades kind4 timed slots only on authoritative local target/owner. No targets draws forward
  * fallback. Final owner-done wait precedes flagclear; invalid owner>3 may leave player pointer uninitialized. */
 void sub_08072D5C(struct T75Arg *arg0) {
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
     struct T75Desc desc;
     u8 targets[8];
     u8 delays[8];
@@ -7786,7 +7786,7 @@ static inline struct Task07386C *task07386C(u32 who, u32 i)
  * same owner or free timer=-1, and installs/upgrades level from player+26 with halfword
  * duration(level*10+40)*60. */
 /* The USA version gives these tasks a 0xC00-byte stack. */
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
 #define TASK_STACK_0807386C 0xC00
 #else
 #define TASK_STACK_0807386C 0x800

@@ -1543,7 +1543,7 @@ extern void sub_0805990C(void); void sub_08032DE4(u32 arg0) {
  actor=arg;flag=3;if(actor>0x100000) {
  found=find32DE4(actor);
  if(found) *(u16 *)(found+0x42)=flag;
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
  } else if(arg) {actor=arg-1;if(actor<=4){u8 **table=(u8 **)&gUnk_030056F4;u32 eo=actor*ENEMY_SIZE;u8 *e=*table;e+=eo;sub_08019EB8(*(u16 *)(e+2),3);}}
 #else
  } else if(arg) {actor=arg-1;if(actor<=4){u8 **base=(u8 **)&gUnk_030056F4;raw=actor*ENEMY_SIZE;base=(u8 **)((u8 *)*base+raw);sub_08019EB8(*(u16 *)((u8 *)base+2),3);}}
@@ -3832,7 +3832,7 @@ void t36AScript(u32 input) {
     s32 var_r4;
     struct Player *temp_r1;
     u32 temp_r2;
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
     register u32 actorKey asm("r1");
 #else
     u32 actorKey;
@@ -4664,7 +4664,7 @@ void sub_08038D18(u32 arg){
  if(sub_080020F4())goto other;
  actor=arg;flag=3;
  if(actor>0x100000){found=find38D18(actor);if(found)*(u16 *)(found+0x42)=flag;}
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
  else if(arg){actor=arg-1;if(actor<=4){u8 **table=(u8 **)&gUnk_030056F4;u32 eo=actor*ENEMY_SIZE;u8 *e=*table;e+=eo;sub_08019EB8(*(u16 *)(e+2),3);}}
 #else
  else if(arg){actor=arg-1;if(actor<=4){register u8 **base asm("r1")=(u8 **)&gUnk_030056F4;raw=actor*ENEMY_SIZE;base=(u8 **)((u8 *)*base+raw);sub_08019EB8(*(u16 *)((u8 *)base+2),3);}}
@@ -4777,7 +4777,7 @@ enabled:
  if(sub_080020F4())goto other;
  actor=arg;flag=3;
  if(actor>0x100000){found=find392B4(actor);if(found)*(u16 *)(found+0x42)=flag;}
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
  else if(arg){actor=arg-1;if(actor<=4){u8 **table=(u8 **)&gUnk_030056F4;u32 eo=actor*ENEMY_SIZE;u8 *e=*table;e+=eo;sub_08019EB8(*(u16 *)(e+2),3);}}
 #else
  else if(arg){actor=arg-1;if(actor<=4){register u8 **base asm("r1")=(u8 **)&gUnk_030056F4;raw=actor*ENEMY_SIZE;base=(u8 **)((u8 *)*base+raw);sub_08019EB8(*(u16 *)((u8 *)base+2),3);}}
@@ -5368,7 +5368,7 @@ static inline u8 *t38_findAE6C(u32 arg) {
 }
 static inline void t38_setAE6C(u32 arg) {
     u32 value;
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
     register u32 key asm("r1")=arg;
 #else
     register u32 key asm("r2")=arg;

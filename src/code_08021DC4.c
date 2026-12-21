@@ -730,7 +730,7 @@ void sub_080226A4(void) {
         t22_gs->f36=0;
         asm("" : : "r"(t22_players));
         selected=player;
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
         t22_players[selected].fA4=t22_gs->fA0;
         pl=&t22_players[selected];
 #else
@@ -745,7 +745,7 @@ void sub_080226A4(void) {
         i=0;
         do { t22_players[selected].f34[i]=t22_gs->inv[i]; i++; } while(i<=7);
         { register u16 *seqPtr asm("r4"); u32 next;
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
         t22_seq=1; i=0; { register struct T22Save226A4 **cache asm("r5")=&t22_save226A4; asm("" : : "r"(cache)); { register struct T22Save226A4 **c2 asm("ip")=cache; asm("" : : "r"(c2)); } } seqPtr=&t22_seq;
 #else
         t22_seq=1; i=0; { register struct T22Save226A4 **savedAddr asm("r7")=&t22_save226A4;  { register struct T22Save226A4 **cache asm("ip")=&t22_save226A4; asm("" : : "r"(cache)); } } seqPtr=&t22_seq; 
@@ -4409,7 +4409,7 @@ check_loop_11:
         if (temp_r1 == 4) {
             t025State270->f38 = (s32) t025State270->f98;
             t025State270->f3C = (s32) t025State270->f98;
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
             t025Players270[sub_080020F4()].posA4 = M2C_FIELD(t025State270, struct V2W12 *, 0xA0);
 #else
             restoreId = sub_080020F4();
@@ -4918,7 +4918,7 @@ skip:
 }
 struct T025Packet27C { u16 f0, f2; u32 rest[3]; };
 struct T025Resource27C {
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
     u8 names[0x174];
 #endif
     u16 f0; u8 p2[4]; u8 f6, f7; u16 f8; u8 pA[6]; u16 f10; u8 p12[14]; };
@@ -5021,7 +5021,7 @@ void t025Effects27C(u16 *arg0)
                 } else {
                     eff->pos = t025World27C->pos160[i];
                 }
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
                 eff->res = &t025Resources27C[entry->kind];
                 eff->f10 = eff->res->f0 * 3;
 #else
@@ -5030,7 +5030,7 @@ void t025Effects27C(u16 *arg0)
                 eff->f10 = res->f0 * 3;
 #endif
                 eff->f16 = entry->spawn;
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
                 if (eff->res->f8 > 1)
                     t025Init27C(&sprites[i], t025Configs27C[eff->res->f8].f0, 0xD, 1, 0);
 #else
@@ -5038,7 +5038,7 @@ void t025Effects27C(u16 *arg0)
                     t025Init27C(&sprites[i], t025Configs27C[res->f8].f0, 0xD, 1, 0);
 #endif
                 else
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
                     t025Init27C(&sprites[i], t025Configs27C[eff->res->f8].f0, 0xD, -1, 0);
 #else
                     t025Init27C(&sprites[i], t025Configs27C[res->f8].f0, 0xD, -1, 0);
@@ -5082,7 +5082,7 @@ void t025Effects27C(u16 *arg0)
                 } else {
                     eff->pos = t025World27C->pos160[i];
                 }
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
                 eff->res = &t025Resources27C[entry->kind];
                 eff->f10 = eff->res->f0 * 3;
 #else
@@ -5091,7 +5091,7 @@ void t025Effects27C(u16 *arg0)
                 eff->f10 = res->f0 * 3;
 #endif
                 eff->f16 = entry->spawn;
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
                 if (eff->res->f8 > 1)
                     t025Init27C(&sprites[i], t025Configs27C[eff->res->f8].f0, 0xD, 1, 0);
 #else
@@ -5099,14 +5099,14 @@ void t025Effects27C(u16 *arg0)
                     t025Init27C(&sprites[i], t025Configs27C[res->f8].f0, 0xD, 1, 0);
 #endif
                 else
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
                     t025Init27C(&sprites[i], t025Configs27C[eff->res->f8].f0, 0xD, -1, 0);
 #else
                     t025Init27C(&sprites[i], t025Configs27C[res->f8].f0, 0xD, -1, 0);
 #endif
                 eff->f14 = t025World27C->active22C[i];
                 eff->f8 = t025Configs27C[eff->res->f8].f4;
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
                 eff->fA = 0;
                 eff->fC = 0;
                 eff->fE = 0;
@@ -5248,7 +5248,7 @@ void t025Effects27C(u16 *arg0)
                 if (z != 0) {
                     eff->f8 = t025Configs27C[res->f8].f4 + 2;
                 } else {
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
                     t025Init27C(&sprites[g], RES_ID(0x50053), 0xD, -1, z);
 #else
                     t025Init27C(&sprites[g], 0x50053, 0xD, -1, z);

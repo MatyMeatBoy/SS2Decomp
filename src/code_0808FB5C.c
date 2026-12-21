@@ -553,7 +553,7 @@ extern void palette90495(u32,u32,u32) asm("sub_08000AF0");
  * index when the debounce counter is zero, A starts the selected ID and B stops audio in selection mode or
  * exits the idle mode. These are input-update/task-loop semantics, not fixed elapsed-frame guarantees. */
 void sub_080904A4(void) {
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
     /* USA: each table entry carries its own name; the mode strings sit before the empty one. */
     struct Song90495 { u16 id; u8 name[26]; };
     extern struct Song90495 songsU90495[] asm("gUnk_085181C0");
@@ -2017,7 +2017,7 @@ extern u32 language096F asm("gUnk_03003470");
  * until zero/0xFD. Each branch copies at most 255 bytes. On ordinary termination writes 0xFD; hitting that
  * copy limit returns without appending a terminator. This is not a Unicode decoder or a universal
  * interpretation of the mode global. */
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
 /* USA: a single ASCII-to-TextChar path (no language mode); digits map to +0x11. */
 s32 sub_08091F9C(u8 *input,u8 *out)
 {

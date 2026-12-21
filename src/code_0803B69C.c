@@ -213,7 +213,7 @@ while(!sub_0805EEFC((void *)msg)) {if(sub_0800CDF8()) {sub_0805EFBC();break;} su
   do {if(t39_bc3c_id((u8 *)item)==1&&item->kind==0x30) total++;item++;idx++;} while(idx<=24);
   if(total>0 && sub_080020F4()==0) {
    id=arg0;mode=3;if(id>0x100000) {slot=t39_bc3c_find(id);if(slot)slot->state=mode;}
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
    else if(arg0) {id=arg0-1;if(id<=4){u8 **table=(u8 **)&gUnk_030056F4;u32 eo=id*ENEMY_SIZE;u8 *e=*table;e+=eo;sub_08019EB8(*(u16 *)(e+2),3);}}
 #else
    else if(arg0) {id=arg0-1;if(id<=4){entityGlobal=(u8 **)&gUnk_030056F4;entityOffset=id*ENEMY_SIZE;base1=*entityGlobal+entityOffset;sub_08019EB8(*(u16 *)(base1+2),3);}}
@@ -1154,7 +1154,7 @@ static inline u8 *findSetDE84(u32 arg) {
 }
 static inline void setDE84(u32 arg) {
     u32 value;
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
     register u32 key asm("r1")=arg;
 #else
     register u32 key asm("r2")=arg;
@@ -1450,7 +1450,7 @@ void sub_0803E638(void) {
     s32 out[4];
     u8 *setPointerE638;
     u8 *setResultE638;
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
     register u32 setKeyE638 asm("r1");
 #else
     register u32 setKeyE638 asm("r2");
@@ -3214,7 +3214,7 @@ void sub_08041030(s32 arg0, s32 arg1) {
     register void (*cbInit)(void) asm("r5");
     s32 *var_r0;
     register void (*cbFinal)(void) asm("r4");
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
     register s32 rawPose asm("r1");
 #else
     register s32 rawPose asm("r2");
@@ -4805,7 +4805,7 @@ static inline void t44_markActor(u32 actor)
 {
     u8 *slot;
     u32 record;
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
     register u32 key asm("r1")=actor;
 #else
     register u32 key asm("r2")=actor;

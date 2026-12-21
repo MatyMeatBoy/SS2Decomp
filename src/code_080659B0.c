@@ -251,7 +251,7 @@ void sub_08065CA8(void)
 }
 /* [EnqueueLinkPlayerName] Matched producer sub_08065D50 enqueues tag 0x81 in the 0x88-byte link queue; 2
  * eight-byte chunks. Payload: bytes+0..9 = current save record+0..9. */
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
 u32 sub_08065D50(void)
 {
     u8 *entry;
@@ -547,7 +547,7 @@ extern struct EntityC467 *entitiesC467 asm("gUnk_030056F4");
  * returns 1 without count growth. Otherwise appends a status 1/tag 0x91/one-chunk record, copies
  * actor+0x1FC..0x203, increments count and returns 1. It does not update status 2 records, validate the
  * signed/full-width slot index or copy world coordinates. */
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
 u32 sub_080662C4(s32 index)
 {
     register s32 idx asm("r9") = index;
@@ -1215,7 +1215,7 @@ restart:
         sub_0800224C();
         switch (tag - 0x81) {
         case 0: /* profile: 10 bytes -> Player+2 */
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
             CpuSet(d, gRxPlayers[peer].name, 10);
 #else
             {
@@ -1639,7 +1639,7 @@ restart:
                 pls = gRxPlayers;
                 off = 0;
                 dur = 0x168;
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
                 for (; i < 5; i++) {
                     struct RxEnt *ent; u8 *b;
                     if ((gRxEntityMask & (1 << i)) && (b = (u8 *)gRxEnts, d[0] == (ent = (struct RxEnt *)(ENEMY_SIZE * i + (u32)b))->f2)) {

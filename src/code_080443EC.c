@@ -144,7 +144,7 @@ static inline u32 ask5E8(u16 id)
 static inline u8 *find5E8(u32 actor)
 {
     u8 *p;
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
     register u32 key asm("r1") = actor;
 #else
 #define key actor
@@ -221,7 +221,7 @@ static inline void mark5E8(u32 target)
     u32 actor = target;
     u16 v;
     
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
     asm("" : "+r"(actor));
 #endif
     v = 3;
@@ -230,7 +230,7 @@ static inline void mark5E8(u32 target)
         if (p) *(u16 *)(p + 0x42) = v;
     } else if (target != 0) {
         u32 i = target - 1;
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
         if (i <= 4) { u8 **table = (u8 **)&records5E8; u32 off = i * ENEMY_SIZE; u8 *e = *table; e += off; rec5E8(*(u16 *)(e + 2), 3); }
 #else
         if (i <= 4) { register u8 **base asm("r1") = (u8 **)&records5E8; s32 raw = i * ENEMY_SIZE; base = (u8 **)((u8 *)*base + raw); rec5E8(*(u16 *)((u8 *)base + 2), 3); }
@@ -252,7 +252,7 @@ static inline void mark2_5E8(u32 target)
         if (p) *(u16 *)(p + 0x42) = v;
     } else if (target != 0) {
         u32 i = target - 1;
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
         if (i <= 4) { u8 **table = (u8 **)&records5E8; u32 off = i * ENEMY_SIZE; u8 *e = *table; e += off; rec5E8(*(u16 *)(e + 2), 3); }
 #else
         if (i <= 4) { register u8 **base asm("r1") = (u8 **)&records5E8; s32 raw = i * ENEMY_SIZE; base = (u8 **)((u8 *)*base + raw); rec5E8(*(u16 *)((u8 *)base + 2), 3); }
@@ -905,7 +905,7 @@ static inline u32 countF4445(u32 n) { return n; }
 }
 static inline void setlvF4445(u32 id, u16 v) {
     struct Actor566045 *ap;
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
     register u32 key asm("r1") = id;
 #else
     register u32 key asm("r2") = id;
@@ -1086,7 +1086,7 @@ while(sub_0805F184())sub_080003F0();while(sub_0805EF90())sub_080003F0();task=sub
  actor=arg;flag=3;if(arg>0x100000) {
  found=find46490(actor);
  if(found) *(u16 *)(found+0x42)=flag;
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
  } else if(arg) {actor=arg-1;if(actor<=4){u8 **table=(u8 **)&gUnk_030056F4;u32 eo=actor*ENEMY_SIZE;u8 *e=*table;e+=eo;sub_08019EB8(*(u16 *)(e+2),3);}}
 #else
  } else if(arg) {actor=arg-1;if(actor<=4){u8 **base=(u8 **)&gUnk_030056F4;raw=actor*ENEMY_SIZE;base=(u8 **)((u8 *)*base+raw);sub_08019EB8(*(u16 *)((u8 *)base+2),3);}}
@@ -1153,7 +1153,7 @@ while(sub_0805F184())sub_080003F0();while(sub_0805EF90())sub_080003F0();task=sub
  actor=arg;flag=3;if(arg>0x100000) {
  found=find469DC(actor);
  if(found) *(u16 *)(found+0x42)=flag;
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
  } else if(arg) {actor=arg-1;if(actor<=4){u8 **table=(u8 **)&gUnk_030056F4;u32 eo=actor*ENEMY_SIZE;u8 *e=*table;e+=eo;sub_08019EB8(*(u16 *)(e+2),3);}}
 #else
  } else if(arg) {actor=arg-1;if(actor<=4){u8 **base=(u8 **)&gUnk_030056F4;raw=actor*ENEMY_SIZE;base=(u8 **)((u8 *)*base+raw);sub_08019EB8(*(u16 *)((u8 *)base+2),3);}}
@@ -1220,7 +1220,7 @@ while(sub_0805F184())sub_080003F0();while(sub_0805EF90())sub_080003F0();task=sub
  actor=arg;flag=3;if(arg>0x100000) {
  found=find46F28(actor);
  if(found) *(u16 *)(found+0x42)=flag;
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
  } else if(arg) {actor=arg-1;if(actor<=4){u8 **table=(u8 **)&gUnk_030056F4;u32 eo=actor*ENEMY_SIZE;u8 *e=*table;e+=eo;sub_08019EB8(*(u16 *)(e+2),3);}}
 #else
  } else if(arg) {actor=arg-1;if(actor<=4){u8 **base=(u8 **)&gUnk_030056F4;raw=actor*ENEMY_SIZE;base=(u8 **)((u8 *)*base+raw);sub_08019EB8(*(u16 *)((u8 *)base+2),3);}}
@@ -1279,7 +1279,7 @@ void sub_08047474(u32 arg0) {
  actor=arg;flag=3;if(actor>0x100000) {
  found=find47474(actor);data=cmd.data;
  if(found) *(u16 *)(found+0x42)=flag;
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
  } else if(arg) {actor=arg-1;data=cmd.data;if(actor<=4){u8 **table=(u8 **)&gUnk_030056F4;u32 eo=actor*ENEMY_SIZE;u8 *e=*table;e+=eo;sub_08019EB8(*(u16 *)(e+2),3);}}
 #else
  } else if(arg) {actor=arg-1;data=cmd.data;if(actor<=4){u8 **base=(u8 **)&gUnk_030056F4;raw=actor*ENEMY_SIZE;base=(u8 **)((u8 *)*base+raw);sub_08019EB8(*(u16 *)((u8 *)base+2),3);}}
@@ -3904,7 +3904,7 @@ static inline void t49_bindB100(void *callback, u32 arg, s16 index)
     u32 i;
     s32 slot = index;
     u32 offset;
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
     register struct T49EntityB100 **table asm("r2");
 #else
     register struct T49EntityB100 **table asm("r1");
@@ -4469,7 +4469,7 @@ static inline struct T49EntryBC38 *t49_findBC38(u32 actor)
 static inline void t49_stateBC38(u32 actor)
 {
     register u32 current asm("r5")=actor;
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
     register u32 savedActor asm("r1")=current;
 #else
     register u32 savedActor asm("r2")=current;
@@ -4484,7 +4484,7 @@ static inline void t49_stateBC38(u32 actor)
         u32 index=current-1;
         if(index<=4) {
             struct T49EntityBC38 **table=&t49_entitiesBC38;
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
             u32 offset=index*ENEMY_SIZE;
 #else
             register u32 offset asm("r0")=index*ENEMY_SIZE;

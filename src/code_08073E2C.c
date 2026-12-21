@@ -119,7 +119,7 @@ u16 sub_08073EE8(u16 width, s32 range)
                 d = diffEE8(angEE8(dx, dy), dirEE8(&player->pos));
                 {
                     /* The ROM reloads the spilled limits into r2/r3 here. */
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
                     register u32 w asm("r3") = width;
 #else
                     register u32 w asm("r2") = width;
@@ -130,7 +130,7 @@ u16 sub_08073EE8(u16 width, s32 range)
                 }
                 dist = Sqrt(dx * dx + dy * dy);
                 {
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
                     register u32 rg asm("r1") = range;
 #else
                     register u32 rg asm("r3") = range;
@@ -150,7 +150,7 @@ u16 sub_08073EE8(u16 width, s32 range)
             return cand->f0;
         }
     }
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
     {
         register u32 reset asm("r3") = 0xFFFF;
         register u32 none asm("r0");
@@ -169,7 +169,7 @@ u16 sub_08073EE8(u16 width, s32 range)
 #endif
     do {
         if (active076EE8 & (1 << i)) {
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
             {
                 u8 **table = (u8 **)&enemies076EE8;
                 u32 eo = i * ENEMY_SIZE;
@@ -193,7 +193,7 @@ u16 sub_08073EE8(u16 width, s32 range)
                 }
             }
         }
-#ifndef REGION_USA
+#if !defined(REGION_USA) && !defined(REGION_JP)
         offset += sizeof(struct Ene076EE8);
 #endif
         i++;
@@ -207,7 +207,7 @@ extern struct Ply076EE8 players07614C[] asm("gUnk_03003CE0");
 extern struct Ene076EE8 *enemies07614C asm("gUnk_030056F4");
 extern u32 active07614C asm("gUnk_030056FC");
 extern u16 directions07614C[] asm("gUnk_0849E730");
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
 static inline u16 dir414C(struct Pos076EE8 **pos) { register u16 *table asm("r2") = directions07614C; return table[((u8 *)*pos)[3] >> 4]; }
 #else
 static inline u16 dir414C(struct Pos076EE8 **pos) { return directions07614C[((u8 *)*pos)[3] >> 4]; }
@@ -219,7 +219,7 @@ static inline s32 diff414C(u32 a, u16 b) {
  { s32 t = (s16)angle; if (t < -8) angle = t + 16; } 
  d = (s16)angle; if (d < 0) d = -d;
  return d; }
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
 static inline s32 diffB414C(u32 a, u16 b) {
  register u32 bb asm("r1") = b; u16 angle = (a >> 12) - bb; s32 d;
  { s32 t = (s16)angle; if (t > 8) angle = t - 16; }
@@ -262,7 +262,7 @@ s32 sub_0807414C(struct Ply076EE8 *player, u16 width, u32 range)
                 d = diffB414C(ang414C(dx, dy), dir414C(&player->pos));
                 {
                     /* The ROM reloads the spilled limits into r2/r1/r2 here. */
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
                     register u32 w asm("r1") = width;
 #else
                     register u32 w asm("r2") = width;
@@ -328,7 +328,7 @@ extern u32 active076398 asm("gUnk_030056FC");
 s32 nearest076398(u32 inputSelf,u32 inputExcluded,s32 x,s32 y,s32 range)
 {
     u32 self=(u16)inputSelf;
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
     register u32 best asm("r8"),nearest asm("sl"),index asm("r4");
 #else
     register u32 best asm("r9"),nearest asm("r8"),index asm("r4");
@@ -407,7 +407,7 @@ s32 nearest076398(u32 inputSelf,u32 inputExcluded,s32 x,s32 y,s32 range)
     offset=0;
     do{
         if(active076398 & (1<<index)){
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
             {
                 u8 **table=&enemies076398;
                 u32 eo=index*ENEMY_SIZE; u8 *b=*table; enemy=b+eo;
@@ -434,7 +434,7 @@ s32 nearest076398(u32 inputSelf,u32 inputExcluded,s32 x,s32 y,s32 range)
         if(nearest!=-1U){
             u8 **address=&enemies076398;
             u32 selected=nearest;
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
             u32 eo=nearest*ENEMY_SIZE; u8 *object=*address+eo;
             enemy=object;
             result=F_076398(enemy,u16,2);
@@ -1095,7 +1095,7 @@ static inline s32 wait5778(struct Ply5778 *p, u32 n)
  * cumulatively adds 0x18 to attack byte+A9 on successful rolls. */
 void sub_08075778(struct Arg5778 *arg)
 {
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
     struct Spr5778 spr;
     u8 atk[ITEM_FIELD(0xC4)];
     s16 dx, dy;
@@ -1868,7 +1868,7 @@ void sub_080761A4_c(struct Arg61A4 *arg) asm("sub_080761A4");
  * player flag 0x200000 and cumulatively adds 0x18 to attack byte+A9 on successful rolls. */
 void sub_080761A4_c(struct Arg61A4 *arg)
 {
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
     struct Spr61A4 spr;
     u8 atk[ITEM_FIELD(0xC4)];
     s16 dx, dy;
@@ -2692,7 +2692,7 @@ void sub_08076BA0(struct Arg6BA0 *arg)
         for (j = 0; j <= 4; j++) {
             if (e6BA0Mask & (1 << j)) {
                 e = &e6BA0Base[j];
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
                 if (e->state != 11 && e->f2 == target)
                     break;
 #else
@@ -2702,7 +2702,7 @@ void sub_08076BA0(struct Arg6BA0 *arg)
 #endif
             }
         }
-#ifndef REGION_USA
+#if !defined(REGION_USA) && !defined(REGION_JP)
     found:
 #endif
         if (j > 4)
@@ -2728,7 +2728,7 @@ void sub_08076BA0(struct Arg6BA0 *arg)
                     ang = sa - 0x100;
             }
         } else {
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
             dx = (p6BA0[target].entity->xRaw >> 4) - (x >> 8);
             dy = ((u32)(p6BA0[target].entity->yRaw << 20) >> 20) - (y >> 8);
 #else
@@ -3880,7 +3880,7 @@ void sub_08078BCC(s32 who, s32 bit)
     s32 r;
     s32 mode; /* constant 0, rematerialized as `movs r3, #0; cmp r3, #0` */
 
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
     /* Emit nothing; the instruction count sets the GCSE hash size, which orders the spill slots. */
 #define PAD8 asm(""); asm(""); asm(""); asm(""); asm(""); asm(""); asm(""); asm("");
     PAD8 PAD8 PAD8 PAD8 asm(""); asm("");
@@ -4848,7 +4848,7 @@ s32 sub_0807A2E0(u8 a)
 }
 struct Save378 { u32 w0; u8 p4[SAVE_FIELD(0xA) - 4]; u16 hA, hC; u8 pE[SAVE_FIELD(0x1C) - SAVE_FIELD(0xE)]; u32 w1C, w20; u8 p24[8]; u32 w2C; };
 struct Sum378 { u8 valid, b1, b2, b3, b4, b5, b6, b7; u32 w8; u16 hC, hE;
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
     NameChar name[10];
 #else
     NameChar name[12];
@@ -4955,7 +4955,7 @@ u32 sub_0807A4B4(struct Sum378 *entries, u8 index)
         *(u16 *)((u8 *)save + SAVE_FIELD(0xE)) = index;
         *flag = 0;
         for (i = 0; i <= 9; i++)
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
             { register NameChar *dst asm("r0") = (NameChar *)gSave378; register NameChar ch asm("r1"); asm("" : "+r"(dst)); dst += i; ch = entries[index].name[i]; *dst = ch; }
 #else
             ((NameChar *)gSave378)[i] = entries[index].name[i];

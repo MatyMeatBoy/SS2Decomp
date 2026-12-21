@@ -18,7 +18,7 @@ extern s32 gUnk_03000324;
 #define SD878(p,o) (*(s16 *)((u8 *)(p)+(o)))
 #define ID878(p,o) (*(s32 *)((u8 *)(p)+(o)))
 #define PD878(p,o) ((u16 *)((u8 *)(p)+(o)))
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
 #define PAL_D878 (*PD878(resource, ENEMY_DATA_FIELD(0xD6)))
 #else
 #define PAL_D878 (*pal)
@@ -113,7 +113,7 @@ void sub_0809D878(void *input)
     s32 finished;
     u16 *frame;
     u16 *tick;
-#ifndef REGION_USA
+#if !defined(REGION_USA) && !defined(REGION_JP)
     u16 *pal;
 #endif
     struct ActorD878 *actor;
@@ -179,7 +179,7 @@ void sub_0809D878(void *input)
     tick = &actor->tick;
     frame = &actor->frame;
     animation = &actor->anim;
-#ifndef REGION_USA
+#if !defined(REGION_USA) && !defined(REGION_JP)
     pal = PD878(resource, ENEMY_DATA_FIELD(0xD6));
 #endif
     do {
@@ -2024,7 +2024,7 @@ void sub_080A0B44(void)
     u16 frame1, tick1, frame2, tick2;
     s16 screenX, screenY;
     s32 velocity[2];
-#ifndef REGION_USA
+#if !defined(REGION_USA) && !defined(REGION_JP)
     register struct ActorA0B44 **ref asm("sl");
 #endif
     struct SubA0B44 *sub;
@@ -2047,7 +2047,7 @@ void sub_080A0B44(void)
     s32 distance;
     u32 serial;
 
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
     sub = &actorA0B44->sub;
 #else
     ref = &actorA0B44;
@@ -2114,17 +2114,17 @@ void sub_080A0B44(void)
             animA0B44(&sprite2, anim, &frame2, &tick2, animArg);
         if (sub_0800CCCC() == 0 && sub_0800CD8C() == 0 && sub_0800CD34() == 0 &&
             (zero = sub_0800CC98()) == 0) {
-#ifndef REGION_USA
+#if !defined(REGION_USA) && !defined(REGION_JP)
             palette = &sub->paletteOffset;
 #endif
             if (state == 0 || state == 1) {
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
                 sub_08000AF0(variantA0B44 + 16, sprite1.palette + (sub->paletteOffset << 5), 1);
 #else
                 sub_08000AF0(variantA0B44 + 16, sprite1.palette + (*palette << 5), 1);
 #endif
                 {
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
                     struct ActorA0B44 *a = actorA0B44;
 #else
                     register struct ActorA0B44 **r asm("r2") = ref;
@@ -2147,7 +2147,7 @@ void sub_080A0B44(void)
                 }
                 object->y = screenY;
                 {
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
                     struct ActorA0B44 *a = actorA0B44;
 #else
                     struct ActorA0B44 *a = *ref;
@@ -2156,7 +2156,7 @@ void sub_080A0B44(void)
                     pos.y = a->y - 0x3000;
                 }
             }
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
             sub_08000AF0(variantA0B44 + 16, sprite2.palette + (sub->paletteOffset << 5), 1);
 #else
             sub_08000AF0(variantA0B44 + 16, sprite2.palette + (*palette << 5), 1);
@@ -2204,7 +2204,7 @@ void sub_080A0B44(void)
             u32 seenByteOffset;
             ((struct PlayerA0B44 *)playerBase)[motionPlayer].motion = 0xFFFE;
             player = sub_080020F4();
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
             actor = actorA0B44;
 #else
             actor = *ref;
@@ -2215,7 +2215,7 @@ void sub_080A0B44(void)
             playerBase += PLAYER_FIELD(0xE4);
             *(u32 *)(seenByteOffset + (u32)playerBase) = actor->serial++;
         }
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
         hit = 1;
 #else
         {
@@ -2428,7 +2428,7 @@ void sub_080A11B4(void)
 #define SA12(p,o) (*(s16 *)((u8 *)(p)+(o)))
 #define IA12(p,o) (*(s32 *)((u8 *)(p)+(o)))
 #define PA12(p,o) ((u16 *)((u8 *)(p)+(o)))
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
 #define PAL_A12 (*PA12(resource, ENEMY_DATA_FIELD(0xD6)))
 #else
 #define PAL_A12 (*pal)
@@ -2478,7 +2478,7 @@ void sub_080A1208(void *input)
     u16 chase;
     u16 elapsed;
     s16 floatingOffset;
-#ifndef REGION_USA
+#if !defined(REGION_USA) && !defined(REGION_JP)
     u16 *pal;
 #endif
     u16 *frame;
@@ -2534,7 +2534,7 @@ void sub_080A1208(void *input)
     tick = &actor->tick;
     frame = &actor->frame;
     animation = &actor->anim;
-#ifndef REGION_USA
+#if !defined(REGION_USA) && !defined(REGION_JP)
     pal = PA12(resource, ENEMY_DATA_FIELD(0xD6));
 #endif
     do {
@@ -3187,7 +3187,7 @@ extern s32 s1E46CA27(void *, void *) asm("sub_0801E46C");
 extern s32 s1E4CCA27(void *, s32) asm("sub_0801E4CC");
 extern void s6171CA27(void *, s32) asm("sub_0806171C");
 
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
 #define D6_A27 (aux->fD6)
 #else
 #define D6_A27 (*pD6)
@@ -3208,7 +3208,7 @@ void sub_080A27B8(struct EntA27 *self)
     u16 flash;
     u16 wait8;
     u16 wait4;
-#ifndef REGION_USA
+#if !defined(REGION_USA) && !defined(REGION_JP)
     u16 *pD6;
 #endif
     s16 shake;
@@ -3271,7 +3271,7 @@ void sub_080A27B8(struct EntA27 *self)
     selfA27->f202 = selfA27->f2;
     selfA27->f200 = 0xFF;
     s67C18A27();
-#ifndef REGION_USA
+#if !defined(REGION_USA) && !defined(REGION_JP)
     pD6 = &aux->fD6;
 #endif
     while (s67C08A27() == 0)

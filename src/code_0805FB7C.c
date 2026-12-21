@@ -192,7 +192,7 @@ void sub_0805FC80(struct IconPosition63 pos, u16 *item, u32 flags)
         break;
     }
     if (mode & 1) {
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
         s32 rawY;
         s32 cameraX;
         s32 camera = sub_0800CCCC();
@@ -273,7 +273,7 @@ extern s32 divFF63(s32 *, u32) asm("sub_08000498");
  * independently anchored by original ASM. */
 void sub_0805FFBC(s32 x, s32 y, struct ItemName63 *item, s32 flags)
 {
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
     TextChar buf[30];
     TextChar numeric[30];
     s32 value;
@@ -2054,7 +2054,7 @@ static inline void DrawScaled624(struct Spr624 *p, s32 x, s32 y, u16 id, u16 fra
 void sub_080624D8_(void) asm("sub_080624D8");
 void sub_080624D8_(void)
 {
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
     struct Menu624 m;
     u32 sel;
     u16 k;

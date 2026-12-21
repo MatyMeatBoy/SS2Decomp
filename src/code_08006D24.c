@@ -180,7 +180,7 @@ s32 sub_08006EE0(s32 value, s32 *archive)
     case 18: resource = gUnk_0842A6D4 + ITEM_FIELD(0xA4) * (value & 0xFFFF); break;
     case 19: resource = gUnk_084742BC + ITEM_FIELD(0xB0) * (value & 0xFFFF); break;
     case 20:
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
         /* USA has a sixth text table, without an EU counterpart. */
         {
             u8 **table;

@@ -120,7 +120,7 @@ u32 sub_0805D278(void *state) {
  * requires the class permission bit in record halfword +0xA2 indexed by the low byte of 1DE60, then requires
  * record byte +0xA1 not exceed signed local-player halfword +0x38. Returns 1 only when all tests pass. The
  * player field is not renamed as an unrelated stat. */
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
 /* USA glove records (archive E) keep the class bits at +0x182 and a halfword level at +0x180. */
 u32 sub_0805D2E0(void *state) {
     u8 *resource;
@@ -903,7 +903,7 @@ slot_found:
     task[0x70]=index;
     M2C_FIELD(task,u32 *,0x28)=sub_0805D720(0,14,27,3);
     if(duration==-2) {
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
         sub_08065158(task+0x2C,0x50002,0,0x80000000,0);
 #else
         switch(gUnk_03003470) {
@@ -982,7 +982,7 @@ extern void text0C4(u8 *, u16, u32) asm("sub_0801A3D0");
 extern void sub_08065264(void *, s32, s32, u16, u16);
 extern s32 anim0C4(void *, u16, u16 *, u16 *, s32) asm("sub_08065370");
 extern u16 keys0C4 asm("gUnk_03001324");
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
 struct Char0C4 { u16 v; };
 struct Text0C4 { u16 c[14]; };
 struct Party0C4 { u16 name[PLAYER_SIZE / 2]; };
@@ -2335,7 +2335,7 @@ void sub_0805EFBC_impl(void)
  * pool or allocate the distinct dialogue-task pool. */
 void sub_0805F020(void)
 {
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
     /* USA has a single language: no language index in the resource id. */
     void *src = sub_08007290((void *)0x10010003);
 #else
@@ -2358,7 +2358,7 @@ void sub_0805F020(void)
  * submissions when full, so this routine does not establish unconditional completed hardware upload or a fixed
  * elapsed-video-frame wait. */
 void sub_0805F07C(void) {
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
     sub_08001348(sub_08007290(0x10010003), 0x06008000, 0x4000);
 #else
     sub_08001348(sub_08007290(gUnk_03003470 + 0x10010003), 0x06008000, 0x4000);
@@ -2477,7 +2477,7 @@ void sub_0805F1B0_void(void) {
     load62(0x50003,&asset62_03006074,9,-1,&gUnk_08518938);
     load62(0x50004,&asset62_030060A8,9,-1,&gUnk_08518938);
     load62(0x50005,&asset62_030060DC,9,-1,&gUnk_08518938);
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
     load62(0x50006,&asset62_03005D80,9,4,&gUnk_08518938);
 #else
     switch(gUnk_03003470) {

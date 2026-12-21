@@ -269,7 +269,7 @@ static inline u16 D368_Level3(u8 *p) {
     i = 7;
     asm("");
     for (; i >= 0; i--) {
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
         u16 t = ({ u16 *entry = &gUnk_0847ACE8[i]; h * 2 + *entry; });
 #else
         u16 t = gUnk_0847ACE8[i] + h * 2;
@@ -674,7 +674,7 @@ void sub_0800D368(void *arg0) {
     s32 var_r1_8;
     s32 var_r1_9;
     s32 var_r4_11;
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
     register u32 maskA asm("r5");
     u32 maskZ;
     register s32 var_r5_7 asm("r6");
@@ -881,7 +881,7 @@ void sub_0800D368(void *arg0) {
     u32 var_r3_12;
     u32 var_r4_10;
     u32 var_r5;
-#ifndef REGION_USA
+#if !defined(REGION_USA) && !defined(REGION_JP)
 #define maskA var_r5
 #define maskZ var_r5
 #endif
@@ -1523,7 +1523,7 @@ block_197:
                                     }
                                     if ((d368_sub_0800CF80() == 0) && (sp128 == 1) && (temp_r0_9 = ((struct PlayerD368 *)arg0)->f20, (temp_r0_9 != 4)) && (temp_r0_9 != 3) && (temp_r0_9 != 0xA) && (temp_r0_9 != 9) && (temp_r0_9 != 5) && (temp_r0_9 != 0xC) && (M2C_FIELD(d368_gUnk_030034E0, u8 *, SAVE_FIELD(0x13A)) != 0) && (d368_sub_0800CCCC() == 0) && (sp174 > 5U) && (d368_sub_0800CD8C() == 0)) {
                                         if ((((struct PlayerD368 *)arg0)->f20 != 0xE) && (maskA = ((struct PlayerD368 *)arg0)->f30 & 0x01803400, (maskA == 0)) && ((gUnk_03003170.curLevel != 0xB) || (gUnk_03003170.f90 != 0)) && ((lookupStats = (void *) d368_sub_08007290(M2C_FIELD(d368_gUnk_030034E0, u16 *, SAVE_FIELD(0x132)) | 0x110000)), ((u32) ((struct PlayerD368 *)arg0)->fC6 >= (u32) (M2C_FIELD(lookupStats, s32 *, ITEM_FIELD(0xA0)) + (s8) ((struct PlayerD368 *)arg0)->f79))) && ((u32) ((struct PlayerD368 *)arg0)->f64 <= 9U)) {
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
                                             maskZ = maskA;
 #endif
                                             ((struct PlayerD368 *)arg0)->f68 = maskZ;
@@ -2529,7 +2529,7 @@ block_719:
                     if (((struct PlayerD368 *)arg0)->f10 != 3) {
                         goto state5Zero66;
                     }
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
                     if (directionD36874 == 0) {
                         goto state5Zero66;
                     }
@@ -2549,11 +2549,11 @@ block_719:
                     break;
                 case 7:
                     if (((struct PlayerD368 *)arg0)->f10 == 1) {
-#ifndef REGION_USA
+#if !defined(REGION_USA) && !defined(REGION_JP)
 state5Move66:
 #endif
                         if (directionD36874 != 0) {
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
 state5Moving66:
 #endif
                             state5Destination67 = arg0 + PLAYER_FIELD(0x94);
@@ -5986,7 +5986,7 @@ void hud14170(struct Actor14170 *arg0) asm("sub_08014170");
  * the displays. */
 void hud14170(struct Actor14170 *arg0)
 {
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
     u8 spr1[0x34];
     u8 spr2[0x34];
     u8 pad[8];
@@ -6027,7 +6027,7 @@ void hud14170(struct Actor14170 *arg0)
     t071Init(spr1, RES_ID(0x50061), 0, 0x80000000, 0);
     t071Init(spr2, RES_ID(0x50060), 0, 0x80000000, 0);
     pal = sub_08007290(0x40000002);
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
     gfx = sub_08007290(0x10010003);
 #else
     gfx = sub_08007290(gUnk_03003470 + 0x10010003);
@@ -6409,7 +6409,7 @@ void hud14170(struct Actor14170 *arg0)
     t071Init(spr1, RES_ID(0x50061), 0, 0x80000000, 0);
     t071Init(spr2, RES_ID(0x50060), 0, 0x80000000, 0);
     pal = sub_08007290(0x40000002);
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
     gfx = sub_08007290(0x10010003);
 #else
     gfx = sub_08007290(gUnk_03003470 + 0x10010003);

@@ -107,7 +107,7 @@ void sub_080B3648(void)
     struct { s16 x, y; } pos;
     struct XYB3648 tgt;
     struct XYB3648 off;
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
     struct ResB3648 *res;
 #endif
     s32 lastHit;
@@ -128,7 +128,7 @@ void sub_080B3648(void)
     u8 hitflag;
     s32 once;
     s32 active;
-#ifndef REGION_USA
+#if !defined(REGION_USA) && !defined(REGION_JP)
     struct ResB3648 *res;
 #endif
     struct ActB3648 *a;
@@ -972,7 +972,7 @@ static inline s32 ABS4C34(s32 x) { if (x < 0) x = -x; return x; }
  * animation/damage feedback. On death/session/area exit clears its active bit, stops the auxiliary task,
  * dispatches remote full-HP damage, synchronizes the completion token, shows resource0x1400A7 and runs
  * transition/reward feedback when eligible; finally synchronizes and marks the encounter finished. */
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
 #define D6_4C34 (res->fD6)
 #else
 #define D6_4C34 (*pres)
@@ -998,7 +998,7 @@ void sub_080B4C34(struct Act4C34 *a)
     u8 cooldown;
     u8 cycle;
     u8 cycle2;
-#ifndef REGION_USA
+#if !defined(REGION_USA) && !defined(REGION_JP)
     u16 *pres;
 #endif
     s16 i, j;
@@ -1041,7 +1041,7 @@ void sub_080B4C34(struct Act4C34 *a)
     save22E = gAct4C34->res.f2A;
     save22F = gAct4C34->res.f2B;
     gAct4C34->f50 = 1;
-#ifndef REGION_USA
+#if !defined(REGION_USA) && !defined(REGION_JP)
     pres = &res->fD6;
 #endif
     for (i = 0; i <= 3; i++)
@@ -1833,7 +1833,7 @@ void sub_080B6448(u32 a, u32 b)
 }
 /* [FlagFourActorEntries] ORs bit 0 into halfword +0x7A of actor-array entries 1 through 4 at stride 0x2E0;
  * does not test the connected-entry mask. */
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
 void sub_080B64A4(void)
 {
     register void *volatile *base asm("r5");

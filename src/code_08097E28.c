@@ -2777,7 +2777,7 @@ void sub_0809CC2C_(u8 idx)
     p6c = &ent->f6c;
     p6a = &ent->f6a;
     p68 = &ent->f68;
-#ifndef REGION_USA
+#if !defined(REGION_USA) && !defined(REGION_JP)
     do {
 #endif
     if (r == 1) {
@@ -2950,7 +2950,7 @@ out:
             }
         }
     }
-#ifndef REGION_USA
+#if !defined(REGION_USA) && !defined(REGION_JP)
     } while (0);
 #endif
 }

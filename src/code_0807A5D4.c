@@ -163,7 +163,7 @@ void sub_0807A5D4_v(void)
     sub_0800903C(4, 0x38, 1, 10, 7, 0);
     sub_08000AF0(0xE, (void *)(sub_08007290(0x70003) + 0x1C0), 1);
     stageA5D4.value = tableA5D4Stage[indexA5D4->value];
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
     sub_08065158(mgrA5D4->sprite, 0x50006, 0, -1, 0); /* single language */
 #else
     switch (gUnk_03003470) {
@@ -519,7 +519,7 @@ void sub_0807A5D4_v(void)
                 dirty = 1;
                 break;
             case 3: {
-#ifndef REGION_USA
+#if !defined(REGION_USA) && !defined(REGION_JP)
                 register u32 one asm("r5");
 #endif
                 if (mgrA5D4->cursor != mgrA5D4->prev) {
@@ -547,7 +547,7 @@ void sub_0807A5D4_v(void)
                 case 7: text = (u8 *)sub_08007290((mgrA5D4->cursor + 0x425) | 0x140000); break;
                 }
                 p = text + TEXT_HEADER;
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
                 sub_0801A3D0(p, (u16)(15 - ((u32)sub_0801A638(p) >> 1)), 0x11);
                 sub_080659BC(mgrA5D4->sprite, 0x70, anim, 0x16, 1, 2);
 #else
@@ -769,7 +769,7 @@ void sub_0807B7B4_v(void)
 
     mgr7B7B4->f0 = 2;
     sub_080009F8(0x1F00, 0, 1);
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
     player = (struct Player *)&players7B7B4[sub_080020F4()];
 #else
     player = &gUnk_03003CE0[sub_080020F4()];
@@ -787,7 +787,7 @@ void sub_0807B7B4_v(void)
     sub_0800B650(0x40000004, 0x1F, 0x06000000, 0, 0xE);
     sub_08000AF0(0xE, (void *)(sub_08007290(0x70003) + 0x1C0), 1);
     stage7B7B4.value = table7B7B4Stage[index7B7B4->value];
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
     sub_08065158(mgr7B7B4->f5B8, 0x50006, 0, -1, 0); /* single language */
 #else
     switch (gUnk_03003470) {
@@ -1206,7 +1206,7 @@ extern s16 gUnk_084ECBBC[];
 extern u32 gUnk_084ECBC8[];
 struct Item82 { u16 kind; u16 sub; u32 count; u8 flag; u8 flag2; u8 pad[6]; };
 struct Inv82 { u8 pad0[SAVE_FIELD(0x54)]; u16 f54; u16 f56[9]; u16 equip; u16 f6A; u8 pad6C[4]; struct Item82 belt[9]; struct Item82 equipA, equipB, equipC, equipD, equipE; struct Item82 items[25]; struct Item82 bank[75]; };
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
 #define SHOP82_PRICES 0x174
 #else
 #define SHOP82_PRICES 0x136
@@ -4283,7 +4283,7 @@ draw:
         }
     }
     sub_0805FB7C(0xF, 0x10, (s16) sp4[2], var_r3_11);
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
     {
         s16 *stats = sp4;
         s16 *field = (s16 *)(arg0+PLAYER_FIELD(0x3A));
@@ -4314,7 +4314,7 @@ extern void sub_0801A3D0(u8 *, u32, u32);
  * final digit; copies other bytes until0xFD. Builds local32-byte text, u16 length with no bounds validation,
  * terminates0xFD and draws via0x0801A3D0 at u16(x-(width>>1)) when centered, else x. No text-capacity check or
  * bounded search for a missing source terminator; not ASCII formatting. */
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
 void sub_08081518(u32 arg0, u32 arg1, u8 *arg2, u32 arg3, volatile s32 arg4)
 {
     struct {
@@ -4525,7 +4525,7 @@ struct DetailEntry815F4 { u16 kind, value; };
 /* These callers pass sub_0801DE60() in r2. */
 u16 local815F4_sub_0801E378(s32, u16, u8) asm("sub_0801E378");
 u16 local815F4_sub_0801E3D8(s32, u16, u8) asm("sub_0801E3D8");
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
 extern u16 *expand815F4(u16 *, u16, u16 *) asm("sub_080850C0");
 extern u16 text85U[][0x20] asm("gUnk_03000128");
 extern u16 localU_E378(s32, s32, u8) asm("sub_0801E378");
@@ -5696,7 +5696,7 @@ icons:
 struct Icon82960 { u16 unk0; s16 unk2; u32 zero; u8 flag; u8 pad[7]; };
 struct Stat82960 { volatile u16 unk0; u16 unk2; };
 struct Manager82960 { u8 pad[0x74]; struct { s32 y; s32 pad; } entries[6]; };
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
 struct Record82960 { u16 names[6][31]; u16 items[6]; struct Stat82960 stats[3]; };
 #else
 struct Record82960 { u16 names[5][31]; u16 items[6]; u16 pad; struct Stat82960 stats[3]; };
@@ -5708,7 +5708,7 @@ struct Record82960 { u16 names[5][31]; u16 items[6]; u16 pad; struct Stat82960 s
  * mapping2,4,3,5,6,7, centered icon row with manager animation offsets. Scans three4-byte modifiers at+0x144,
  * excluding type0/41, selects positive/negative text resource from signed value bit15, draws absolute u16
  * magnitude via0x08081518 with layout based on total valid modifiers. */
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
 void sub_08082960(struct Record82960 *arg0) {
     s32 var_r4;
     u32 var_r5;
@@ -6046,7 +6046,7 @@ void sub_08082BB0_u32(u32 arg0) asm("sub_08082BB0");
  * current/held items or detailed record view, refreshes signed stat preview and inventory contents, with
  * variant-specific collection background updates. */
 void sub_08082BB0_u32(u32 arg0) {
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
     struct PlayerWords82BB0 { u8 pad[PLAYER_FIELD(0x8C)]; u32 w8C, w90; u8 tail[PLAYER_SIZE - PLAYER_FIELD(0x94)]; };
     extern struct PlayerWords82BB0 players82BB0[] asm("gUnk_03003CE0");
     extern u32 sub_08001108_word82BB0(u32) asm("sub_08001108");
@@ -6189,7 +6189,7 @@ void sub_08082BB0_u32(u32 arg0) {
     }
     stage82BB0.value = table82BB0Stage[index82BB0->value];
     sub_0800B650(0x10, 0x1F, 0x06000000, 0U, 0xEU);
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
     sub_08065158(((u8 *)manager82BB0) + 0x5B8, 0x50006, 0, -1, 0); /* single language */
 #else
     switch (gUnk_03003470) {
@@ -6720,7 +6720,7 @@ block_61:
     }
     stage82BB0.value = table82BB0Stage[index82BB0->value];
     sub_0800B650(0x10, 0x1F, 0x06000000, 0U, 0xEU);
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
     sub_08065158(((u8 *)manager82BB0) + 0x5B8, 0x50006, 0, -1, 0); /* single language */
 #else
     switch (gUnk_03003470) {
@@ -7135,7 +7135,7 @@ block_61:
  * manager bit1. Does not claim debounce, exact input-newness or explicit text erase. */
 void sub_0808381C(u32 index)
 {
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
     struct Desc8381C { u32 w0, w4, w8; u8 *pal; u8 p10[0xC]; u8 f1C; u8 p1D[0x17]; };
     struct Desc8381C desc;
     TextChar text[32];
@@ -7420,7 +7420,7 @@ done:
 void sub_08083AE8(u32 input)
 
 {
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
     extern u32 gUnk_084ECC04[];
     extern u16 sub_08057AE8(s32);
     extern u16 keys83AE8 asm("gUnk_03001324");
@@ -8330,7 +8330,7 @@ u32 sub_08084200(const u8 *arg0)
  * with an inherited r9 path for unsupported kinds. */
 void sub_0808441C(u16 *param_1, u32 *param_2)
 {
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
     struct Triple8441C { u32 a, b, c; };
     struct Pair8441C { u16 type, subtype; };
     extern const struct Pair8441C table8441C_084EC1E0[][14] asm("gUnk_084EC1E0");
@@ -9304,7 +9304,7 @@ inventorySecond8441C:
           if ((*(u32 *)((u8 *)result + 4) & 0xFFFFFF) != 0) goto finalize8441C;
           if (*(u16 *)(*(u32 *)(stack + 0x68) + EQUIP_FIELD(0xA4)) != 0) goto finalize8441C;
         } else {
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
           if (result->type == 4) {
             *(u32 *)(stack + 0x6C) = sub_08007290(result->subtype | 0xD0000);
             if ((*(u32 *)((u8 *)result + 4) & 0xFFFFFF) != 0) goto finalize8441C;
@@ -9884,7 +9884,7 @@ TextChar *sub_080850C0(TextChar *src, u16 value, TextChar *dst)
     src += 2;
     n = 0;
     while ((c = *src) != TEXT_CTRL(0xFD)) {
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
         register u32 token asm("r1") = TEXT_CTRL(0xF7);
 #else
 #define token TEXT_CTRL(0xF7)
@@ -9896,7 +9896,7 @@ TextChar *sub_080850C0(TextChar *src, u16 value, TextChar *dst)
             TextChar *out;
             u32 started;
             u16 i;
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
             register s32 copy asm("r0") = value;
             asm("" : "+r"(copy));
             number = copy;
@@ -10261,7 +10261,7 @@ struct Save855D4 {
     u8 counts[1];
 };
 struct Item855D4 {
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
     u16 names[6][31];
 #endif
     s16 unk0, unk2, unk4, unk6, unk8;
@@ -10354,7 +10354,7 @@ void sub_080855D4_v(void) asm("sub_080855D4");
  * TryAddItemToBag, decrements collection count only on success. No spending currency or purchase logic. */
 void sub_080855D4_v(void)
 {
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
     TextChar name[0x20];
     TextChar desc[3][0x20];
     u8 pad_c8[0x28];
@@ -12266,7 +12266,7 @@ extern void fade087A5C(u32, u32, u32, u16, u16, u32) asm("sub_0800903C");
  * rows12,14,16,18; mode1 first2 on16,18; mode2 all8 on2..16. Other modes draw no text. */
 void sub_08087A5C(u32 msg, u32 arg1)
 {
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
     TextChar lines[8][32];
     u32 mode;
     s16 a;

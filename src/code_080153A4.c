@@ -1274,7 +1274,7 @@ void sub_080169C8(void) {
         task = (u8 *)&gUnk_03004220 + taskOffset;
         if (sub_08000470((u32)task) != 0) {
             sub_080003A8((s32)task);
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
             { u8 *base = gP030056F4; u32 off = i * ENEMY_SIZE; object = (u8 *)(off + (u32)base); }
 #else
             object = (u8 *)(objectOffset + (u32)gP030056F4);
@@ -1503,7 +1503,7 @@ void sub_08016D40(u8 *object, u16 arg) {
     u32 count;
     u16 *counter;
     if (object[0x201] & 2) {
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
         { u8 **bp = &gP030056F4; u32 off = object[0x1FC] >> 4; off *= ENEMY_SIZE; source = *bp + off; }
 #else
         source = gP030056F4 + (object[0x1FC] >> 4) * ENEMY_SIZE;
@@ -1697,7 +1697,7 @@ end:
     return res;
 }
 
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
 /* Same roll with a real loop: the first test is duplicated in front of it. */
 static inline u8 rollw16F28(struct Roll16F28 *t)
 {
@@ -1759,7 +1759,7 @@ static inline void seek16F28(struct Obj16F28 *self, u16 *range, u32 tx, u32 ty)
  * unchecked. Counter uses ++f8A > 900; zero-start expiry is the 901st update. */
 void sub_08016F28(struct Obj16F28 *self)
 {
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
     u8 act;
     s32 dist;
     u32 active;
@@ -2473,7 +2473,7 @@ extern u16 T015CProbe(u8,s32,s32,s32) asm("sub_0800B118");
  * for nonzero probe result. Advances cursor, resetting to actor id+1 when beyond range; parity mismatch
  * preserves cursor/flags. Radius temporary narrows to byte. */
 void sub_08017C6C(struct T015CEntity *p) {
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
     s32 x, y, px, py, ax, ay;
     s16 c, dx, dy, dist, ang, delta;
     u16 hit;

@@ -755,7 +755,7 @@ extern u32 h1084D05DF38(u32,u32,u32,u32,u32,u32) asm("sub_0805DF38");
  * scaled stats, link barriers and mode-dependent state machine: entrance, timed waits, horizontal passes,
  * captured-player relocation/contact damage, eight falling shots, two turning volleys and optional
  * twelve-target attack. Renders shadow/hit flash/damage, checks death, or scene-exit enters same ending path. */
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
 #define D6_4D08 (res->fD6)
 #else
 #define D6_4D08 (*palIndex)
@@ -781,7 +781,7 @@ void sub_080A4D08(struct Act4D08 *arg0) {
     s32 shadow;
     s32 healed;
     s32 dead;
-#ifndef REGION_USA
+#if !defined(REGION_USA) && !defined(REGION_JP)
     u16 *palIndex;
 #endif
     s16 i, j;
@@ -842,7 +842,7 @@ void sub_080A4D08(struct Act4D08 *arg0) {
     healed = 0;
     shadow = 1;
     arg0->f50 = animLoop;
-#ifndef REGION_USA
+#if !defined(REGION_USA) && !defined(REGION_JP)
     palIndex = &res->fD6;
 #endif
     for (i = 0; i <= 3; i++)
@@ -1828,7 +1828,7 @@ void sub_080A6BE8_v(u16 cw)
             }
             if (sub_0800CCCC() == 0 && sub_0800CC98() == 0 && sub_0800CD8C() == 0 && (z = sub_0800CD34()) == 0) {
                 loadPal6BE8(gTile6BE8 + 0x10, anim.fC + *(u16 *)(res + (ENEMY_FIELD(0x2DA) - 0x204)) * 32, 1);
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
                 { s32 *zAddr; proj6BE8((s16)(p[i].x >> 8), (s16)(p[i].y >> 8), &sx, &sy, z, *(zAddr = &z)); }
 #else
                 proj6BE8((s16)(p[i].x >> 8), (s16)(p[i].y >> 8), &sx, &sy, z, z);

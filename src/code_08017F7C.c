@@ -125,7 +125,7 @@ void sub_0801801C(struct T015LActor *arg0) {
     s32 h;
     struct T015LAnim *anim;
     u16 w;
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
     u32 nul;
 #endif
     register s32 st asm("r2"); /* ROM loads the switch value straight into r2 */
@@ -202,13 +202,13 @@ void sub_0801801C(struct T015LActor *arg0) {
     arg0->f42 = 0;
     arg0->f44 = 0;
     {
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
     struct { s16 v; } *p60;
 #endif
     u32 off;
     stack.state = 0;
     do { stack.step = 0; } while (0);
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
     do { p60 = (void *)&arg0->f60; p60->v = 0xFFC4; } while (0);
 #else
     do { arg0->f60 = 0xFFC4; } while (0);
@@ -228,7 +228,7 @@ void sub_0801801C(struct T015LActor *arg0) {
     }
     asm("" : : "r"(blk));
     }
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
     asm("" : "=g"(sp118) : "0"(sp118));
 #endif
     arg0->f5C = arg0->f1D6 = sp118->f6 * 3;
@@ -627,7 +627,7 @@ void sub_0801801C(struct T015LActor *arg0) {
         if (sub_0800CC88() != 0)
             bg = gUnk_030034A8;
         {
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
         asm("" : "=r"(nul) : "0"(0));
 #else
         register u32 nul asm("sl") = 0;
@@ -836,7 +836,7 @@ void sub_0801801C(struct T015LActor *arg0) {
     arg0->f1C = arg0->f14;
     arg0->f20 = arg0->f18;
     gUnk_030056FC &= ~(1 << arg0->f0);
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
     /* No code: makes nul a global pseudo whose long live range ranks it below the loop-wide pseudos,
        so it is placed in r9 by the retry pass like the ROM. */
 #define PAD8 asm(""); asm(""); asm(""); asm(""); asm(""); asm(""); asm(""); asm("");
@@ -1114,7 +1114,7 @@ void sub_08019F60(s16 *data)
     struct Rate { u32 a, b, c; };
     extern const struct Rate rates[] asm("gUnk_0848FA0C");
     u32 index = sub_08002164();
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
     s16 *third = (s16 *)((u8 *)data + ENEMY_DATA_FIELD(6));
     *third = *third * rates[index].a / 100;
     if (index > 1) {
@@ -1240,7 +1240,7 @@ void sub_0801A120(u8 *obj, u32 value, u16 offset)
  * coordinate differences right by 8, computes integer Sqrt distance, truncates it to u16 and selects the first
  * strictly smallest distance below 65535. Returns the slot and writes distance, or returns 0xFF without
  * writing distance when none qualifies. */
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
 u32 sub_0801A1C8(u8 *obj, s32 *distance)
 {
     s32 nearest = 0xFFFF;
@@ -1446,7 +1446,7 @@ static inline void FlushRows16(u32 index, u32 count)
  * queues64bytes fromfont+glyph*128 toVRAM0600B000+uploadcursor via01348, writes two consecutive maptiles and
  * advancescursor64. This proves256slotstride128 and used64B per glyph; byte0 maps255, not a Cstring
  * terminator. No full script encoding map claimed. */
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
 void sub_0801A3D0(const TextChar *script, u16 x, u32 row)
 {
     register u32 column asm("sl") = x;
@@ -1622,7 +1622,7 @@ void sub_0801A62C(void) {
 }
 /* [CountRenderableScriptGlyphs] Counts bytes until 0xFD or a value above 0xF1. Zero counts as a glyph; this is
  * not a zero-terminated string length. */
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
 /* USA 16-bit text: stops at 0xFFFD or any control halfword (bit 15 set). */
 s32 sub_0801A638(u8 *text)
 {
@@ -1718,7 +1718,7 @@ void sub_0801A70C(void)
 /* [DrawScriptGlyphStringAsSprites] Walks bytes until 0xFD or a value above 0xF1, passes frame (u16)(byte - 1)
  * to 65230 using descriptor 03005C60, and advances X by 8 with 16-bit wrap. Byte zero passes frame 65535
  * rather than terminating the string. */
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
 /* USA text is halfword characters: 0xFFFD ends the string, codes with bit 15 set are controls. */
 void sub_0801A764(const TextChar *script, u16 x, u16 y)
 {

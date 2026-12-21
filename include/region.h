@@ -47,6 +47,29 @@ typedef u16 TextChar;
 #define GLOVE_SIZE (EQUIP_FIELD(0xB8) + 4)
 #define ENEMY_DATA_FIELD(o) ((o) + 0x174)
 typedef u16 EquipLevel;
+#elif defined(REGION_JP)
+/* Japan (AU2J): player record 0x154 bytes (flags EU +0x30 -> JP +0x38), the ten-byte EU name
+ * becomes eight halfwords (save +0x0C -> +0x12, the aligned block at +0x10 -> +0x18).
+ * Other values start from the USA layout and are kept only where JP bytes confirm them. */
+#define PLAYER_SIZE 0x154
+#define PLAYER_FIELD(o) ((o) < 0x0C ? (o) : (o) < 0x30 ? (o) + 6 : (o) + 8)
+#define SAVE_FIELD(o) ((o) < 0x0A ? (o) : (o) < 0x10 ? (o) + 6 : (o) + 8)
+#define ENEMY_SIZE 0x454
+#define ENEMY_FIELD(o) ((o) < 0x206 ? (o) : (o) + 0x174)
+#define RES_ID(id) ((id) - 4)
+#define TEXT_HEADER 4
+#define ITEM_FIELD(o) ((o) + 0xD8)
+#define ITEM_KIND_OFF 0x174
+typedef u16 ItemKind;
+#define ITEM_KIND(r) (*(ItemKind *)((u8 *)(r) + ITEM_KIND_OFF))
+typedef u16 NameChar;
+typedef u16 TextChar;
+#define TEXT_CTRL(c) (0xFF00 | (c))
+#define EQUIP_FIELD(o) ((o) + 0xDC)
+#define EQUIP_E_FIELD(o) ((o) + 0xE0)
+#define GLOVE_SIZE (EQUIP_FIELD(0xB8) + 4)
+#define ENEMY_DATA_FIELD(o) ((o) + 0x174)
+typedef u16 EquipLevel;
 #else
 #define PLAYER_SIZE 0x14C
 #define PLAYER_FIELD(o) (o)

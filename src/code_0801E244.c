@@ -1321,7 +1321,7 @@ s32 sub_0801FC34(void *arg0, void *arg1, s32 damage)
 {
     union Size02034 size;
     u8 *item;
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
     register u8 *position asm("sl") = arg0;
 #else
     u8 *position = arg0;
@@ -1368,7 +1368,7 @@ s32 sub_0801FC34(void *arg0, void *arg1, s32 damage)
         size.word=sizeWord;
         sizePtr=&size;
         {
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
             register s32 *coordinates asm("r2");
             rawX=((s32 *)position)[0]-*(s32 *)item;
             coordinates = (s32 *)position;
@@ -1525,7 +1525,7 @@ extern void hitEFDD0(u8 *,u8 *,u8 *,s32) asm("sub_0801F374");
 extern void hitPFDD0(u8 *,u8 *,u8 *,s32) asm("sub_0801F79C");
 extern void missFDD0(s32,s32) asm("sub_080223F4");
 extern void dmgFDD0(u32,u32,u8) asm("sub_08028368");
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
 struct AtkFDD0 { u8 pad[ITEM_KIND_OFF]; ItemKind kind; u8 pad2[ITEM_FIELD(0xA5) - ITEM_KIND_OFF - sizeof(ItemKind)]; u8 a5[4]; u8 a9; u8 pad3[ITEM_FIELD(0xBC) - ITEM_FIELD(0xAA)]; u16 bc; u8 rest[6]; };
 extern struct AtkFDD0 atkS_FDD0 asm("gUnk_03000060");
 #define COPY4(t) (atkS_FDD0.a5[0]=(t)[0],atkS_FDD0.a5[1]=(t)[1],atkS_FDD0.a5[2]=(t)[2],atkS_FDD0.a5[3]=(t)[3])
@@ -1539,7 +1539,7 @@ extern struct AtkFDD0 atkS_FDD0 asm("gUnk_03000060");
  * gates bound actor/player scans; field-object scan remains independent. */
 void sub_0801FDD0(u8 *p)
 {
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
     struct PosFDD0 pos;
     struct PosFDD0 qpos;
     u8 *tmpl;

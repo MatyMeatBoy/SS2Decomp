@@ -201,7 +201,7 @@ extern void spriteDrawMenu000(void *,s32,s32,u32,s32) asm("sub_08065230");
  * waits once and wakes scheduler signal 0x14. The original map is 0,2,1,3,4. A preserved navigation-history
  * register can be read before a directional path initializes it; no general navigation-state initialization
  * fix or elapsed-time guarantee is inferred. */
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
 /* USA: no language selection; a second title screen (0x4A) is shown and faded instead. */
 void sub_0800232C(void) {
     s32 sp38;
@@ -484,7 +484,7 @@ extern void bg2694(u16, u32 *) asm("sub_08000AA8");
  * title/menu resources, stores mode selection03002838. Mode0 stops cable session and starts loopback; mode1
  * uses cable session; both start save-slot screen065B0. Modes2/3 invoke88914/920E4. Exact visible option
  * strings remain unverified. */
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
 void sub_08002694(void)
 {
     u8 anim[0xA4]; /* USA: larger title animation object */
@@ -850,7 +850,7 @@ struct Save2B70 {
     u8 pad8[4];
     u16 fC;
     u8 padE[2];
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
     NameChar name[10];
 #else
     u8 name[0xC];
@@ -1034,7 +1034,7 @@ void sub_08002B70_(void)
     memcpy2B70(objA, blank2B70(), 0x34);
     cx = tx = pos2B70[slot].x;
     cy = ty = pos2B70[slot].y;
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
     init2B70(objB, 0x50002, 0, 0x80000000, 0); /* single language */
 #else
     switch (mode2B70) {
@@ -1072,7 +1072,7 @@ void sub_08002B70_(void)
                 clear2B70(0x11, 2);
                 break;
             }
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
             text2B70(msg2B70(0x140445) + TEXT_HEADER, 2, 0x11);
             if (blink)
                 text2B70(cursor, 0x1B, 0x11);
@@ -1463,7 +1463,7 @@ extern struct Resource3984 resource3984[] asm("gUnk_08479140");
  * class/palette presentation and editable name at supplied record+0x10. Cleanup normalizes name terminators,
  * marks record used and wakes the requesting task. No particular default name or encoding is claimed. This C
  * remains a NONMATCHING draft; the role is independently anchored by original ASM. */
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
 struct NameRec3984 { u8 pad[0x10]; u16 name[12]; };
 extern u16 menuPos3984[][2] asm("gUnk_08366E0C");
 void sub_08003984(u8 *arg0, s32 arg1) {
@@ -3870,7 +3870,7 @@ void menu5B(struct Menu5B *) asm("sub_08005B88");
  * signals0x25A112EBF. Base cancel restores callbacks and restarts02B70 using unchecked0x1000 allocation
  * without signaling or updating record. Subchoice confirm restores callbacks; direct base confirmation does
  * not locally restore them. */
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
 void menu5B(struct Menu5B *arg) {
     u16 sp4[2], sp8[2];
     u8 spC[0x34], sp40[0x34], sp74[4];
@@ -4344,7 +4344,7 @@ void menu6C(struct Menu6C *) asm("sub_0800608C");
  * exit writes record+6=1 and signals0x25A112EBF. Base cancel restores callbacks and restarts02B70 with
  * unchecked0x1000 allocation; no signal or record update. Normal direct base confirmation does not locally
  * restore callbacks. */
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
 void menu6C(struct Menu6C *arg) {
     u16 sp4[2], sp8[2];
     u8 spC[0x34], sp40[0x34], sp74[4];

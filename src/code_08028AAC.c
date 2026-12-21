@@ -105,7 +105,7 @@ void sub_08028AAC_v(u32 who, s32 ax, s32 ay, s32 af)
         if (frames != 0) {
             t = 0;
             step = 0x400 / frames;
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
             (&enemies028AAC[who])->target.x = x << 8;
             (&enemies028AAC[who])->target.y = y << 8;
 #else
@@ -1405,7 +1405,7 @@ extern void drawA644(u8*,s32,u32) asm("sub_0801A3D0");
  * zero-terminated substitution bytes at 03003CE2. OriginalA67E..684 preincrementvalue>5
  * meansoneencodedbyte/actionevery7outeriterations;FE180-yieldpause021A8can
  * shorten;postFDunconditional180-yieldholdthen clear(15,4),oneyield. */
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
 void sub_0802A644(s32 id)
 {
  TextChar text[4][0x20]; TextChar *stream,*line; u32 row,column,tick,i,y;  u16 wait; u16 nameIndex; NameChar *names;
@@ -1590,7 +1590,7 @@ void sub_0802A7DC(void)
  * contain byte 0xFD at exactly that length. Returns the first matched resource index 0..12, or -1. Does not
  * hash/randomize a name, change stats itself, enforce a maximum name length or validate resource
  * pointers/terminators. */
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
 s32 sub_0802A9B0(void) {
     u32 var_r5 = 0x533;
     register TextChar **seqAddr asm("r6");

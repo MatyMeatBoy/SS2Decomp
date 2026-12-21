@@ -1023,7 +1023,7 @@ void sub_0804EABC(void) {
                 waitOne = 1;
                 do { sub_080003F0(); } while (!(*waitFlags & waitOne));
             }
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
             {
                 u8 **table = (u8 **)&entities51EA;
                 u32 eo = ENEMY_SIZE;

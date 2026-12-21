@@ -1560,7 +1560,7 @@ void sub_080AB2F8_v(struct ActB2F8 *a)
         gPlB2F8[sub_080020F4()].flags |= 1;
         gActB2F8->f6E = animB2F8(sl, 0, &gActB2F8->f6A, &gActB2F8->f6C, 1);
         if (sub_0800CCCC() == 0 && sub_0800CC98() == 0 && sub_0800CD34() == 0) {
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
             loadPalB2F8(gTileB2F8 + 0x10, sl->fC - -(res->fD6 * 32), 1);
 #else
             loadPalB2F8(gTileB2F8 + 0x10, sl->fC + res->fD6 * 32, 1);
@@ -3736,7 +3736,7 @@ void sub_080AF3F4_v(struct ActF3F4 *a)
     hitTimer = 0;
     a->f1FD = 2;
     a->f1FE = 2;
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
     { u16 *f = &res->f28; id = 0xB3; *f = id; }
 #else
     id = 0xB3;
@@ -4207,7 +4207,7 @@ void sub_080B0288_v(struct Act0288 *a)
     hitTimer = 0;
     a->f1FD = 2;
     a->f1FE = 2;
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
     { u16 *f = &res->f28; id = 0xB3; *f = id; }
     sfx = ITEM_KIND(obj0288(0xB0000 | id));
 #else
@@ -4594,7 +4594,7 @@ void sub_080B0FC4_v(struct Act0288 *a)
     hitTimer = 0;
     a->f1FD = 3;
     a->f1FE = 3;
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
     { u16 *f = &res->f28; id = 0xB3; *f = id; }
 #else
     id = 0xB3;
@@ -5820,7 +5820,7 @@ void sub_080B280C(void)
             break;
     }
     mask280C &= ~(1 << actor280C->f0);
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
     { u32 z; ((u8 *)actor280C)[ENEMY_FIELD(0x22E)] = z = 0; ((u8 *)actor280C)[ENEMY_FIELD(0x22F)] = z; sel = z; }
 #else
     ((u8 *)actor280C)[0x22E] = 0;

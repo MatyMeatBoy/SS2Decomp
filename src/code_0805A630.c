@@ -540,7 +540,7 @@ u32 sub_0805AD18(void)
     u8 *state = (u8 *)&((struct PlayerW12 *)gUnk_03003CE0)[sub_080020F4()];
     register u32 id asm("r0");
     if (*(u16 *)(state + PLAYER_FIELD(0xC)) != *(u16 *)(state + PLAYER_FIELD(0x64))) {
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
         /* The record behind player +0x138 keeps this id at +0x19C in USA (+0x28 in EU). */
         id = *(u16 *)(*(u32 *)(state + PLAYER_FIELD(0x138)) + 0x19C);
 #else
@@ -1178,7 +1178,7 @@ void sub_0805B688(u16 who, u16 itemId)
     struct B688Pos other;
     struct B688Size size;
     struct B688Size size2;
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
     struct B688Size *enemySize;
 #else
     register struct B688Size *enemySize asm("sl");
@@ -1202,7 +1202,7 @@ void sub_0805B688(u16 who, u16 itemId)
     u32 ok;
     u32 pal;
     s32 z;
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
     u32 lvl; u32 st;
 #else
     u32 lvl;
@@ -1293,7 +1293,7 @@ void sub_0805B688(u16 who, u16 itemId)
             return;
         if (obj->hitMask & 0x3E) {
             i = 0;
-#ifndef REGION_USA
+#if !defined(REGION_USA) && !defined(REGION_JP)
             enemySize = &size2;
 #endif
             for (; i <= 4; i++) {
@@ -1305,18 +1305,18 @@ void sub_0805B688(u16 who, u16 itemId)
                 if (enemy[0x1DC] == 0 && !(obj->hitMask & 0x3C))
                     continue;
                 {
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
                     struct B688Size *es = &size2;
 #else
                     struct B688Size *es;
 #endif
                     u8 w = enemy[ENEMY_FIELD(0x22E)];
 
-#ifndef REGION_USA
+#if !defined(REGION_USA) && !defined(REGION_JP)
                     es = enemySize;
 #endif
                     es->w = w;
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
                     asm("" : : "r"(es));
 
 #endif
@@ -1336,7 +1336,7 @@ void sub_0805B688(u16 who, u16 itemId)
                     case 4:
                         if (!(obj->hitMask & 4))
                             continue;
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
                         st = 0xC; *(u16 *)(enemy + 0xC) = st;
 #else
                         *(u16 *)(enemy + 0xC) = 0xC;
@@ -1346,7 +1346,7 @@ void sub_0805B688(u16 who, u16 itemId)
                     case 5:
                         if (!(obj->hitMask & 8))
                             continue;
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
                         st = 0xC; *(u16 *)(enemy + 0xC) = st;
 #else
                         *(u16 *)(enemy + 0xC) = 0xC;
@@ -1356,7 +1356,7 @@ void sub_0805B688(u16 who, u16 itemId)
                     case 6:
                         if (!(obj->hitMask & 0x10))
                             continue;
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
                         st = 0xC; *(u16 *)(enemy + 0xC) = st;
 #else
                         *(u16 *)(enemy + 0xC) = 0xC;
@@ -1366,7 +1366,7 @@ void sub_0805B688(u16 who, u16 itemId)
                     case 7:
                         if (!(obj->hitMask & 0x20))
                             continue;
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
                         st = 0xC; *(u16 *)(enemy + 0xC) = st;
 #else
                         *(u16 *)(enemy + 0xC) = 0xC;
@@ -1500,7 +1500,7 @@ extern void sub_08074DE8(u32, s32);
 s32 sub_0805BD5C(u16 *item, s32 level)
 {
     struct BD5CPlayer *player;
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
     register u32 kind asm("r9");
     u32 zero;
     register u8 *obj asm("r8");
@@ -1702,7 +1702,7 @@ struct C208Range { u16 value; u16 upper; };
  * clear. */
 s32 sub_0805C208(void *arg0, s32 arg1)
 {
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
     u8 *o0;
     u8 *o1;
     u8 *o2;
