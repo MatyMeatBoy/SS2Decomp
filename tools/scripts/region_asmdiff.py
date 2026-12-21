@@ -79,14 +79,26 @@ def known_extent(region, address):
     data = json.loads(report.read_text(encoding='utf-8'))
     starts = sorted(int(item['address'], 16) for key in ('functions', 'relocated_functions', 'region_only_functions')
                     for item in data[key])
+    extra = ROOT / 'build/regions' / region / 'starts.txt'  # region_starts.py
+    if extra.exists():
+        starts = sorted(set(starts) | {int(line, 16) for line in extra.read_text().split()})
     later = [start for start in starts if start > address]
     return later[0] - address if later and later[0] - address < 0x4000 else None
+
+
+def compare(fragment, address, size, rom):
+    mine = disassemble(fragment.data, address)
+    theirs = disassemble(rom[address - region_build.ROM_BASE:][:size], address)
+    a = [normalise(row[2]) for row in mine]
+    b = [normalise(row[2]) for row in theirs]
+    matcher = difflib.SequenceMatcher(None, a, b, autojunk=False)
+    return mine, theirs, matcher.get_opcodes()
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('--region', choices=('usa', 'jp'), default='jp')
-    parser.add_argument('func')
+    parser.add_argument('func', nargs='?', help='omit to rank every unplaced EU C function')
     parser.add_argument('--address', type=lambda text: int(text, 16))
     parser.add_argument('--size', type=lambda text: int(text, 0))
     parser.add_argument('--context', type=int, default=3)
@@ -94,24 +106,41 @@ def main(argv=None):
     args = parser.parse_args(argv)
     rom = (ROOT / load_profiles()[args.region]['filename']).read_bytes()
     symbols, fragments, eu_address, relocations, placed, keys = region_diff.candidates(args.region)
+
+    def locate(fragment):
+        relocs = relocations.get(fragment.name, [])
+        options = region_diff.guesses(fragment, eu_address[fragment.name], placed, keys, relocs, rom)
+        return min(options, key=lambda item: region_diff.difference(fragment, relocs, rom, item))
+
+    if not args.func:
+        done = {eu for eu, _ in placed}
+        rows = []
+        for fragment in fragments:
+            eu = eu_address.get(fragment.name)
+            if eu is None or eu in done or fragment.name not in relocations:
+                continue
+            if eu == fragment.address and rom[eu - region_build.ROM_BASE:][:len(fragment.data)] == fragment.data:
+                continue
+            address = locate(fragment)
+            size = known_extent(args.region, address) or regional_extent(rom, address, 2)
+            _, _, opcodes = compare(fragment, address, size, rom)
+            changes = sum(max(i2 - i1, j2 - j1) for tag, i1, i2, j1, j2 in opcodes if tag != 'equal')
+            halfwords = region_diff.difference(fragment, relocations[fragment.name], rom, address)
+            rows.append((changes, halfwords, fragment.name, fragment.module, len(fragment.data), address, size))
+        rows.sort()
+        for row in rows:
+            print('%4d %4d  %-28s %-16s %5d  0x%08X %5d' % row)
+        print('%d unplaced EU C functions' % len(rows))
+        return
     fragment = next((item for item in fragments if item.name == args.func), None)
     if fragment is None:
         raise SystemExit('%s is not a C function' % args.func)
-    relocs = relocations.get(fragment.name, [])
-    if args.address:
-        address = args.address
-    else:
-        options = region_diff.guesses(fragment, eu_address[fragment.name], placed, keys, relocs, rom)
-        address = min(options, key=lambda item: region_diff.difference(fragment, relocs, rom, item))
+    address = args.address or locate(fragment)
     size = args.size or known_extent(args.region, address) or regional_extent(rom, address, 2)
-    mine = disassemble(fragment.data, address)
-    theirs = disassemble(rom[address - region_build.ROM_BASE:][:size], address)
-    a = [normalise(row[2]) for row in mine]
-    b = [normalise(row[2]) for row in theirs]
+    mine, theirs, opcodes = compare(fragment, address, size, rom)
     print('%s: variant %d bytes, %s 0x%08X %d bytes' % (args.func, len(fragment.data), args.region, address, size))
-    matcher = difflib.SequenceMatcher(None, a, b, autojunk=False)
     changes = 0
-    for tag, i1, i2, j1, j2 in matcher.get_opcodes():
+    for tag, i1, i2, j1, j2 in opcodes:
         if tag == 'equal':
             if args.all:
                 for i, j in zip(range(i1, i2), range(j1, j2)):
@@ -123,9 +152,9 @@ def main(argv=None):
         for i in range(max(0, i1 - args.context), i1):
             print('  %s' % mine[i][2])
         for i in range(i1, i2):
-            print('- %s' % mine[i][2])
+            print('- %06X %s' % (mine[i][0] & 0xFFFFFF, mine[i][2]))
         for j in range(j1, j2):
-            print('+ %s' % theirs[j][2])
+            print('+ %06X %s' % (theirs[j][0] & 0xFFFFFF, theirs[j][2]))
     print('%d differing instructions' % changes)
 
 

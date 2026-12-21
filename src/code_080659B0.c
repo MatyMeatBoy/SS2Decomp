@@ -63,7 +63,7 @@ void sub_08065A1C(u32 a, s32 frames)
 {
     s32 color = 15;
     s32 text = sub_08007290(0x140000 | a);
-    s32 offset = -((u32)sub_0801A638((u8 *)(text + TEXT_HEADER)) >> 1);
+    s32 offset = -((u32)sub_0801A638((u8 *)(text + TEXT_HEADER)) >> JP_VAL(1, 0)); /* JP does not halve the length */
     frames--;
     if (frames != -1) {
         do {

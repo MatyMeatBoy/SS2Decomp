@@ -1387,6 +1387,9 @@ u32 sub_080B5B90(u8 kind)
     s32 xx;
     u32 ret;
     u32 dir;
+#ifdef REGION_JP
+    int wait;
+#endif
 
     k = kind;
     rx = (boss0B5B90->x - players0B5B90[sub_080020F4()].x) << 8;
@@ -1407,6 +1410,9 @@ u32 sub_080B5B90(u8 kind)
         goto out;
     if (players0B5B90[sub_080020F4()].b68 == 0)
         goto out;
+#ifdef REGION_JP
+    wait = 0xFFFE;
+#endif
     if (players0B5B90[sub_080020F4()].state == 14 || players0B5B90[sub_080020F4()].state == 11
         || players0B5B90[sub_080020F4()].state == 12)
         goto out;
@@ -1434,7 +1440,7 @@ u32 sub_080B5B90(u8 kind)
         default: sub_08029A7C(5, 60, 2); break;
         }
     }
-    players0B5B90[sub_080020F4()].wB0 = 0xFFFE;
+    players0B5B90[sub_080020F4()].wB0 = JP_VAL(0xFFFE, wait);
     players0B5B90[sub_080020F4()].hits[boss0B5B90->slot] = boss0B5B90->hitId++;
     ret = 0x28;
     {

@@ -351,8 +351,15 @@ matched:
     } else {
         playerIndex=sub_080020F4()*PLAYER_SIZE;
         playerBase=players026E4;
+#ifdef REGION_JP
+        {
+            u32 base=(u32)playerBase;
+            ((struct Player026E4 *)(playerIndex+base))->value=savedValue;
+        }
+#else
         
         ((struct Player026E4 *)(playerIndex+(u32)playerBase))->value=savedValue;
+#endif
     }
 done:
     return;
@@ -1061,8 +1068,14 @@ void sub_0802A01C(void)
   while (i <= 4);
 }
 struct PackedA080 {u16 low:4;u16 x:12;u16 y:12;u16 high:4;u8 flags:6;u8 unused:2;};
+#ifdef REGION_JP
+/* JP walks the player records from their base; the position pointer is at PLAYER_FIELD(0x148). */
+struct RefA080 {u8 head[PLAYER_FIELD(0x148)];struct PackedA080 *position;u8 padding[PLAYER_SIZE-PLAYER_FIELD(0x148)-4];};
+extern struct RefA080 refsA080[] asm("gUnk_03003CE0");
+#else
 struct RefA080 {struct PackedA080 *position;u8 padding[0x148];};
 extern struct RefA080 refsA080[] asm("gUnk_03003E28");
+#endif
 extern s32 overlapA080(struct V2W12 *,struct V2W12 *,u32 *,u32 *) asm("sub_08021FE0");
 /* [WaitForAnyPlayerInRectangle] Decodes each player replicated 12-bit XY coordinate into 24.8 values, rejects
  * flag 0x20, tests sub_08021FE0 against center and supplied width/height with zero player extents, and yields

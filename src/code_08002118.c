@@ -570,7 +570,7 @@ void sub_08002694(void)
             }
         draw:
             if (started != 0) {
-                draw2694(anim, 0x78, 0x82, 0, gUnk_03002838);
+                draw2694(anim, 0x78, JP_VAL(0x82, 0x88), 0, gUnk_03002838);
             } else {
                 anim2694(anim, 4, &frame, &tick, 1);
                 draw2694(anim, 0x78, 0x88, 4, frame);
@@ -588,9 +588,9 @@ void sub_08002694(void)
             if (started != 0) {
                 if (link == 0) {
                     anim2694(anim, gUnk_03002838 + 1, &frame, &tick, 1);
-                    draw2694(anim, 0x78, 0x64, gUnk_03002838 + 1, frame);
+                    draw2694(anim, 0x78, JP_VAL(0x64, 0x70), gUnk_03002838 + 1, frame);
                 } else {
-                    draw2694(anim, 0x78, 0x64, 0, gUnk_03002838);
+                    draw2694(anim, 0x78, JP_VAL(0x64, 0x70), 0, gUnk_03002838);
                 }
             } else {
                 anim2694(anim, 4, &frame, &tick, 1);

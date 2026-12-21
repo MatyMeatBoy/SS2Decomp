@@ -125,8 +125,13 @@ u32 sub_0805D278(void *state) {
 u32 sub_0805D2E0(void *state) {
     u8 *resource;
     s32 offset;
+#ifndef REGION_JP
     register struct Player61 *player asm("r0");
+#endif
     if(state!=0 && *(u16 *)state==5 && M2C_FIELD(state,u8 *,8)==0) {
+#ifdef REGION_JP
+        register struct Player61 *player;
+#endif
         resource=(u8 *)sub_08007290(M2C_FIELD(state,u16 *,2)|0xE0000);
         if((*(u16 *)(resource+0x182)>>sub_0801DE60())&1) {
             offset=sizeof(struct Player61)*sub_080020F4();

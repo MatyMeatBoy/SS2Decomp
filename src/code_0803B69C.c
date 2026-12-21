@@ -4728,8 +4728,12 @@ void sub_08043664_ptr(void *arg0)
     s32 raw;
     u32 message,id;
     index=sub_080020F4();
+#ifdef REGION_JP
+    stride=index*PLAYER_SIZE;
+#else
     stride=PLAYER_SIZE;
     stride*=index;
+#endif
     playerFirst=players44+stride;
     flags=*(u32 *)(playerFirst+PLAYER_FIELD(0x30));
     one=1;

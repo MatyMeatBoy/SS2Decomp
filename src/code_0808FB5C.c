@@ -2018,7 +2018,8 @@ extern u32 language096F asm("gUnk_03003470");
  * copy limit returns without appending a terminator. This is not a Unicode decoder or a universal
  * interpretation of the mode global. */
 #if defined(REGION_USA) || defined(REGION_JP)
-/* USA: a single ASCII-to-TextChar path (no language mode); digits map to +0x11. */
+/* USA/JP: a single ASCII-to-TextChar path (no language mode); USA digits map to +0x11, JP glyphs
+ * are space 0xFF, letters +0x70 and digits +0xBF. */
 s32 sub_08091F9C(u8 *input,u8 *out)
 {
     s8 *source=(s8 *)input;
@@ -2026,10 +2027,10 @@ s32 sub_08091F9C(u8 *input,u8 *out)
     u8 count=0;
     while(*source!=0){
         u32 c=*(u8 *)source;
-        if(*source==0x20) *output=0x51;
-        else if((u8)(c-0x41)<=0x19) *output=*source-0x40;
-        else if((u8)(c-0x61)<=0x19) *output=*source-0x40;
-        else if((u8)(c-0x30)<=9) *output=*source+0x11;
+        if(*source==0x20) *output=JP_VAL(0x51, *source+0xDF);
+        else if((u8)(c-0x41)<=0x19) *output=*source+JP_VAL(-0x40, 0x70);
+        else if((u8)(c-0x61)<=0x19) *output=*source+JP_VAL(-0x40, 0x70);
+        else if((u8)(c-0x30)<=9) *output=*source+JP_VAL(0x11, 0xBF);
         else break;
         source++;output++;count++;
         if(count>0xFE) goto done;

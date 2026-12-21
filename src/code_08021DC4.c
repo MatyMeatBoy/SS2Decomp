@@ -2459,7 +2459,7 @@ block_39:
                             }
                             if (local245CC_sub_0805F184() == 0) {
                                 temp_r4 = sp88 + TEXT_HEADER;
-                                local245CC_sub_0801A3D0(temp_r4, (u16) (0xF - (local245CC_sub_0801A638(temp_r4) >> 1)), 0x12);
+                                local245CC_sub_0801A3D0(temp_r4, (u16) (0xF - (local245CC_sub_0801A638(temp_r4) >> JP_VAL(1, 0))), 0x12);
                             }
                             if (1 & temp_r8->w14) {
                                 temp_r1_2 = temp_r8->flags | 0x403;
@@ -2882,7 +2882,7 @@ block_276:
                             }
                             if (local245CC_sub_0805F184() == 0) {
                                 temp_r4_2 = sp88 + TEXT_HEADER;
-                                local245CC_sub_0801A3D0(temp_r4_2, (u16) (0xF - (local245CC_sub_0801A638(temp_r4_2) >> 1)), 0x12);
+                                local245CC_sub_0801A3D0(temp_r4_2, (u16) (0xF - (local245CC_sub_0801A638(temp_r4_2) >> JP_VAL(1, 0))), 0x12);
                             }
                             if (1 & temp_r8->w14) {
                                 temp_r8->flags |= 0x403;
@@ -3513,9 +3513,13 @@ void sub_080263B4(void) {
     text = t24_call08007290_080263B4(0x1403D3);
     {
         u32 index = sub_080020F4();
+#ifdef REGION_JP
+        u32 stride = index * PLAYER_SIZE;
+#else
         u32 stride = PLAYER_SIZE;
         
         stride *= index;
+#endif
         {
             u8 *base = (u8 *)t24_players080263B4;
             
@@ -3552,7 +3556,7 @@ loop_2:
                     if ((sub_0800CCCC() != 0) && (t24_scene080263B4.scene == 0)) {
                         temp_r6->flags |= 0x800000;
                         temp_r4 = text + TEXT_HEADER;
-                        sub_0801A3D0(temp_r4, (u16) (0xF - ((u32) t24_call0801A638_080263B4(temp_r4) >> 1)), 0x12);
+                        sub_0801A3D0(temp_r4, (u16) (0xF - ((u32) t24_call0801A638_080263B4(temp_r4) >> JP_VAL(1, 0))), 0x12);
                         temp_r2 = temp_r6->flags;
                         temp_r4_2 = 0x400 & temp_r2;
                         if (temp_r4_2 == 0) {

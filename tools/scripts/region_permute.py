@@ -39,6 +39,19 @@ from rom_regions import ROOT, load_profiles  # noqa: E402
 from elftools.elf.elffile import ELFFile  # noqa: E402
 from elftools.elf.relocation import RelocationSection  # noqa: E402
 
+
+
+def _placeholder_target(name, out):
+    """target.o is rebuilt below from the control object and the regional bytes; the EU original
+    assembly that permute.setup would assemble is not needed (and is absent once EU matches)."""
+    source = out + ".s"
+    with open(source, "w") as handle:
+        handle.write(".text\n.thumb\n.global %s\n.thumb_func\n%s:\n bx lr\n" % (name, name))
+    subprocess.run(["arm-none-eabi-as", "-mcpu=arm7tdmi", "-o", out, source], check=True)
+    return name
+
+
+decomp.assemble_orig = _placeholder_target
 func, addr = args.func, int(args.addr, 16)
 mod = decomp.module_of_addr(decomp.func_address(func))
 cfile = os.path.join(str(ROOT), "src", mod + ".c")

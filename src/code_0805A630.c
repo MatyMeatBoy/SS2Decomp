@@ -201,7 +201,11 @@ void sub_0805A874(const u32 *args, u32 mode)
     x = args[0]; y = args[1];
     data[0] = x; data[1] = y;
     data[3] = args[2];
+#ifdef REGION_JP
+    callback = args[3]; do { value = args[4]; } while (0);
+#else
     callback = args[3]; value = args[4];
+#endif
     if (mode) {
         while (sub_08021FE0(state, data, &data[2], &data[3]) != 0)
             sub_080003F0();

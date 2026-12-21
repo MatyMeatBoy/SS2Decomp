@@ -181,7 +181,7 @@ s32 sub_08006EE0(s32 value, s32 *archive)
     case 19: resource = gUnk_084742BC + ITEM_FIELD(0xB0) * (value & 0xFFFF); break;
     case 20:
 #if defined(REGION_USA) || defined(REGION_JP)
-        /* USA has a sixth text table, without an EU counterpart. */
+        /* USA and JP have a sixth text table, without an EU counterpart (no EU symbol: regional address). */
         {
             u8 **table;
             switch ((u32)gUnk_03003470) {
@@ -190,7 +190,11 @@ s32 sub_08006EE0(s32 value, s32 *archive)
             case 2: table = gUnk_08428C38; break;
             case 3: table = gUnk_083D8AEC; break;
             case 4: table = gUnk_083B0B4C; break;
+#ifdef REGION_JP
+            case 5: table = (u8 **)0x083941B4; break;
+#else
             case 5: table = (u8 **)0x083DB468; break;
+#endif
             default: goto done20;
             }
             resource = table[value & 0xFFFF];
@@ -1304,9 +1308,9 @@ u32 oamDrawAff2004(s32 x, s32 y, u16 anim, u16 frame, u8 priority, u8 *palettes,
         {
             m = obj->matrixLo | (obj->matrix2 << 3) | (obj->matrix3 << 4);
             m += matrix;
-            dest->matrixLo = m & 7;
-            dest->matrix2 = (m >> 3) & 1;
-            dest->matrix3 = (m >> 4) & 1;
+            dest->matrixLo = m & JP_VAL(7, 3);
+            dest->matrix2 = (m >> JP_VAL(3, 2)) & 1;
+            dest->matrix3 = (m >> JP_VAL(4, 3)) & 1;
         }
         if (++root4Aff2Count > 127)
             return 0;

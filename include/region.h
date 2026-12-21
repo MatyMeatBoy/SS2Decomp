@@ -95,4 +95,11 @@ typedef u8 TextChar;
 typedef u8 EquipLevel;
 #endif
 
+// JP_VAL(other, jp): a constant that only the Japanese build changes (EU and USA share `other`).
+#ifdef REGION_JP
+#define JP_VAL(other, jp) (jp)
+#else
+#define JP_VAL(other, jp) (other)
+#endif
+
 #endif // GUARD_REGION_H
