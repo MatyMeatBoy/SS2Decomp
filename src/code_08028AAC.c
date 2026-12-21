@@ -3362,12 +3362,18 @@ void sub_0802C144(void) {
     u32 i, free, index;
     void (*callback)(void);
     struct Player *player;
-    register u32 offset asm("r2");
-    offset = PLAYER_SIZE * sub_080020F4();
+    register u32 offset JP_NOASM("r2");
+    
+#ifdef REGION_JP
+((struct Player *)(u8 *)gUnk_03003CE0)[sub_080020F4()].flags |= 1;
+#else
+offset = PLAYER_SIZE * sub_080020F4();
     
     player = (struct Player *)(offset + (u32)gUnk_03003CE0);
     
     player->flags |= 1;
+#endif
+
     sub_0800D0F4();
     while (sub_0805F184() != 0) sub_080003F0();
     result = sub_0805DF38(1,15,2,0,-2,0x1404E3);

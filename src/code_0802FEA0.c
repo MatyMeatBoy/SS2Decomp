@@ -689,8 +689,12 @@ void sub_0803145C(void)
     s32 raw;
     s32 one;
     firstIndex = sub_080020F4();
+#ifdef REGION_JP
+    stride = firstIndex * PLAYER_SIZE;
+#else
     stride = PLAYER_SIZE;
     stride *= firstIndex;
+#endif
     firstPlayer = players32 + stride;
     flags = *(u32 *)(firstPlayer + PLAYER_FIELD(0x30));
     one = 1;
@@ -719,11 +723,17 @@ void sub_0803145C(void)
             sub_080003F0();
         }
     }
-    lastOffset = sub_080020F4();
+    
+#ifdef REGION_JP
+((struct Player *)(u8 *)gUnk_03003CE0)[sub_080020F4()].flags &= ~1;
+#else
+lastOffset = sub_080020F4();
     stride = PLAYER_SIZE;
     lastOffset *= stride;
     player = players32 + lastOffset;
     *(u32 *)(player + PLAYER_FIELD(0x30)) &= ~1;
+#endif
+
     sub_0800D108();
 }
 /* [ShowEvent26Messages369And370] 1BA/1C6 bit2 selects resources140171/140172; both branches wait busy slots
@@ -741,8 +751,12 @@ void sub_08031580(void)
     s32 raw;
     s32 one;
     firstIndex = sub_080020F4();
+#ifdef REGION_JP
+    stride = firstIndex * PLAYER_SIZE;
+#else
     stride = PLAYER_SIZE;
     stride *= firstIndex;
+#endif
     firstPlayer = players32 + stride;
     flags = *(u32 *)(firstPlayer + PLAYER_FIELD(0x30));
     one = 1;
@@ -771,11 +785,17 @@ void sub_08031580(void)
             sub_080003F0();
         }
     }
-    lastOffset = sub_080020F4();
+    
+#ifdef REGION_JP
+((struct Player *)(u8 *)gUnk_03003CE0)[sub_080020F4()].flags &= ~1;
+#else
+lastOffset = sub_080020F4();
     stride = PLAYER_SIZE;
     lastOffset *= stride;
     player = players32 + lastOffset;
     *(u32 *)(player + PLAYER_FIELD(0x30)) &= ~1;
+#endif
+
     sub_0800D108();
 }
 /* [RunAzieDialogue] Sets local player flags bit 0 (input suppression), calls BeginLocalPlayerEventLock and

@@ -597,7 +597,7 @@ void sub_0803CC50(s32 arg0) {
     register u32 value0 asm("r0");
     register u32 lowmask asm("r4");
     u8 *state1;
-    register u32 offset asm("r2");
+    register u32 offset asm(JP_ALT("r2", "r1"));
     s32 var_r1;
     s32 var_r1_2;
     u32 temp_r4;
@@ -2697,8 +2697,14 @@ void sub_080402F4(void) {
     union { s32 all; struct {u16 low; s16 high;} half;} targetX2, targetY2;
     s32 step;
     u16 n;
-    u32 task; s32 result; struct Player *p; s32 player; register s32 offset asm("r2");
-    offset = sub_080020F4(); offset *= PLAYER_SIZE; p = (struct Player *)((u8 *)gUnk_03003CE0 + offset); p->flags |= 1;
+    u32 task; s32 result; struct Player *p; s32 player; register s32 offset asm(JP_ALT("r2", "r1"));
+    
+#ifdef REGION_JP
+((struct Player *)(u8 *)gUnk_03003CE0)[sub_080020F4()].flags |= 1;
+#else
+offset = sub_080020F4(); offset *= PLAYER_SIZE; p = (struct Player *)((u8 *)gUnk_03003CE0 + offset); p->flags |= 1;
+#endif
+
     sub_0800D0F4();
     result = sub_080020F4(); player = result;
     if (result == 1) goto case1;
@@ -2750,7 +2756,13 @@ endSwitch:
         camera402F4((s16)out[2], (s16)out[3]);
         sub_080003F0();
     }
-    offset = sub_080020F4(); offset *= PLAYER_SIZE; p = (struct Player *)((u8 *)gUnk_03003CE0 + offset); p->flags &= ~1;
+    
+#ifdef REGION_JP
+((struct Player *)(u8 *)gUnk_03003CE0)[sub_080020F4()].flags &= ~1;
+#else
+offset = sub_080020F4(); offset *= PLAYER_SIZE; p = (struct Player *)((u8 *)gUnk_03003CE0 + offset); p->flags &= ~1;
+#endif
+
     sub_0800D108();
 }
 extern void camera40530(s32, s32) asm("sub_0800BB80");
@@ -2770,8 +2782,14 @@ void sub_08040530(void) {
     union { s32 all; struct {u16 low; s16 high;} half;} targetX2, targetY2;
     s32 step;
     u16 n;
-    u32 task; s32 result; struct Player *p; s32 player; register s32 offset asm("r2");
-    offset = sub_080020F4(); offset *= PLAYER_SIZE; p = (struct Player *)((u8 *)gUnk_03003CE0 + offset); p->flags |= 1;
+    u32 task; s32 result; struct Player *p; s32 player; register s32 offset asm(JP_ALT("r2", "r1"));
+    
+#ifdef REGION_JP
+((struct Player *)(u8 *)gUnk_03003CE0)[sub_080020F4()].flags |= 1;
+#else
+offset = sub_080020F4(); offset *= PLAYER_SIZE; p = (struct Player *)((u8 *)gUnk_03003CE0 + offset); p->flags |= 1;
+#endif
+
     sub_0800D0F4();
     result = sub_080020F4(); player = result;
     if (result == 1) goto case1;
@@ -2823,7 +2841,13 @@ endSwitch:
         camera40530((s16)out[2], (s16)out[3]);
         sub_080003F0();
     }
-    offset = sub_080020F4(); offset *= PLAYER_SIZE; p = (struct Player *)((u8 *)gUnk_03003CE0 + offset); p->flags &= ~1;
+    
+#ifdef REGION_JP
+((struct Player *)(u8 *)gUnk_03003CE0)[sub_080020F4()].flags &= ~1;
+#else
+offset = sub_080020F4(); offset *= PLAYER_SIZE; p = (struct Player *)((u8 *)gUnk_03003CE0 + offset); p->flags &= ~1;
+#endif
+
     sub_0800D108();
 }
 extern void t42_camera(s32,s32) asm("sub_0800BB80");
@@ -5357,8 +5381,12 @@ void sub_080441C0(void)
     bit &= one;
     if (bit != 0) return;
     index = sub_080020F4();
+#ifdef REGION_JP
+    stride = index * PLAYER_SIZE;
+#else
     stride = PLAYER_SIZE;
     stride *= index;
+#endif
     playerFirst = players44 + stride;
     flags = *(u32 *)(playerFirst + PLAYER_FIELD(0x30));
     one2 = 1;
@@ -5390,11 +5418,17 @@ void sub_080441C0(void)
             sub_080003F0();
         }
     }
-    offset = sub_080020F4();
+    
+#ifdef REGION_JP
+((struct Player *)(u8 *)gUnk_03003CE0)[sub_080020F4()].flags &= ~1;
+#else
+offset = sub_080020F4();
     multiplier = PLAYER_SIZE;
     offset *= multiplier;
     player = players44 + offset;
     *(u32 *)(player + PLAYER_FIELD(0x30)) &= ~1;
+#endif
+
     sub_0800D108();
 }
 /* [ShowEventGatedMessage534] Selects advanced+0x1C6 or normal+0x1BA and tests bit4, equivalent to event28 in
