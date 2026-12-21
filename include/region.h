@@ -108,4 +108,7 @@ typedef u8 EquipLevel;
 #define JP_NOASM(reg) asm(reg)
 #endif
 
+// Glyph of the digit 0 in encoded text (EU/USA 0x41, JP 0xEF).
+#define DIGIT_GLYPH JP_VAL(0x41, 0xEF)
+
 #endif // GUARD_REGION_H

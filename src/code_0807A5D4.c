@@ -9921,9 +9921,9 @@ TextChar *sub_080850C0(TextChar *src, u16 value, TextChar *dst)
             i = 0;
             next = src + 1;
             do {
-                u32 ch = sub_08000498(&number, *divisor) + 0x41;
+                u32 ch = sub_08000498(&number, *divisor) + DIGIT_GLYPH;
                 *out = ch;
-                if (started != 0 || (TextChar)ch != 0x41 || i == 5) {
+                if (started != 0 || (TextChar)ch != DIGIT_GLYPH || i == 5) {
                     out++;
                     started = 1;
                     n++;

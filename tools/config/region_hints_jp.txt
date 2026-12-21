@@ -1,0 +1,8 @@
+# Regional addresses of EU C functions that the Japanese link order moved (region_symbols.py).
+# NAME ADDRESS; a hint only applies when the function's bytes match at that address.
+sub_080850C0 0x08081E08  # ExpandEncodedTextUnsignedNumberToken, linked before its EU neighbours
+sub_08058E54 0x080318C4  # RunLockedDialogue1261, linked next to its scene
+sub_08058334 0x0802A01C  # HandleOverlapCallbackAndExit, linked next to its scene
+sub_080663A4 0x08068508  # EnqueueLinkEntityPosition
+sub_08067BF8 0x08068234  # 16-byte wrapper with twins nearby
+sub_080683CC 0x08068A68  # 16-byte wrapper with twins nearby

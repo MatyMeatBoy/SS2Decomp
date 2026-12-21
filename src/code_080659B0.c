@@ -678,9 +678,10 @@ u32 sub_080663A4(u32 index)
     entry = root67Entries + count * 0x88;
     *(u32 *)(entry + 4) = 1;
     entry[0] = 0x92;
-    /* EU stride on purpose: the USA form is usa_sub_08067CA4 (src/regions/usa). */
+    /* EU stride on purpose for USA: the USA form is usa_sub_08067CA4 (src/regions/usa). JP links
+     * only the 0x454-byte form, at JP 0x08068508 (tools/config/region_hints_jp.txt). */
     { u8 *base = root67Sources;
-      source = (u8 *)(index * 0x2E0 + (u32)base); }
+      source = (u8 *)(index * JP_VAL(0x2E0, 0x454) + (u32)base); }
     *(u32 *)(entry + 8) = *(u16 *)(source + 2);
     *(u32 *)(entry + 0xC) = *(u32 *)(source + 0x14);
     *(u32 *)(entry + 0x10) = *(u32 *)(source + 0x18);

@@ -287,6 +287,24 @@ def derive(rom, region):
             placed[fragment.name] = candidates[0]
             needs[fragment.name] = result
             ordered.insert(index, fragment.name)
+    # Functions the regional link order moved far away: tools/config/region_hints_<region>.txt lists
+    # "NAME 0xADDRESS" lines; a hint is used only when the function's bytes match there. Hints also
+    # settle twins (identical small functions) that the passes above may place at each other's address.
+    hints = ROOT / 'tools/config' / ('region_hints_%s.txt' % region)
+    if hints.exists():
+        by_name_hint = {fragment.name: fragment for fragment in fragments}
+        for line in hints.read_text(encoding='utf-8').splitlines():
+            words = line.split('#')[0].split()
+            if len(words) != 2 or words[0] not in by_name_hint:  # a hint overrides earlier passes
+                continue
+            fragment, address = by_name_hint[words[0]], int(words[1], 16)
+            relocs = relocations.get(fragment.name)
+            if relocs is None:
+                continue
+            found = resolve(fragment, relocs, symbols, eu_rom, target_rom, address)
+            if found is not None and not same(fragment, address):
+                placed[fragment.name] = address
+                needs[fragment.name] = found
     # Resolve every symbol; drop conflicting symbols, overlapping placements and the functions that
     # need them.
     while True:
