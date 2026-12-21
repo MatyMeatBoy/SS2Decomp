@@ -1632,7 +1632,7 @@ void sub_080AC214(s32 arg0)
 {
     struct P113214 *base;
     s32 i, x;
-    register s32 offset asm("r0");
+    register s32 offset JP_NOASM("r0");
     u32 *flags;
     s32 *coord;
     if ((arg0 << 24) != 0) return;

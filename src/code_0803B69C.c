@@ -1385,10 +1385,14 @@ void sub_0803E510(s32 arg0) {
     register s32 offset asm("r2");
     u8 *p;
     u32 dialog;
+#ifdef REGION_JP
+    ((struct Player *)(u8 *)gUnk_03003CE0)[sub_080020F4()].flags |= 1;
+#else
     offset = sub_080020F4();
     offset *= PLAYER_SIZE;
     p = (u8 *)gUnk_03003CE0 + offset;
     *(u32 *)(p + PLAYER_FIELD(0x30)) |= 1;
+#endif
     sub_0800D0F4();
     sub_08029174(0, 0);
     sub_0802949C(arg0, 0);
@@ -1403,10 +1407,14 @@ void sub_0803E510(s32 arg0) {
         sub_080003F0();
     }
     sub_08029788(arg0);
+#ifdef REGION_JP
+    ((struct Player *)(u8 *)gUnk_03003CE0)[sub_080020F4()].flags &= ~1;
+#else
     offset = sub_080020F4();
     offset *= PLAYER_SIZE;
     p = (u8 *)gUnk_03003CE0 + offset;
     *(u32 *)(p + PLAYER_FIELD(0x30)) &= ~1;
+#endif
     sub_0800D108();
     ((struct E510Player *)((u8 *)gUnk_03003CE0 + sub_080020F4() * PLAYER_SIZE))->value = 0;
 }
@@ -1756,7 +1764,7 @@ extern void cameraEE88(s32,s32) asm("sub_0800BB80");
  * records field+0x36=4, sets mode-selected bytebit1, calls scene transition2A228(0,0), then restores player
  * flag/input helper. Missing object lookups yield once and skip field writes. */
 void sub_0803EE88(void) {
-    s32 actor1,actor2; s32 out[6]; union {s32 all;struct {u16 low;s16 high;} half;} tx1,ty1,tx2,ty2,tx3,ty3; s32 step; u32 poolOffset; register s32 offset asm("r2"); s32 player;
+    s32 actor1,actor2; s32 out[6]; union {s32 all;struct {u16 low;s16 high;} half;} tx1,ty1,tx2,ty2,tx3,ty3; s32 step; u32 poolOffset; register s32 offset asm(JP_ALT("r2", "r1")); s32 player;
     s32 temp_r6;
     s32 temp_r7;
     s32 temp_r7_2;

@@ -10,6 +10,7 @@ Rewrites:
   shift   `>> 1` -> `>> JP_VAL(1, 0)`              (JP does not halve text lengths when centering)
   stride  `s = PLAYER_SIZE; ... s *= i;`  -> JP: `s = i * PLAYER_SIZE;` (multiply by constant)
   size    `* PLAYER_SIZE` / `*= PLAYER_SIZE` operand order swaps under JP
+  reg     `register T v asm("rN")` -> JP_NOASM("rN") or asm(JP_ALT("rN", "rM"))
 
     python3 tools/scripts/region_patterns.py --region jp [FUNC ...] [--max-size N]
 """
@@ -23,7 +24,7 @@ import region_diff
 
 
 def occurrences(body):
-    """[(start, end, replacement)] candidate rewrites inside body."""
+    """[(start, end, replacement)] candidate rewrites inside body (several may share a span)."""
     found = []
     masked = re.sub(r'/\*.*?\*/|//[^\n]*', lambda m: ' ' * len(m[0]), body, flags=re.S)
     for match in re.finditer(r'>>\s*1(?![\w.])', masked):
@@ -36,12 +37,20 @@ def occurrences(body):
         found.append((match.start(), match.end(), text))
     for match in re.finditer(r'\b(\w+)\s*\*\s*PLAYER_SIZE\b', masked):
         found.append((match.start(), match.end(), 'JP_VAL(%s * PLAYER_SIZE, PLAYER_SIZE * %s)' % (match[1], match[1])))
+    for match in re.finditer(r'\basm\s*\(\s*"(r\d+|ip|sl|fp|r1[0-2])"\s*\)', masked):
+        if not re.search(r'\bregister\b[^;{}()]*$', masked[max(0, match.start() - 120):match.start()]):
+            continue
+        reg = match[1]
+        found.append((match.start(), match.end(), 'JP_NOASM("%s")' % reg))
+        for other in ('r0', 'r1', 'r2', 'r3', 'r4', 'r5', 'r6', 'r7'):
+            if other != reg:
+                found.append((match.start(), match.end(), 'asm(JP_ALT("%s", "%s"))' % (reg, other)))
     return found
 
 
 def apply(body, items, chosen):
     out, cursor = [], 0
-    for index, (start, end, text) in enumerate(items):
+    for index, (start, end, text) in sorted(enumerate(items), key=lambda item: item[1][0]):
         if index in chosen:
             out.append(body[cursor:start])
             out.append(text)
@@ -75,7 +84,8 @@ def search(checker, module, name, address, keep_better=False):
         while improved and best:
             improved = False
             for index in range(len(items)):
-                trial = chosen ^ {index}
+                span = items[index][:2]
+                trial = {other for other in chosen if items[other][:2] != span} ^ ({index} - chosen)
                 value = score(trial)
                 if value is not None and value < best:
                     best, chosen, improved = value, trial, True

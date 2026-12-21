@@ -611,6 +611,15 @@ s32 sub_08088C24(u8 *arg0) {
             players090[j].pos8C.x = w->x << 8;
             players090[j].pos8C.y = w->y << 8;
             players090[j].pos94 = players090[j].pos8C;
+#ifdef REGION_JP
+            (&players090[idx])->state = 0;
+            if (players090[idx].flags & 0x2000) {
+                players090[idx].flags &= ~0x2000;
+                sub_0802996C();
+                (&players090[idx])->b68 = 1;
+                sub_0806617C();
+            }
+#else
             p = &players090[idx];
             p->state = 0;
             if (players090[idx].flags & 0x2000) {
@@ -619,6 +628,7 @@ s32 sub_08088C24(u8 *arg0) {
                 p->b68 = 1;
                 sub_0806617C();
             }
+#endif
         } else {
             sub_0800903C(0, 0, 0, 0, 0, 0);
             players090[idx].pos8C.x = 0xB800 - idx * 0x1800;

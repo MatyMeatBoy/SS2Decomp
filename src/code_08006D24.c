@@ -1165,9 +1165,9 @@ u32 oamDrawAffMode004(s32 x, s32 y, u16 anim, u16 frame, u8 priority, u8 *palett
         m = obj->matrixLo | (obj->matrix2 << 3) | (obj->matrix3 << 4);
         m += matrix;
         hi = (struct Root4AffModeOamAttr1Hi *)((u8 *)dest + 3);
-        hi->matrixLo = m % 8;
-        hi->matrix2 = (matrix / 8) % 2;
-        hi->matrix3 = (matrix / 16) % 2;
+        hi->matrixLo = m % JP_VAL(8, 4);
+        hi->matrix2 = (matrix / JP_VAL(8, 4)) % 2;
+        hi->matrix3 = (matrix / JP_VAL(16, 8)) % 2;
         if (++root4AffModeCount > 127)
             return 0;
         size *= 32;

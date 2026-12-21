@@ -1116,7 +1116,7 @@ void sub_0809F018(u16 kind)
             {
                 u32 playerOffset = sub_080020F4();
                 s32 effectY = (pos.y >> 8) + 12;
-                register s32 *playerYBase asm("r3");
+                register s32 *playerYBase JP_NOASM("r3");
                 playerOffset *= PLAYER_SIZE;
                 
                 playerYBase = (s32 *)playersY9F018;
@@ -1124,7 +1124,7 @@ void sub_0809F018(u16 kind)
                 dy = effectY - (*(s32 *)(playerOffset + (u32)playerYBase) >> 8);
             }
             distance=Sqrt((u32)((s32)dx*dx)+(u32)({
-                register s32 square asm("r2") = dy;
+                register s32 square asm(JP_ALT("r2", "r1")) = dy;
                 register s32 sum asm("r1");
                 
                 square *= dy;

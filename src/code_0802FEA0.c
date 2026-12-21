@@ -1603,7 +1603,7 @@ void sub_08033198(void) {
     struct Player *p;
     struct Player *start;
     u32 first;
-    register u32 last asm("r2");
+    register u32 last JP_NOASM("r2");
     register u32 offset asm("r1");
     register u8 *base asm("r0");
     u32 off;
@@ -1615,8 +1615,12 @@ void sub_08033198(void) {
     register u32 b asm("r2");
     u32 dialog;
     first = sub_080020F4();
+#ifdef REGION_JP
+    offset = first * PLAYER_SIZE;
+#else
     offset = PLAYER_SIZE;
     offset *= first;
+#endif
     start = (struct Player *)((u8 *)gUnk_03003CE0 + offset);
     first = start->flags;
     one = 1;

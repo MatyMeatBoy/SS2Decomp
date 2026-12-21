@@ -1511,8 +1511,17 @@ void sub_08016D40(u8 *object, u16 arg) {
         *(s32 *)(object + 0x24) = *(s32 *)(source + 0x14) >> 8;
         *(s32 *)(object + 0x28) = *(s32 *)(source + 0x18) >> 8;
     } else {
+#ifdef REGION_JP
+        {
+            u8 *entry = (u8 *)gUnk_03003CE0 + (object[0x1FC] >> 4) * PLAYER_SIZE;
+            source = entry;
+            entry = source + PLAYER_FIELD(0x148);
+            packed = (u16 *volatile *)entry;
+        }
+#else
         source = (u8 *)gUnk_03003CE0 + (object[0x1FC] >> 4) * PLAYER_SIZE;
         packed = (u16 *volatile *)(source + PLAYER_FIELD(0x148));
+#endif
         *(s32 *)(object + 0x24) = (*packed)[0] >> 4;
         *(s32 *)(object + 0x28) = ((u32)(*packed)[1] << 20) >> 20;
     }

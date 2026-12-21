@@ -96,10 +96,16 @@ typedef u8 EquipLevel;
 #endif
 
 // JP_VAL(other, jp): a constant that only the Japanese build changes (EU and USA share `other`).
+// JP_ALT(other, jp): the same without parentheses, for tokens such as register names in asm("rN").
+// JP_NOASM("rN"): register variable pinned to rN outside JP; JP allocates it freely.
 #ifdef REGION_JP
 #define JP_VAL(other, jp) (jp)
+#define JP_ALT(other, jp) jp
+#define JP_NOASM(reg)
 #else
 #define JP_VAL(other, jp) (other)
+#define JP_ALT(other, jp) other
+#define JP_NOASM(reg) asm(reg)
 #endif
 
 #endif // GUARD_REGION_H

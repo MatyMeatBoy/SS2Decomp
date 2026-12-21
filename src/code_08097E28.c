@@ -2930,7 +2930,7 @@ out:
         yieldCC2C();
     } while (--blink != 0xFFFF);
     {
-        register u32 base asm("r1");
+        register u32 base JP_NOASM("r1");
         u32 offset;
         s32 localIndex = s080020F4();
         base = (u32)playersCC2C;
