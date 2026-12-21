@@ -836,7 +836,13 @@ void sub_08045B68(u32 arg0) {
     sub_08028AAC(id, 0x78, 0xF0, 0x28);
     a = find2B6845(id);
     if (a) *(u16 *)((u8 *)a + 0x36) = 4;
-    {struct Player *p;register u32 idx asm("r2");idx=sub_080020F4();idx*=PLAYER_SIZE;p=(struct Player *)((u8 *)gUnk_03003CE0+idx);p->flags &= ~1;}
+    {struct Player *p;register u32 idx asm("r2");
+#ifdef REGION_JP
+((struct Player *)(u8 *)gUnk_03003CE0)[sub_080020F4()].flags &= ~1;
+#else
+idx=sub_080020F4();idx*=PLAYER_SIZE;p=(struct Player *)((u8 *)gUnk_03003CE0+idx);p->flags &= ~1;
+#endif
+}
     sub_0800D108();
 }
 extern void callback5E3845(void) asm("sub_0803898C");
@@ -3443,8 +3449,14 @@ static inline void t48musicE(u32 track) { register u32 v asm("r1")=track;  gUnk_
  * increment34, starts song11, sets scene halfword+4 bit5 and unlocks. */
 void sub_08049EBC(void) {
  s32 off; u16 n; s32 v; u32 req; u8 *p; register s32 idx asm("r2"); s32 mask; u8 *gp; register u8 *gp2 asm("r2"); u32 word; u32 req3; register u32 hv asm("r1");
- idx=sub_080020F4()*PLAYER_SIZE;  p=(u8 *)gUnk_03003CE0+idx;
+ 
+#ifdef REGION_JP
+((struct Player *)(u8 *)gUnk_03003CE0)[sub_080020F4()].flags |= 1;
+#else
+idx=sub_080020F4()*PLAYER_SIZE;  p=(u8 *)gUnk_03003CE0+idx;
  *(u32 *)(p+PLAYER_FIELD(0x30))|=1;
+#endif
+
  sub_0800D0F4();
  if(sub_08002164()==1) off=0;
  else switch(sub_080020F4()) { case 0: off=-12; break; case 1: off=12; break; case 2: off=-36; break; case 3: off=36; break; }
@@ -3462,7 +3474,13 @@ void sub_08049EBC(void) {
  t48moveE(34,0,0);
  t48musicE(11);
  hv=*(u16 *)(t48stateE+4);  word=hv|32;  *(u16 *)(t48stateE+4)=word;
- idx=sub_080020F4()*PLAYER_SIZE;  p=(u8 *)gUnk_03003CE0+idx; *(u32 *)(p+PLAYER_FIELD(0x30))&=~1;
+ 
+#ifdef REGION_JP
+((struct Player *)(u8 *)gUnk_03003CE0)[sub_080020F4()].flags &= ~1;
+#else
+idx=sub_080020F4()*PLAYER_SIZE;  p=(u8 *)gUnk_03003CE0+idx; *(u32 *)(p+PLAYER_FIELD(0x30))&=~1;
+#endif
+
  sub_0800D108();
 }
 

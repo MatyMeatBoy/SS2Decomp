@@ -2408,10 +2408,16 @@ after1:
         if (!((state502DC->flags >> 4) & 1)) wait = sub_08019C3C();
         else wait = 1;
     } while (wait != 0);
-    offset = sub_080020F4();
+    
+#ifdef REGION_JP
+((struct Player *)(u8 *)gUnk_03003CE0)[sub_080020F4()].flags |= 1;
+#else
+offset = sub_080020F4();
     offset *= PLAYER_SIZE;
     player = (struct Player502DC *)((u8 *)players502DC + offset);
     player->flags |= 1;
+#endif
+
     sub_0800D0F4();
     sub_08068070((u32)sub_0805990C, 15);
     while (sub_0805F184() != 0) sub_080003F0();
@@ -2454,10 +2460,16 @@ after3:
         }
     }
     if (slot != 0) slot->state = 4;
-    offset = sub_080020F4();
+    
+#ifdef REGION_JP
+((struct Player *)(u8 *)gUnk_03003CE0)[sub_080020F4()].flags &= ~1;
+#else
+offset = sub_080020F4();
     offset *= PLAYER_SIZE;
     player = (struct Player502DC *)((u8 *)players502DC + offset);
     player->flags &= ~1;
+#endif
+
     sub_0800D108();
 }
 struct TaskF50454 { u32 f0,f4,f8,fC; u8 *f10; u32 f14,f18,f1C; u8 *f20; u32 f24; };

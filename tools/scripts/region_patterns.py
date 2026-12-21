@@ -11,6 +11,8 @@ Rewrites:
   stride  `s = PLAYER_SIZE; ... s *= i;`  -> JP: `s = i * PLAYER_SIZE;` (multiply by constant)
   size    `* PLAYER_SIZE` / `*= PLAYER_SIZE` operand order swaps under JP
   reg     `register T v asm("rN")` -> JP_NOASM("rN") or asm(JP_ALT("rN", "rM"))
+  flags   local-player lock `... sub_080020F4() ...; p->flags |= 1;` (or &= ~1) -> JP:
+          `((struct Player *)(u8 *)gUnk_03003CE0)[sub_080020F4()].flags |= 1;`
 
     python3 tools/scripts/region_patterns.py --region jp [FUNC ...] [--max-size N]
 """
@@ -45,6 +47,17 @@ def occurrences(body):
         for other in ('r0', 'r1', 'r2', 'r3', 'r4', 'r5', 'r6', 'r7'):
             if other != reg:
                 found.append((match.start(), match.end(), 'asm(JP_ALT("%s", "%s"))' % (reg, other)))
+    flag = re.compile(r'(?:[^;{}]*\bsub_080020F4\(\)[^;{}]*;)(?:[^;{}]*;){0,3}?[^;{}]*'
+                      r'(?:->\s*flags|\.flags|PLAYER_FIELD\(0x30\)\)|\+\s*0x30\))\s*(?P<op>\|=\s*1|&=\s*~\s*1u?)\s*;')
+    for match in flag.finditer(masked):
+        start = match.start()
+        while start < match.end() and body[start] in ' \t\n':
+            start += 1
+        op = '|= 1' if match['op'].startswith('|') else '&= ~1'
+        original = body[start:match.end()]
+        for form in ('((struct Player *)(u8 *)gUnk_03003CE0)[sub_080020F4()].flags %s;',
+                     'gUnk_03003CE0[sub_080020F4()].flags %s;'):
+            found.append((start, match.end(), '\n#ifdef REGION_JP\n' + form % op + '\n#else\n' + original + '\n#endif\n'))
     return found
 
 
@@ -59,6 +72,21 @@ def apply(body, items, chosen):
     return ''.join(out)
 
 
+KINDS = None
+
+
+def kind(text):
+    if text.startswith('>>'):
+        return 'shift'
+    if 'struct Player *' in text or '].flags' in text:
+        return 'flags'
+    if text.startswith('#ifdef REGION_JP') or '\n#ifdef REGION_JP' in text:
+        return 'stride'
+    if 'asm' in text:
+        return 'reg'
+    return 'size'
+
+
 def search(checker, module, name, address, keep_better=False):
     path = ROOT / 'src' / (module + '.c')
     original = path.read_text(encoding='utf-8')
@@ -66,7 +94,7 @@ def search(checker, module, name, address, keep_better=False):
     if span is None:
         return None, 'definition not found'
     head, body, tail = original[:span[0]], original[span[0]:span[1]], original[span[1]:]
-    items = occurrences(body)
+    items = [item for item in occurrences(body) if KINDS is None or kind(item[2]) in KINDS]
     if not items:
         return None, 'no candidate'
 
@@ -84,8 +112,9 @@ def search(checker, module, name, address, keep_better=False):
         while improved and best:
             improved = False
             for index in range(len(items)):
-                span = items[index][:2]
-                trial = {other for other in chosen if items[other][:2] != span} ^ ({index} - chosen)
+                start, end = items[index][:2]
+                trial = {other for other in chosen
+                         if items[other][1] <= start or items[other][0] >= end} | ({index} - chosen)
                 value = score(trial)
                 if value is not None and value < best:
                     best, chosen, improved = value, trial, True
@@ -106,8 +135,12 @@ def main(argv=None):
     parser.add_argument('--region', choices=('usa', 'jp'), default='jp')
     parser.add_argument('--max-size', type=int, default=6000)
     parser.add_argument('--keep-better', action='store_true')
+    parser.add_argument('--modules', help='comma-separated module names to restrict the run to')
+    parser.add_argument('--only', help='comma-separated rewrite kinds (shift,stride,size,reg,flags)')
     parser.add_argument('funcs', nargs='*')
     args = parser.parse_args(argv)
+    global KINDS
+    KINDS = set(args.only.split(',')) if args.only else None
     rom = (ROOT / load_profiles()[args.region]['filename']).read_bytes()
     symbols, fragments, eu_address, relocations, placed, keys = region_diff.candidates(args.region)
     done = {eu for eu, _ in placed}
@@ -118,6 +151,8 @@ def main(argv=None):
         if eu is None or eu in done or fragment.name not in relocations:
             continue
         if args.funcs and fragment.name not in args.funcs:
+            continue
+        if args.modules and fragment.module not in args.modules.split(','):
             continue
         if len(fragment.data) > args.max_size:
             continue
