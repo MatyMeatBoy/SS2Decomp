@@ -4318,7 +4318,7 @@ extern void sub_0801A3D0(u8 *, u32, u32);
 void sub_08081518(u32 arg0, u32 arg1, u8 *arg2, u32 arg3, volatile s32 arg4)
 {
     struct {
-        TextChar text[30];
+        TextChar text[JP_VAL(30, 20)];
         s32 number;
         u32 x;
         u32 y;
@@ -4363,12 +4363,12 @@ void sub_08081518(u32 arg0, u32 arg1, u8 *arg2, u32 arg3, volatile s32 arg4)
             asm("" : "+r"(denominator), "+r"(callNum));
             frame.source = source;
             frame.num = num;
-            value = sub_08000498(callNum, denominator) + 0x41;
+            value = sub_08000498(callNum, denominator) + DIGIT_GLYPH;
             *out = value;
             source = frame.source;
             num = frame.num;
             asm("" : "+r"(divisor), "+r"(out));
-            if (started || (TextChar)value != 0x41 || digit == 5) {
+            if (started || (TextChar)value != DIGIT_GLYPH || digit == 5) {
                 out++;
                 started = 1;
                 length = (u16)(length + 1);
@@ -4396,7 +4396,7 @@ void sub_08081518(u32 arg0, u32 arg1, u8 *arg2, u32 arg3, volatile s32 arg4)
         flags = arg4;
         flags &= mask;
         if (flags)
-            offset = -((u32)sub_0801A638((u8 *)frame.text) >> 1);
+            offset = -((u32)sub_0801A638((u8 *)frame.text) >> JP_VAL(1, 0));
         else
             offset = 0;
     }
