@@ -67,10 +67,31 @@ def preserve_constraints(source):
             depth += (char == '(') - (char == ')')
             if depth == 0 and char in ';{}':
                 start = i + 1
-        depth = 0
+        # A struct/union/enum body belongs to the declaration that follows it
+        # (`extern struct { ... } name[] asm("label");`): start before the tag.
+        while start > 0 and code[start - 1] == '}':
+            level, j = 0, start - 1
+            while j >= 0:
+                level += (code[j] == '}') - (code[j] == '{')
+                if level == 0:
+                    break
+                j -= 1
+            tag = re.search(r'\b(?:struct|union|enum)\s*\w*\s*$', code[:j])
+            if j < 0 or not tag:
+                break
+            start, depth = 0, 0
+            for i, char in enumerate(code[:tag.start()]):
+                depth += (char == '(') - (char == ')')
+                if depth == 0 and char in ';{}':
+                    start = i + 1
+        depth = braces = 0
         for i in range(start, len(code)):
             depth += (code[i] == '(') - (code[i] == ')')
-            if depth == 0 and code[i] == ';':
+            if i >= offset:  # only a body opened before the asm is part of the declaration type
+                braces = 0
+            else:
+                braces += (code[i] == '{') - (code[i] == '}')
+            if depth == 0 and braces == 0 and code[i] == ';':
                 return start, i + 1
         raise SystemExit("GNU C statement has no terminating semicolon")
 

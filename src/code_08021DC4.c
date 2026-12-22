@@ -4394,10 +4394,19 @@ check_loop_11:
         }
         sub_08022E60(t025State270->f0, 0);
     }
+#ifdef REGION_JP
+    {
+        s32 jpF40 = t025State270->f40;
+        if (jpF40 == 0) {
+            t025State270->f44 = jpF40;
+        }
+    }
+#else
     temp_r0 = t025State270->f40;
     if (temp_r0 == 0) {
         t025State270->f44 = temp_r0;
     }
+#endif
     temp_r2 = t025State270->f44;
     if (temp_r2 != 0) {
         t025State270->f22[*arg0] = (s16) temp_r2;
@@ -4499,12 +4508,16 @@ check_loop_33:
         t025Players270[sub_080020F4()].unk22 = 2;
         sub_080570DC(0);
     }
+#ifdef REGION_JP
+    { u32 jpI = sub_080020F4(); u8 *jpB = (u8 *)t025Players270; jpI *= PLAYER_SIZE; jpB += PLAYER_FIELD(0x30); flagTarget = (s32 *)(jpI + (u32)jpB); }
+#else
     flagIndex = sub_080020F4();
     flagBase = (u8 *)t025Players270;
     flagOffset = PLAYER_SIZE;
     flagOffset *= flagIndex;
     flagBase += PLAYER_FIELD(0x30);
     flagTarget = (s32 *)(flagOffset + (u32)flagBase);
+#endif
     *flagTarget &= 0xFFFFFBFF;
     sub_0800BB40();
     if (((sub_0800CF10() == 0) && (temp_r0_12 = t025State270->f0, (temp_r0_12 != 0xB)) && (temp_r0_12 != 0xC)) || (t025State270->f70 == 3)) {
@@ -4613,11 +4626,15 @@ check_loop_85:
     sub_0800D108();
     t025State270->f10 = 1;
     t025State270->f2 = (s16) t025State270->f40;
+#ifdef REGION_JP
+    { u32 jpI = sub_080020F4(); endBase = t025Players270; jpI *= PLAYER_SIZE; endFlags = (s32 *)&endBase->flags; temp_r1_9 = (s32 *)(jpI + (u32)endFlags); }
+#else
     temp_r0 = sub_080020F4();
     endBase = t025Players270;
     temp_r1 = temp_r0 * PLAYER_SIZE;
     endFlags = (s32 *)&endBase->flags;
     temp_r1_9 = (s32 *)(temp_r1 + (u32)endFlags);
+#endif
     temp_r0 = *temp_r1_9;
     endMask = 0x2000;
     *temp_r1_9 = temp_r0 & endMask;
@@ -4628,6 +4645,13 @@ check_loop_85:
     sub_08015C38();
     sub_0806617C();
     sub_08067D74();
+#ifdef REGION_JP
+    { u32 jpN;
+    for (jpN = 0; jpN < sub_08002164(); jpN++) {
+        if (!(((u32) (M2C_FIELD(t025Players270[jpN].unk148, u8 *, 4) << 0x1A) >> 0x1A) & 0x20))
+            sub_08065838(t025Players270[jpN].unk0, 0x78);
+    } }
+#else
     playerCount = 0;
     goto check_loop_115;
 loop_115:
@@ -4640,6 +4664,7 @@ loop_115:
     }
 check_loop_115:
     if (playerCount < sub_08002164()) goto loop_115;
+#endif
     if (sub_0800CB9C() != 0) {
         sub_08002298(0x50);
     }

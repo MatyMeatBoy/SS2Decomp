@@ -220,7 +220,7 @@ void sub_0800232C(void) {
         configValue=0x1D03;
         *(u16 *)&sp38 = configValue;
         sub_08000AA8(1U, (u16 *) &sp38);
-        sub_0800BCDC(0x4B, 1, 0x06000000, 0U, 0x10U);
+        sub_0800BCDC(JP_VAL(0x4B, 0), 1, 0x06000000, 0U, 0x10U);
         sub_08000940();
         sub_0801AB90(0x14);
     } else {
@@ -234,7 +234,7 @@ void sub_0800232C(void) {
         configValue=0x1D03;
         *(u16 *)&sp38 = configValue;
         sub_08000AA8(1U, (u16 *) &sp38);
-        sub_0800BCDC(0x4B, 1, 0x06000000, 0U, 0x10U);
+        sub_0800BCDC(JP_VAL(0x4B, 0), 1, 0x06000000, 0U, 0x10U);
         screen000[2] = zero;
         screen000[3] = zero;
         if (sub_0801AB24() == 2) {
@@ -258,6 +258,7 @@ void sub_0800232C(void) {
         sub_080920A0();
         sub_080003F0();
     }
+#ifndef REGION_JP
     sub_0800BCDC(0x4A, 1, 0x06000000, 0U, 0x10U);
     screen000[2] = 0;
     screen000[3] = 0;
@@ -274,6 +275,7 @@ void sub_0800232C(void) {
     while (sub_0801AAE0() == 0) {
         sub_080003F0();
     }
+#endif
     sub_080003F0();
     sub_08000420(0x14);
 }
