@@ -1818,7 +1818,7 @@ void sub_0806A88C(struct T070Args *arg) {
     s16 *cost;
     u32 costOffset;
     u8 *costBase;
-    register u32 shade asm("r10");
+    register u32 shade JP_NOASM("r10");
     u16 *cfg;
     u32 old;
     local=sub_080020F4();

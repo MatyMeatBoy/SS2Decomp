@@ -180,6 +180,39 @@ extern s32 installFE0495(u32,void (*)(void)) asm("sub_08057328");
 extern void startFE0495(s32) asm("sub_0802704C");
 extern void modeFE0495(s32) asm("sub_080570DC");
 /* [UpdateCallbackSceneExit] Exit path checks initialized scene and exit predicate; otherwise returns 0. */
+#ifdef REGION_JP
+s32 sub_0808FE04(s32 arg)
+{
+    register s32 junk asm("r4");
+    struct StateFE0495 **pp;
+    u8 *base;
+    u8 *p;
+    u32 zero, one;
+    asm("" : "=r"(junk));
+    pp=&stateFE0495;
+    if ((*pp)->gate != 0) {
+        if (!sub_08056E90()) return 0;
+        sub_08058404(junk);
+        modeFE0495(1);
+        sub_08056FB8(0,0);
+        { u32 i = sub_080020F4(); u8 *q; base=playersFE0495; q=i*PLAYER_SIZE+base;
+        q+=PLAYER_FIELD(0x68);
+        zero=0;
+        one=1;
+        *q=one; }
+        sub_08056E78();
+        (*pp)->f36=zero;
+        { u32 i = sub_080020F4()*PLAYER_SIZE; p=base+PLAYER_FIELD(0x30); *(u32 *)(i+(u32)p)&=~2; }
+        *(u16 *)(sub_080020F4()*PLAYER_SIZE+base+PLAYER_FIELD(0x20))=zero;
+        *(u16 *)(sub_080020F4()*PLAYER_SIZE+base+PLAYER_FIELD(0x1C))=4;
+        { struct StateFE0495 *st=*pp; st->f30=one; st->f24=one; }
+        return 1;
+    }
+    startFE0495(arg);
+    installFE0495(0,callbackFE0495);
+    return 0;
+}
+#else
 s32 sub_0808FE04(s32 arg)
 {
     s32 stride;
@@ -228,6 +261,7 @@ s32 sub_0808FE04(s32 arg)
     installFE0495(0,callbackFE0495);
     return 0;
 }
+#endif
 /* [UpdateMap15SceneExit] Checks scene initialization halfword +0x10 and calls the common initializer when
  * zero. */
 u32 sub_0808FEB8(u32 arg0)

@@ -3791,6 +3791,9 @@ void sub_08026858(void) {
     var_sl = 0;
 
     text = t24_call08007290_08026858(0x1403D4);
+#ifdef REGION_JP
+    temp_r6 = (struct T24Player08026858 *)(sub_080020F4() * PLAYER_SIZE + (u32)t24_players08026858);
+#else
     {
         u32 index = sub_080020F4();
         u32 stride = PLAYER_SIZE;
@@ -3802,6 +3805,7 @@ void sub_08026858(void) {
             temp_r6 = (struct T24Player08026858 *)(stride + (u32)base);
         }
     }
+#endif
 
     sub_08065158(&sprite, RES_ID(0x5000D), 0xE, -1, var_sl);
     sub_08000AF0(0x1EU, sprite.fC + 0x1E0, 1U);
@@ -3869,7 +3873,7 @@ poll_input:
             if (var_r0_2 <= 0xF) {
                 if ((sub_0800CCCC() != 0) && (t24_scene08026858.scene == 0x13)) {
                     temp_r4 = text + TEXT_HEADER;
-                    sub_0801A3D0(temp_r4, (u16) (0xF - ((u32) t24_call0801A638_08026858(temp_r4) >> 1)), 0x12);
+                    sub_0801A3D0(temp_r4, (u16) (0xF - ((u32) t24_call0801A638_08026858(temp_r4) >> JP_VAL(1, 0))), 0x12);
                     temp_r2 = temp_r6->flags;
                     temp_r4_2 = 0x400 & temp_r2;
                     if (temp_r4_2 == 0) {
