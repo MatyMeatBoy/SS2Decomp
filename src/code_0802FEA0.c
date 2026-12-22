@@ -1620,7 +1620,11 @@ unavailable:
  task=sub_0805DF38(1,15,2,0,-1,0x14021F);
  while(!sub_0805EEFC((void *)task)){if(sub_0800CDF8()){sub_0805EFBC();break;}sub_080003F0();}
 done:
+#ifdef REGION_JP
+ ((struct Player *)(u8 *)gUnk_03003CE0)[sub_080020F4()].flags &= ~1;sub_0800D108();
+#else
  {struct Player *p;register u32 idx asm("r2");idx=sub_080020F4();idx*=PLAYER_SIZE;p=(struct Player *)((u8 *)gUnk_03003CE0+idx);p->flags &= ~1;}sub_0800D108();
+#endif
 }
 extern u8 *state33198 asm("gUnk_03005CF4");
 struct Cmd33198 { u16 kind, value; u8 data[12]; };
@@ -1850,7 +1854,11 @@ void sub_08033650(u32 arg0) {
  register u32 b asm("r2");
  struct Cmd33650 *c;
  u32 dialog;
+#ifdef REGION_JP
+ {u32 v;register struct Player *p asm("r1");p=&((struct Player *)(u8 *)gUnk_03003CE0)[sub_080020F4()];v=p->flags;one=1;p->flags=v|one;}
+#else
  {u32 idx; u32 v;register struct Player *p asm("r1");v=sub_080020F4();idx=PLAYER_SIZE;idx*=v;p=(struct Player *)((u8 *)gUnk_03003CE0+idx);v=p->flags;one=1;p->flags=v|one;}
+#endif
  sub_0800D0F4();sub_0802949C(arg,0);
  arg=sub_080020F4();
  if(sub_0800CE30()){base=state33650;off=0x1C6;}else{base=state33650;off=0x1BA;}
@@ -1931,7 +1939,11 @@ unavailable:
  dialog=sub_0805DF38(1,15,2,0,-1,0x140273);
  while(!sub_0805EEFC((void *)dialog)){if(sub_0800CDF8()){sub_0805EFBC();break;}sub_080003F0();}
 done:
+#ifdef REGION_JP
+ ((struct Player *)(u8 *)gUnk_03003CE0)[sub_080020F4()].flags &= ~1;sub_0800D108();
+#else
  {struct Player *p;register u32 idx asm("r2");idx=sub_080020F4();idx*=PLAYER_SIZE;p=(struct Player *)((u8 *)gUnk_03003CE0+idx);p->flags &= ~1;}sub_0800D108();
+#endif
 }
 /* [ShowLevelDependentMessages424And425] Signed32 save+20 comparison>0xC6 selects resources1401A9/1401A8; both
  * completion loops have suspension escape. */
@@ -4603,8 +4615,12 @@ void sub_0803898C(s32 arg) {
     register u32 last asm("r2");
     struct Player *p;
     u32 dialog;
+#ifdef REGION_JP
+    start=&((struct Player *)(u8 *)gUnk_03003CE0)[sub_080020F4()];
+#else
     first=sub_080020F4(); offset=PLAYER_SIZE; offset*=first;
     start=(struct Player *)((u8 *)gUnk_03003CE0+offset);
+#endif
     first=start->flags; one=1; first|=one; start->flags=first;
     sub_0800D0F4(); sub_0802949C(arg,0);
     if(sub_0800CE30()) { base=state3898C; off=0x1C3; } else { base=state3898C; off=0x1B7; }
@@ -4683,8 +4699,12 @@ other:
     }
 done:
     sub_08029788(arg);
+#ifdef REGION_JP
+    ((struct Player *)(u8 *)gUnk_03003CE0)[sub_080020F4()].flags &= ~1;
+#else
     last=sub_080020F4(); last*=PLAYER_SIZE;
     p=(struct Player *)((u8 *)gUnk_03003CE0+last); p->flags &= ~1;
+#endif
     sub_0800D108();
 }
 struct Cmd38D18 {u16 kind,value;u8 data[12];};

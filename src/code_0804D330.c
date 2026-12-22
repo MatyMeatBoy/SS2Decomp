@@ -2819,7 +2819,7 @@ void sub_080509A8(void) {
     void (*callback)(void);
     struct {s32 x,y,nextX,nextY; s32 *nextXP,*nextYP;} L;
     s32 *firstY;
-    register s32 firstXFixed asm("r10");
+    register s32 firstXFixed asm(JP_ALT("r10","r9"));
     s32 firstYFixed;
     register s32 secondXFixed asm("r8");
     s32 secondYFixed;
@@ -2899,14 +2899,18 @@ while ((temp_r0_2 = sub_08001494(0x400U), var_r4->memory = temp_r0_2, temp_r0_2 
     }
     var_r9 = var_r0_2;
     if (var_r0_2 != 0) goto already;
+#ifdef REGION_JP
+    flag0=sub_080020F4(); a1=flag0*PLAYER_SIZE;
+#else
     flag0=sub_080020F4(); a1=PLAYER_SIZE; a1 *= flag0;
+#endif
     a0=(s32 *)players509A8; temp_r1=(struct Player509A8 *)(a1+(u32)a0);
     temp_r1->flags |= initialOne;
     sub_0800D0F4();
     temp_r7 = (s16) gUnk_03003170.f80;
     temp_r6 = (s16) gUnk_03003170.f82;
     var_r4_2 = 0; firstY=&L.y;
-    a2=(u32)&L.x; asm("" : "+r"(a2) : "r"(var_r4_2), "r"(firstY), "r"(temp_r6), "r"(temp_r7), "r"(var_r9) : "r0", "r1", "r3", "r8", "r10", "r12"); a2+=8; L.nextXP=(s32 *)a2;
+    a2=(u32)&L.x; asm("" : "+r"(a2) : "r"(var_r4_2), "r"(firstY), "r"(temp_r6), "r"(temp_r7), "r"(var_r9) : "r0", "r1", "r3", "r8", JP_ALT("r10","r9"), "r12"); a2+=8; L.nextXP=(s32 *)a2;
     a3=(u32)&L.x; asm("" : "+r"(a3)); a3+=12; L.nextYP=(s32 *)a3; firstXFixed=0;
     flag0=0xFF8C0000; asm("" : "+r"(flag0)); firstYFixed=flag0;
     do {

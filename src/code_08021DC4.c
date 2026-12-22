@@ -4907,12 +4907,22 @@ s32 sub_08027B50(s32 arg0) {
         }
         sub_08057CAC(level);
 skip:
+#ifdef REGION_JP
+        {register u32 idx asm("r1"); register u8 *pp asm("r0");
+        idx = sub_080020F4();
+        base = gUnk_03003CE0;
+        idx *= PLAYER_SIZE;
+        pp = (u8 *)&base->flags;
+        idx += (u32)pp;
+        *(s32 *)idx &= ~2;}
+#else
         level = sub_080020F4();
         base = gUnk_03003CE0;
         offset = PLAYER_SIZE * level;
         flags = (s32 *)&base->flags;
         p = (s32 *)(offset + (u32)flags);
         *p &= ~2;
+#endif
         base[sub_080020F4()].state = 0;
         t025State->f10 = 0;
         t025State->f30 = 1;

@@ -912,7 +912,7 @@ void sub_08069080(struct Resist69 *res,u16 magnitude,u32 level,u32 unused,u32 ta
     struct EffectEnemy69 *enemy;
     struct EffectPlayer69 *player;
 #if defined(REGION_USA) || defined(REGION_JP)
-    register u32 tgt69 asm("r9") = target;
+    register u32 tgt69 asm(JP_ALT("r9","r8")) = target;
     u16 magnitude;
     magnitude = magIn;
 #define target tgt69
@@ -925,7 +925,7 @@ void sub_08069080(struct Resist69 *res,u16 magnitude,u32 level,u32 unused,u32 ta
     }
     if(target==sub_080020F4()) goto modify;
     if(!sub_0800CF80()) goto afterModify;
-    { u32 low; low=target; asm("" : "+r"(low)); if(low>3) goto afterModify; }
+    { JP_ALT(,register) u32 low JP_ALT(,asm("r2")); low=target; asm("" : "+r"(low)); if(low>3) goto afterModify; }
 modify:
     probability=(s32)(probability*effectPlayers69[target].modifier)/100;
 afterModify:;

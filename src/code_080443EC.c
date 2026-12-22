@@ -4512,6 +4512,16 @@ static inline void t49_stateBC38(u32 actor)
             sub_08019EB8(entity->id,3);
         }
     } else {
+#ifdef REGION_JP
+        u32 index=sub_080020F4();
+        u16 *target, *alias;
+        index*=PLAYER_SIZE;
+        alias=(u16 *)(index+(u32)gUnk_03003CE0);
+        target=alias;
+        target=(u16 *)((u8 *)target+PLAYER_FIELD(0x11E));
+        alias=target;
+        *alias=state;
+#else
         u32 index=sub_080020F4();
         u32 stride=PLAYER_SIZE;
         u8 *player;
@@ -4524,6 +4534,7 @@ static inline void t49_stateBC38(u32 actor)
         offset=PLAYER_FIELD(0x11E);
         player+=offset;
         *(u16 *)player=state;
+#endif
     }
 }
 void t49_sceneBC38(u32 arg0) asm("sub_0804BC38");
