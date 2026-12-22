@@ -7334,8 +7334,15 @@ void sub_08072D5C(struct T75Arg *arg0) {
                                 sub_08000AF0(0x17, (void *)desc.fC, 2);
                             t75Draw(x, y, ten, xs[i], pal, &desc.f1C, desc.f8, desc.f0);
                         }
+#ifdef REGION_JP
+                    } else {
+                        idx = *d != 0xF0;
+                        if (idx)
+                            (*d)--;
+#else
                     } else if (*d != 0xF0) {
                         (*d)--;
+#endif
                     }
                 }
             } else {

@@ -5717,7 +5717,7 @@ void sub_08082960(struct Record82960 *arg0) {
     u32 stat_y;
     s32 icon_x;
     struct Icon82960 sp4;
-    TextChar sp14[40];
+    TextChar sp14[JP_VAL(40, 20)];
     s16 var_r0;
     s32 var_r3;
     s32 var_r3_2;
@@ -5738,7 +5738,7 @@ void sub_08082960(struct Record82960 *arg0) {
     }
     temp_r2_2 = sub_08007290(0x1403EC);
     var_r4 = temp_r2_2 + TEXT_HEADER;
-    sub_0801A3D0(((u8 *)var_r4), (u16) (0xF - ((u32) sub_0801A638(((u8 *)var_r4)) >> 1)), 3);
+    sub_0801A3D0(((u8 *)var_r4), (u16) (0xF - ((u32) sub_0801A638(((u8 *)var_r4)) >> JP_VAL(1, 0))), 3);
     var_r2 = sp14;
     var_r5 = 0;
     temp_r0 = arg0->names[gUnk_03003470][0];
@@ -5757,7 +5757,7 @@ void sub_08082960(struct Record82960 *arg0) {
         } while ((u16)temp_r0_2 != 0);
     }
     *var_r2 = TEXT_CTRL(0xFD);
-    sub_0801A3D0(((u8 *)var_r4), (u16) (0xF - ((u32) sub_0801A638(((u8 *)var_r4)) >> 1)), 0x12);
+    sub_0801A3D0(((u8 *)var_r4), (u16) (0xF - ((u32) sub_0801A638(((u8 *)var_r4)) >> JP_VAL(1, 0))), 0x12);
     var_r4 = 0;
     var_r5 = 0;
     var_r3 = 0x8000;
@@ -12283,7 +12283,7 @@ extern void fade087A5C(u32, u32, u32, u16, u16, u32) asm("sub_0800903C");
 void sub_08087A5C(u32 msg, u32 arg1)
 {
 #if defined(REGION_USA) || defined(REGION_JP)
-    TextChar lines[8][32];
+    TextChar lines[8][JP_VAL(32, 16)];
     u32 mode;
     s16 a;
     s16 b;
@@ -12299,19 +12299,23 @@ void sub_08087A5C(u32 msg, u32 arg1)
     u32 t;
     u32 code;
 
+#ifndef REGION_JP
     row = 0;
     hi = arg1 >> 16;
+#endif
+#ifndef REGION_JP
     for (; row <= 7; row++)
         for (col = 0; col <= 0x1F; col++)
             lines[row][col] = TEXT_CTRL(0xFD);
+#endif
     s = (TextChar *)((u8 *)sub_08007290(msg | 0x140000) + TEXT_HEADER);
     row = 0;
     col = 0;
     if (*s != TEXT_CTRL(0xFD)) {
-        ff = 0xFFFF; asm("" : "+r"(ff));
+        ff = 0xFFFF; JP_ALT(asm("" : "+r"(ff));,)
         fd = 0xFFFD;
         base = (u8 *)gUnk_03003CE0;
-        name0 = base + 2; asm("" : "+r"(name0));
+        name0 = base + 2; JP_ALT(asm("" : "+r"(name0));,)
         do {
             c = *s;
             code = c;asm("" : "+r"(code));
@@ -12325,28 +12329,28 @@ void sub_08087A5C(u32 msg, u32 arg1)
                 col = 0;
                 s += 2;
             } else if (code == TEXT_CTRL(0xF6)) {
-                d = (TextChar *)((u8 *)lines + (col * 2 + row * 64));
+                d = (TextChar *)((u8 *)lines + (col * 2 + row * sizeof(lines[0])));
                 if ((t = (*d = *(TextChar *)(col * 2 + (u32)(name0)))) != 0 && t != fd) {
                     col++;
                     s--;
                 }
             } else if (code == TEXT_CTRL(0xF4)) {
-                d = (TextChar *)((u8 *)lines + (col * 2 + row * 64));
-                name = base + 0x15a;
+                d = (TextChar *)((u8 *)lines + (col * 2 + row * sizeof(lines[0])));
+                name = base + PLAYER_SIZE + 2;
                 if ((t = (*d = *(TextChar *)(col * 2 + (u32)name))) != 0 && t != fd) {
                     col++;
                     s--;
                 }
             } else if (code == TEXT_CTRL(0xF3)) {
-                d = (TextChar *)((u8 *)lines + (col * 2 + row * 64));
-                name = base + 0x2b2;
+                d = (TextChar *)((u8 *)lines + (col * 2 + row * sizeof(lines[0])));
+                name = base + 2 * PLAYER_SIZE + 2;
                 if ((t = (*d = *(TextChar *)(col * 2 + (u32)name))) != 0 && t != fd) {
                     col++;
                     s--;
                 }
             } else if (code == TEXT_CTRL(0xF2)) {
-                d = (TextChar *)((u8 *)lines + (col * 2 + row * 64));
-                name = base + 0x40a;
+                d = (TextChar *)((u8 *)lines + (col * 2 + row * sizeof(lines[0])));
+                name = base + 3 * PLAYER_SIZE + 2;
                 if ((t = (*d = *(TextChar *)(col * 2 + (u32)name))) != 0 && t != fd) {
                     col++;
                     s--;
@@ -12359,7 +12363,7 @@ void sub_08087A5C(u32 msg, u32 arg1)
         } while (*s != fd);
     }
     lines[row][col] = TEXT_CTRL(0xFD);
-    mode = hi;
+    mode = JP_ALT(hi, arg1 >> 16);
     arg1 &= 0xFFFF;
     a = 0;
     b = 16;
@@ -12373,18 +12377,18 @@ void sub_08087A5C(u32 msg, u32 arg1)
         }
         switch (mode) {
         case 0:
-            text087A5C((u8 *)lines[0], (u16)(15 - ((u32)sub_0801A638((u8 *)lines[0]) >> 1)), 12);
-            text087A5C((u8 *)lines[1], (u16)(15 - ((u32)sub_0801A638((u8 *)lines[1]) >> 1)), 14);
-            text087A5C((u8 *)lines[2], (u16)(15 - ((u32)sub_0801A638((u8 *)lines[2]) >> 1)), 16);
-            text087A5C((u8 *)lines[3], (u16)(15 - ((u32)sub_0801A638((u8 *)lines[3]) >> 1)), 18);
+            text087A5C((u8 *)lines[0], (u16)(15 - ((u32)sub_0801A638((u8 *)lines[0]) >> JP_VAL(1, 0))), 12);
+            text087A5C((u8 *)lines[1], (u16)(15 - ((u32)sub_0801A638((u8 *)lines[1]) >> JP_VAL(1, 0))), 14);
+            text087A5C((u8 *)lines[2], (u16)(15 - ((u32)sub_0801A638((u8 *)lines[2]) >> JP_VAL(1, 0))), 16);
+            text087A5C((u8 *)lines[3], (u16)(15 - ((u32)sub_0801A638((u8 *)lines[3]) >> JP_VAL(1, 0))), 18);
             break;
         case 1:
-            text087A5C((u8 *)lines[0], (u16)(15 - ((u32)sub_0801A638((u8 *)lines[0]) >> 1)), 16);
-            text087A5C((u8 *)lines[1], (u16)(15 - ((u32)sub_0801A638((u8 *)lines[1]) >> 1)), 18);
+            text087A5C((u8 *)lines[0], (u16)(15 - ((u32)sub_0801A638((u8 *)lines[0]) >> JP_VAL(1, 0))), 16);
+            text087A5C((u8 *)lines[1], (u16)(15 - ((u32)sub_0801A638((u8 *)lines[1]) >> JP_VAL(1, 0))), 18);
             break;
         case 2:
             for (row = 0; row <= 7; row++)
-                text087A5C((u8 *)lines[row], (u16)(15 - ((u32)sub_0801A638((u8 *)lines[row]) >> 1)), (u16)(row * 2 + 2));
+                text087A5C((u8 *)lines[row], (u16)(15 - ((u32)sub_0801A638((u8 *)lines[row]) >> JP_VAL(1, 0))), (u16)(row * 2 + 2));
             break;
         }
         if (sub_080021A8() != 0 || sub_0801AAF8() != 0)

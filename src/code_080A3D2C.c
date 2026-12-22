@@ -303,9 +303,14 @@ void sub_080A4520(void) {
         temp_r4 = x - ((s32)(*(s32 *)((u8 *)(x1084520 + PLAYER_SIZE * i) + (0))) >> 8);
     }
 #endif
+#ifdef REGION_JP
+    temp_r1 = ((s32) (*(s32 *)((u8 *)(object1084520) + (0x18))) >> 8) - ((s32) players1084520[sub_080020F4()].y >> 8);
+    if ((u32) Sqrt((((s16) temp_r4) * ((s16) temp_r4)) + (temp_r1 * temp_r1)) > 0x27U) {
+#else
     temp_r4_2 = (s16) temp_r4;
     temp_r1 = ((s32) (*(s32 *)((u8 *)(object1084520) + (0x18))) >> 8) - ((s32) players1084520[sub_080020F4()].y >> 8);
     if ((u32) Sqrt((temp_r4_2 * temp_r4_2) + (temp_r1 * temp_r1)) > 0x27U) {
+#endif
 
     } else if (sub_0800CDF8() != 0) {
 
