@@ -429,7 +429,7 @@ u32 sub_08090290(u32 arg)
 {
     struct State9029095 **holder=&state9029095;
     u32 zero,one,firstIndex;
-    register struct Player9029095 *base asm("r5");
+    register struct Player9029095 *base asm(JP_ALT("r5","r4"));
     if((*holder)->mode==0) sub_0802704C(arg);
     else if(sub_08056E90()) {
         sub_080570DC(1);
@@ -439,7 +439,11 @@ u32 sub_08090290(u32 arg)
           u8 *active=&player->active;  zero=0;one=1;*active=one; }
         sub_08056E78();
         (*holder)->w36=zero;
+#ifdef REGION_JP
+        { register u32 offset asm("r1"); register u8 *flagsBase asm("r0"); offset=sub_080020F4(); offset*=PLAYER_SIZE; flagsBase=(u8 *)base+PLAYER_FIELD(0x30); offset+=(u32)flagsBase; *(u32 *)offset&=~2; }
+#else
         { register u32 offset asm("r2"); u8 *flagsBase; offset=sub_080020F4()*PLAYER_SIZE;  flagsBase=(u8 *)base+PLAYER_FIELD(0x30);  offset+=(u32)flagsBase; *(u32 *)offset&=~2; }
+#endif
         base[sub_080020F4()].state=zero;
         base[sub_080020F4()].action=4;
         { struct State9029095 *finalState=*holder; finalState->w30=one; finalState->w24=one; }

@@ -5586,9 +5586,17 @@ extern struct Data13850 *dt13850 asm("gUnk_03004210");
  * is selective initialization, not a full clear ofCA4 or players. */
 void sub_08013850(void)
 {
+#ifdef REGION_JP
+    struct P13850 *p;
+    u32 i;
+    struct State13850 *s;
+    u32 j;
+    u32 k;
+#else
     struct State13850 *s;
     struct P13850 *p;
     u32 i, j, k;
+#endif
     sub_08001538((s32)st13850);
     sub_08001538((s32)dt13850);
     st13850 = sub_08001494(SAVE_FIELD(0xCA4));

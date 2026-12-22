@@ -4849,7 +4849,7 @@ s32 sub_0807A2E0(u8 a)
 struct Save378 { u32 w0; u8 p4[SAVE_FIELD(0xA) - 4]; u16 hA, hC; u8 pE[SAVE_FIELD(0x1C) - SAVE_FIELD(0xE)]; u32 w1C, w20; u8 p24[8]; u32 w2C; };
 struct Sum378 { u8 valid, b1, b2, b3, b4, b5, b6, b7; u32 w8; u16 hC, hE;
 #if defined(REGION_USA) || defined(REGION_JP)
-    NameChar name[10];
+    NameChar name[NAME_LENGTH];
 #else
     NameChar name[12];
 #endif
@@ -4924,7 +4924,7 @@ u32 sub_0807A378(struct Sum378 *e)
             do {
                 { u32 off = j * sizeof(NameChar); e->name[j] = *(NameChar *)((u8 *)gSave378 + off); }
                 j++;
-            } while (j <= 9);
+            } while (j <= NAME_LENGTH - 1);
         }
         e++;
     } while (i <= 7);
@@ -4954,7 +4954,7 @@ u32 sub_0807A4B4(struct Sum378 *entries, u8 index)
         save->hC = entries[index].b2;
         *(u16 *)((u8 *)save + SAVE_FIELD(0xE)) = index;
         *flag = 0;
-        for (i = 0; i <= 9; i++)
+        for (i = 0; i <= NAME_LENGTH - 1; i++)
 #if defined(REGION_USA) || defined(REGION_JP)
             { register NameChar *dst asm("r0") = (NameChar *)gSave378; register NameChar ch asm("r1"); asm("" : "+r"(dst)); dst += i; ch = entries[index].name[i]; *dst = ch; }
 #else
