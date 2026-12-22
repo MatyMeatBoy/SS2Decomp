@@ -7644,7 +7644,7 @@ void sub_0807356C(struct Arg07356C *arg0)
     s32 ax, ay;
     u8 found;
 
-    found = 0;
+    JP_ALT(found = 0;,)
     self = sub_080020F4();
     owner = arg0->owner;
     bit = arg0->bit;
@@ -7662,11 +7662,15 @@ void sub_0807356C(struct Arg07356C *arg0)
     y = (u32)(player->pos->y << 20) >> 20;
     count = 0;
     for (i = 0; i < sub_08002164(); i++) {
+#ifdef REGION_JP
+        p = &players07656C[i];
+#else
         u32 byteOffset;
         byteOffset = i * sizeof(struct Ply07356C);
         p = (struct Ply07356C *)((u8 *)players07656C + byteOffset);
         /* Preserve the index and base sum together before loading the position. */
         asm("" : : "r"(byteOffset), "r"(p));
+#endif
         pos = p->pos;
         if ((s32)(pos->f4 << 26) >= 0 && (owner > 3 || p->team == player->team)) {
             dx = (pos->x >> 4) - x;
@@ -7690,6 +7694,7 @@ void sub_0807356C(struct Arg07356C *arg0)
     if ((self == owner || owner > 3) && sub_0800CCCC() == 0 && sub_0800CD34() == 0)
         sub_0805865C(0x16C);
     if (self == owner) {
+        JP_ALT(,found = 0;)
         effect07656C(self, arg0->fC);
             {
             struct Buff07356C *b;
@@ -7726,6 +7731,7 @@ void sub_0807356C(struct Arg07356C *arg0)
             if (ids[i] == self) {
             {
                 struct Ply07356C *q = &players07656C[self];
+                JP_ALT(,found = 0;)
             {
             struct Buff07356C *b;
             b = q->buffs;

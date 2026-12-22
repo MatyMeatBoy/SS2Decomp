@@ -1036,11 +1036,11 @@ u32 oamDrawAff004(s32 x, s32 y, u16 anim, u16 frame, u8 priority, u8 *palettes,
         }
         dest->affineMode = 1;
         hi = (struct Root4AffOamAttr1Hi *)((u8 *)dest + 3);
-        hi->matrixLo = matrix % 8;
+        hi->matrixLo = matrix % JP_VAL(8, 4);
         xFlip = hi->matrix2;
         yFlip = hi->matrix3;
-        hi->matrix2 = (matrix / 8) % 2;
-        hi->matrix3 = (matrix / 16) % 2;
+        hi->matrix2 = (matrix / JP_VAL(8, 4)) % 2;
+        hi->matrix3 = (matrix / JP_VAL(16, 8)) % 2;
         if (++root4AffCount > 127)
             return 0;
         size *= 32;
