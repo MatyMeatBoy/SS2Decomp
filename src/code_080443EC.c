@@ -236,9 +236,13 @@ static inline void mark5E8(u32 target)
         if (i <= 4) { register u8 **base asm("r1") = (u8 **)&records5E8; s32 raw = i * ENEMY_SIZE; base = (u8 **)((u8 *)*base + raw); rec5E8(*(u16 *)((u8 *)base + 2), 3); }
 #endif
     } else {
+#ifdef REGION_JP
+        JP_SET_LOCAL_PLAYER_U16(players5E8, PLAYER_FIELD(0x11E), v)
+#else
         s32 raw = sub_080020F4() * PLAYER_SIZE;
         s32 v1;
         { u8 *base = (u8 *)players5E8; raw += (s32)base; v1 = PLAYER_FIELD(0x11E); raw += v1; *(u16 *)raw = v; }
+#endif
     }
 }
 static inline void mark2_5E8(u32 target)
@@ -258,9 +262,13 @@ static inline void mark2_5E8(u32 target)
         if (i <= 4) { register u8 **base asm("r1") = (u8 **)&records5E8; s32 raw = i * ENEMY_SIZE; base = (u8 **)((u8 *)*base + raw); rec5E8(*(u16 *)((u8 *)base + 2), 3); }
 #endif
     } else {
+#ifdef REGION_JP
+        JP_SET_LOCAL_PLAYER_U16(players5E8, PLAYER_FIELD(0x11E), v)
+#else
         s32 raw = sub_080020F4() * PLAYER_SIZE;
         s32 v1;
         { u8 *base = (u8 *)players5E8; raw += (s32)base; v1 = PLAYER_FIELD(0x11E); raw += v1; *(u16 *)raw = v; }
+#endif
     }
 }
 
@@ -275,7 +283,11 @@ void sub_080445E8(s32 arg0, u32 arg1)
     u32 count, i;
     s32 result;
 
+#ifdef REGION_JP
+    ((struct Player *)(u8 *)gUnk_03003CE0)[sub_080020F4()].flags |= 1;
+#else
     { u8 *pl = (u8 *)players5E8 + sub_080020F4() * PLAYER_SIZE; *(u32 *)(pl + PLAYER_FIELD(0x30)) |= 1; }
+#endif
     sub_0800D0F4();
     second = sub_080020F4();
     if (second == 0)
@@ -320,7 +332,11 @@ void sub_080445E8(s32 arg0, u32 arg1)
         break;
     }
 end:
+#ifdef REGION_JP
+    ((struct Player *)(u8 *)gUnk_03003CE0)[sub_080020F4()].flags &= ~1;
+#else
     { u8 *pl = (u8 *)players5E8 + sub_080020F4() * PLAYER_SIZE; *(u32 *)(pl + PLAYER_FIELD(0x30)) &= ~1; }
+#endif
     sub_0800D108();
 }
 struct Actor566045 { u32 id; u8 p4[0x14]; u16 x, y; u8 p1C[0x20]; u32 flags; u8 p40[4]; u32 callback; u8 p48[0x28]; };
@@ -959,10 +975,10 @@ void sub_08045F44(u32 inputId) {
     { s32 coord = playersF4445[sub_080020F4()].f8C; a = coord >> 8; }
     if (a > 0x1E7) sub_08029174(id, 6);
     else sub_08029174(id, 2);
-    READ_BIT_F4445(a, 2, "r1", "r3");
-    READ_BIT_F4445(b, 3, "r4", "r1");
-    READ_BIT_F4445(c, 4, "r3", "r4");
-    READ_BIT_F4445(lastBit, 5, "r1", "r3");
+    READ_BIT_F4445(a, 2, "r1", JP_ALT("r3","r2"));
+    READ_BIT_F4445(b, 3, JP_ALT("r4","r3"), JP_ALT("r1","r4"));
+    READ_BIT_F4445(c, 4, JP_ALT("r3","r1"), JP_ALT("r4","r2"));
+    READ_BIT_F4445(lastBit, 5, JP_ALT("r1","r3"), JP_ALT("r3","r1"));
     if (a && b && c && lastBit) {
         DIALOG_F4445(0x1402A9);
     } else if (a) {
@@ -1044,7 +1060,11 @@ void sub_08045F44(u32 inputId) {
     }
 end:
     sub_0802939C(id, 0);
+#ifdef REGION_JP
+    ((struct Player *)(u8 *)gUnk_03003CE0)[sub_080020F4()].flags &= ~1;
+#else
     {struct Player *p;register u32 idx asm("r2");idx=sub_080020F4();idx*=PLAYER_SIZE;p=(struct Player *)((u8 *)gUnk_03003CE0+idx);p->flags &= ~1;}
+#endif
     sub_0800D108();
 }
 #undef READ_BIT_F4445
@@ -1069,7 +1089,11 @@ void sub_08046490(u32 arg0){
  u8 *data; u32 task; u8 *entity; u8 *found; u32 j; s32 left; u8 *slot; u32 actor; u8 **itemsbase; register u32 v1 asm("r1"); u32 v2; u8 *cmdaddr; u8 *dataptr; u32 off; u32 n;
  register s32 raw asm("r0"); register u32 zero asm("r5");
  s32 b2; s32 b3; s32 b4; s32 b5;register s32 bit asm("r0");u32 off4;u32 off1;register s32 savedCount asm("r6");register s32 playerIndex asm("r5");
+#ifdef REGION_JP
+ {register s32 pos asm("r6"); ((struct Player *)(sub_080020F4()*PLAYER_SIZE+(u32)gUnk_03003CE0))->flags|=1;sub_0800D0F4();{register s32 coord asm("r0")=*(s32 *)((u8 *)gUnk_03003CE0+sub_080020F4()*PLAYER_SIZE+PLAYER_FIELD(0x8C));pos=coord>>8;}if(pos>0x1CD)sub_08029174(arg,6);else sub_08029174(arg,2); }
+#else
  {u32 stride; u8 *base;struct Player *p;register u32 idx asm("r2");register s32 pos asm("r6"); idx=sub_080020F4();stride=PLAYER_SIZE;idx*=stride;base=(u8 *)gUnk_03003CE0;p=(struct Player *)(idx+(u32)base);p->flags|=1;sub_0800D0F4();raw=sub_080020F4()*stride;base+=PLAYER_FIELD(0x8C);raw=*(s32 *)(raw+(u32)base);pos=raw>>8;if(pos>0x1CD)sub_08029174(arg,6);else sub_08029174(arg,2); }
+#endif
  if(sub_0800CE30()) {raw=(s32)state46490;off1=0x1C7;selected=(u8 *)raw+off1;}else {raw=(s32)state46490;off=0x1BB;selected=(u8 *)raw+off;}
  raw=*selected;b2=raw>>2;bit=1;b2 &= bit;
  if(sub_0800CE30()) {raw=(s32)state46490;off4=0x1C7;selected=(u8 *)raw+off4;}else {raw=(s32)state46490;off1=0x1BB;selected=(u8 *)raw+off1;}
@@ -1097,7 +1121,13 @@ while(sub_0805F184())sub_080003F0();while(sub_0805EF90())sub_080003F0();task=sub
 #else
  } else if(arg) {actor=arg-1;if(actor<=4){u8 **base=(u8 **)&gUnk_030056F4;raw=actor*ENEMY_SIZE;base=(u8 **)((u8 *)*base+raw);sub_08019EB8(*(u16 *)((u8 *)base+2),3);}}
 #endif
- else {raw=sub_080020F4()*PLAYER_SIZE;{u8 *base=(u8 *)gUnk_03003CE0;raw+=(s32)base;v1=PLAYER_FIELD(0x11E);raw+=v1;*(u16 *)raw=flag;}}
+ else {
+#ifdef REGION_JP
+JP_SET_LOCAL_PLAYER_U16(gUnk_03003CE0, PLAYER_FIELD(0x11E), flag)
+#else
+raw=sub_080020F4()*PLAYER_SIZE;{u8 *base=(u8 *)gUnk_03003CE0;raw+=(s32)base;v1=PLAYER_FIELD(0x11E);raw+=v1;*(u16 *)raw=flag;}
+#endif
+ }
 while(sub_0805F184())sub_080003F0();task=sub_0805DF38(1,15,2,0,-2,0x1402AB);while(!sub_0805EEFC((void *)task))sub_080003F0();flag=sub_0805EF14((u8 *)task);if(flag){data=cmd.data;
 while(sub_0805F184())sub_080003F0();while(sub_0805EF90())sub_080003F0();task=sub_0805DF38(1,15,2,0,-1,0x1402AD);while(!sub_0805EEFC((void *)task)){if(sub_0800CDF8()){sub_0805EFBC();break;}sub_080003F0();}
  left=1;j=0;itemsbase=&items46490;zero=0;
@@ -1114,7 +1144,13 @@ while(sub_0805F184())sub_080003F0();while(sub_0805EF90())sub_080003F0();task=sub
 while(sub_0805F184())sub_080003F0();while(sub_0805EF90())sub_080003F0();task=sub_0805DF38(1,15,2,0,-1,0x1402AC);while(!sub_0805EEFC((void *)task)){if(sub_0800CDF8()){sub_0805EFBC();break;}sub_080003F0();}
 }}
  finish:sub_0802939C(arg,0);
- {struct Player *p;register u32 idx asm("r2");idx=sub_080020F4();idx*=PLAYER_SIZE;p=(struct Player *)((u8 *)gUnk_03003CE0+idx);p->flags &= ~1;}sub_0800D108();
+ 
+#ifdef REGION_JP
+((struct Player *)(u8 *)gUnk_03003CE0)[sub_080020F4()].flags &= ~1;
+#else
+{struct Player *p;register u32 idx asm("r2");idx=sub_080020F4();idx*=PLAYER_SIZE;p=(struct Player *)((u8 *)gUnk_03003CE0+idx);p->flags &= ~1;}
+#endif
+sub_0800D108();
 }
 struct Item469DC { u16 kind,id; u8 data[12]; };
 extern u8 *state469DC asm("gUnk_03005CF4");
@@ -1136,7 +1172,11 @@ void sub_080469DC(u32 arg0){
  u8 *data; u32 task; u8 *entity; u8 *found; u32 j; s32 left; u8 *slot; u32 actor; u8 **itemsbase; register u32 v1 asm("r1"); u32 v2; u8 *cmdaddr; u8 *dataptr; u32 off; u32 n;
  register s32 raw asm("r0"); register u32 zero asm("r5");
  s32 b2; s32 b3; s32 b4; s32 b5;register s32 bit asm("r0");u32 off4;u32 off1;register s32 savedCount asm("r6");register s32 playerIndex asm("r5");
+#ifdef REGION_JP
+ {register s32 pos asm("r6"); ((struct Player *)(sub_080020F4()*PLAYER_SIZE+(u32)gUnk_03003CE0))->flags|=1;sub_0800D0F4();{register s32 coord asm("r0")=*(s32 *)((u8 *)gUnk_03003CE0+sub_080020F4()*PLAYER_SIZE+PLAYER_FIELD(0x8C));pos=coord>>8;}if(pos>0x224)sub_08029174(arg,5);else sub_08029174(arg,3); }
+#else
  {u32 stride; u8 *base;struct Player *p;register u32 idx asm("r2");register s32 pos asm("r6"); idx=sub_080020F4();stride=PLAYER_SIZE;idx*=stride;base=(u8 *)gUnk_03003CE0;p=(struct Player *)(idx+(u32)base);p->flags|=1;sub_0800D0F4();raw=sub_080020F4()*stride;base+=PLAYER_FIELD(0x8C);raw=*(s32 *)(raw+(u32)base);pos=raw>>8;if(pos>0x224)sub_08029174(arg,5);else sub_08029174(arg,3); }
+#endif
  if(sub_0800CE30()) {raw=(s32)state469DC;off1=0x1C7;selected=(u8 *)raw+off1;}else {raw=(s32)state469DC;off=0x1BB;selected=(u8 *)raw+off;}
  raw=*selected;b2=raw>>2;bit=1;b2 &= bit;
  if(sub_0800CE30()) {raw=(s32)state469DC;off4=0x1C7;selected=(u8 *)raw+off4;}else {raw=(s32)state469DC;off1=0x1BB;selected=(u8 *)raw+off1;}
@@ -1164,7 +1204,13 @@ while(sub_0805F184())sub_080003F0();while(sub_0805EF90())sub_080003F0();task=sub
 #else
  } else if(arg) {actor=arg-1;if(actor<=4){u8 **base=(u8 **)&gUnk_030056F4;raw=actor*ENEMY_SIZE;base=(u8 **)((u8 *)*base+raw);sub_08019EB8(*(u16 *)((u8 *)base+2),3);}}
 #endif
- else {raw=sub_080020F4()*PLAYER_SIZE;{u8 *base=(u8 *)gUnk_03003CE0;raw+=(s32)base;v1=PLAYER_FIELD(0x11E);raw+=v1;*(u16 *)raw=flag;}}
+ else {
+#ifdef REGION_JP
+JP_SET_LOCAL_PLAYER_U16(gUnk_03003CE0, PLAYER_FIELD(0x11E), flag)
+#else
+raw=sub_080020F4()*PLAYER_SIZE;{u8 *base=(u8 *)gUnk_03003CE0;raw+=(s32)base;v1=PLAYER_FIELD(0x11E);raw+=v1;*(u16 *)raw=flag;}
+#endif
+ }
 while(sub_0805F184())sub_080003F0();task=sub_0805DF38(1,15,2,0,-2,0x1402B4);while(!sub_0805EEFC((void *)task))sub_080003F0();flag=sub_0805EF14((u8 *)task);if(flag){data=cmd.data;
 while(sub_0805F184())sub_080003F0();while(sub_0805EF90())sub_080003F0();task=sub_0805DF38(1,15,2,0,-1,0x1402B6);while(!sub_0805EEFC((void *)task)){if(sub_0800CDF8()){sub_0805EFBC();break;}sub_080003F0();}
  left=1;j=0;itemsbase=&items469DC;zero=0;
@@ -1181,7 +1227,13 @@ while(sub_0805F184())sub_080003F0();while(sub_0805EF90())sub_080003F0();task=sub
 while(sub_0805F184())sub_080003F0();while(sub_0805EF90())sub_080003F0();task=sub_0805DF38(1,15,2,0,-1,0x1402B5);while(!sub_0805EEFC((void *)task)){if(sub_0800CDF8()){sub_0805EFBC();break;}sub_080003F0();}
 }}
  finish:sub_0802939C(arg,0);
- {struct Player *p;register u32 idx asm("r2");idx=sub_080020F4();idx*=PLAYER_SIZE;p=(struct Player *)((u8 *)gUnk_03003CE0+idx);p->flags &= ~1;}sub_0800D108();
+ 
+#ifdef REGION_JP
+((struct Player *)(u8 *)gUnk_03003CE0)[sub_080020F4()].flags &= ~1;
+#else
+{struct Player *p;register u32 idx asm("r2");idx=sub_080020F4();idx*=PLAYER_SIZE;p=(struct Player *)((u8 *)gUnk_03003CE0+idx);p->flags &= ~1;}
+#endif
+sub_0800D108();
 }
 struct Item46F28 { u16 kind,id; u8 data[12]; };
 extern u8 *state46F28 asm("gUnk_03005CF4");
@@ -1203,7 +1255,11 @@ void sub_08046F28(u32 arg0){
  u8 *data; u32 task; u8 *entity; u8 *found; u32 j; s32 left; u8 *slot; u32 actor; u8 **itemsbase; register u32 v1 asm("r1"); u32 v2; u8 *cmdaddr; u8 *dataptr; u32 off; u32 n;
  register s32 raw asm("r0"); register u32 zero asm("r5");
  s32 b2; s32 b3; s32 b4; s32 b5;register s32 bit asm("r0");u32 off4;u32 off1;register s32 savedCount asm("r6");register s32 playerIndex asm("r5");
+#ifdef REGION_JP
+ {register s32 pos asm("r6"); ((struct Player *)(sub_080020F4()*PLAYER_SIZE+(u32)gUnk_03003CE0))->flags|=1;sub_0800D0F4();{register s32 coord asm("r0")=*(s32 *)((u8 *)gUnk_03003CE0+sub_080020F4()*PLAYER_SIZE+PLAYER_FIELD(0x8C));pos=coord>>8;}if(pos>0x1AF)sub_08029174(arg,6);else sub_08029174(arg,2); }
+#else
  {u32 stride; u8 *base;struct Player *p;register u32 idx asm("r2");register s32 pos asm("r6"); idx=sub_080020F4();stride=PLAYER_SIZE;idx*=stride;base=(u8 *)gUnk_03003CE0;p=(struct Player *)(idx+(u32)base);p->flags|=1;sub_0800D0F4();raw=sub_080020F4()*stride;base+=PLAYER_FIELD(0x8C);raw=*(s32 *)(raw+(u32)base);pos=raw>>8;if(pos>0x1AF)sub_08029174(arg,6);else sub_08029174(arg,2); }
+#endif
  if(sub_0800CE30()) {raw=(s32)state46F28;off1=0x1C7;selected=(u8 *)raw+off1;}else {raw=(s32)state46F28;off=0x1BB;selected=(u8 *)raw+off;}
  raw=*selected;b2=raw>>2;bit=1;b2 &= bit;
  if(sub_0800CE30()) {raw=(s32)state46F28;off4=0x1C7;selected=(u8 *)raw+off4;}else {raw=(s32)state46F28;off1=0x1BB;selected=(u8 *)raw+off1;}
@@ -1231,7 +1287,13 @@ while(sub_0805F184())sub_080003F0();while(sub_0805EF90())sub_080003F0();task=sub
 #else
  } else if(arg) {actor=arg-1;if(actor<=4){u8 **base=(u8 **)&gUnk_030056F4;raw=actor*ENEMY_SIZE;base=(u8 **)((u8 *)*base+raw);sub_08019EB8(*(u16 *)((u8 *)base+2),3);}}
 #endif
- else {raw=sub_080020F4()*PLAYER_SIZE;{u8 *base=(u8 *)gUnk_03003CE0;raw+=(s32)base;v1=PLAYER_FIELD(0x11E);raw+=v1;*(u16 *)raw=flag;}}
+ else {
+#ifdef REGION_JP
+JP_SET_LOCAL_PLAYER_U16(gUnk_03003CE0, PLAYER_FIELD(0x11E), flag)
+#else
+raw=sub_080020F4()*PLAYER_SIZE;{u8 *base=(u8 *)gUnk_03003CE0;raw+=(s32)base;v1=PLAYER_FIELD(0x11E);raw+=v1;*(u16 *)raw=flag;}
+#endif
+ }
 while(sub_0805F184())sub_080003F0();task=sub_0805DF38(1,15,2,0,-2,0x1402BD);while(!sub_0805EEFC((void *)task))sub_080003F0();flag=sub_0805EF14((u8 *)task);if(flag){data=cmd.data;
 while(sub_0805F184())sub_080003F0();while(sub_0805EF90())sub_080003F0();task=sub_0805DF38(1,15,2,0,-1,0x1402BF);while(!sub_0805EEFC((void *)task)){if(sub_0800CDF8()){sub_0805EFBC();break;}sub_080003F0();}
  left=1;j=0;itemsbase=&items46F28;zero=0;
@@ -1248,7 +1310,13 @@ while(sub_0805F184())sub_080003F0();while(sub_0805EF90())sub_080003F0();task=sub
 while(sub_0805F184())sub_080003F0();while(sub_0805EF90())sub_080003F0();task=sub_0805DF38(1,15,2,0,-1,0x1402BE);while(!sub_0805EEFC((void *)task)){if(sub_0800CDF8()){sub_0805EFBC();break;}sub_080003F0();}
 }}
  finish:sub_0802939C(arg,0);
- {struct Player *p;register u32 idx asm("r2");idx=sub_080020F4();idx*=PLAYER_SIZE;p=(struct Player *)((u8 *)gUnk_03003CE0+idx);p->flags &= ~1;}sub_0800D108();
+ 
+#ifdef REGION_JP
+((struct Player *)(u8 *)gUnk_03003CE0)[sub_080020F4()].flags &= ~1;
+#else
+{struct Player *p;register u32 idx asm("r2");idx=sub_080020F4();idx*=PLAYER_SIZE;p=(struct Player *)((u8 *)gUnk_03003CE0+idx);p->flags &= ~1;}
+#endif
+sub_0800D108();
 }
 struct Item47474 { u16 kind,id; u8 data[12]; };
 extern u8 *state47474 asm("gUnk_03005CF4");
@@ -1270,7 +1338,11 @@ void sub_08047474(u32 arg0) {
  struct Player *player; u8 *selected; s32 count; u32 i; struct Item47474 *item;
  register u8 *data asm("r6"); u32 task; u8 *entity; u8 *found; u32 j; s32 left; u8 *slot; u32 actor; u8 **itemsbase; register u32 v1 asm("r1"); u32 v2; u8 *cmdaddr; register u8 *dataptr asm("r1"); u32 off; u32 n;
  register s32 raw asm("r0"); register u32 zero asm("r5");
+#ifdef REGION_JP
+ player=&((struct Player *)(u8 *)gUnk_03003CE0)[sub_080020F4()];raw=player->flags;flag=1;player->flags=raw|flag;
+#else
  offset=sub_080020F4();offset*=PLAYER_SIZE;player=(struct Player *)((u8 *)gUnk_03003CE0+offset);raw=player->flags;flag=1;player->flags=raw|flag;
+#endif
  sub_0800D0F4();sub_0802949C(arg,0);
  if(sub_0800CE30()) selected=state47474+0x1C4;else {off=0x1B8;selected=state47474+off;}
  raw=*selected;asm("" : "+r"(raw));raw>>=5;raw &= flag;
@@ -1290,7 +1362,13 @@ void sub_08047474(u32 arg0) {
 #else
  } else if(arg) {actor=arg-1;data=cmd.data;if(actor<=4){u8 **base=(u8 **)&gUnk_030056F4;raw=actor*ENEMY_SIZE;base=(u8 **)((u8 *)*base+raw);sub_08019EB8(*(u16 *)((u8 *)base+2),3);}}
 #endif
- else {raw=sub_080020F4()*PLAYER_SIZE;{u8 *base=(u8 *)gUnk_03003CE0;raw+=(s32)base;v1=PLAYER_FIELD(0x11E);raw+=v1;*(u16 *)raw=flag;}data=cmd.data;}
+ else 
+#ifdef REGION_JP
+{{u32 index=sub_080020F4()*PLAYER_SIZE;u16 *t,*alias;alias=(u16 *)(index+(u32)gUnk_03003CE0);t=alias;t=(u16 *)((u8 *)t+PLAYER_FIELD(0x11E));alias=t;*alias=flag;}
+#else
+{raw=sub_080020F4()*PLAYER_SIZE;{u8 *base=(u8 *)gUnk_03003CE0;raw+=(s32)base;v1=PLAYER_FIELD(0x11E);raw+=v1;*(u16 *)raw=flag;}
+#endif
+data=cmd.data;}
  while(sub_0805F184())sub_080003F0();
  while(sub_0805EF90())sub_080003F0();
  task=sub_0805DF38(1,15,2,0,-1,0x14022D);
@@ -1314,7 +1392,13 @@ void sub_08047474(u32 arg0) {
  task=sub_0805DF38(1,15,2,0,-1,0x140230);
  while(!sub_0805EEFC((void *)task)){if(sub_0800CDF8()){sub_0805EFBC();break;}sub_080003F0();}
  }
- {struct Player *p;register u32 idx asm("r2");idx=sub_080020F4();idx*=PLAYER_SIZE;p=(struct Player *)((u8 *)gUnk_03003CE0+idx);p->flags &= ~1;}sub_0800D108();
+ 
+#ifdef REGION_JP
+((struct Player *)(u8 *)gUnk_03003CE0)[sub_080020F4()].flags &= ~1;
+#else
+{struct Player *p;register u32 idx asm("r2");idx=sub_080020F4();idx*=PLAYER_SIZE;p=(struct Player *)((u8 *)gUnk_03003CE0+idx);p->flags &= ~1;}
+#endif
+sub_0800D108();
 }
 struct Camera778C { u8 pad[0x80]; s16 x,y; };
 struct Task778C { u32 f0,f4,f8,fC; u8 *f10; u32 f14,f18,f1C; u8 *f20; u32 f24; };
@@ -2305,8 +2389,12 @@ alloc6:
     task->f24=0;
     sub_08000274(task,6);
 end6:
+#ifdef REGION_JP
+    ((struct Player *)(u8 *)gUnk_03003CE0)[sub_080020F4()].flags &= ~1;
+#else
     index=sub_080020F4(); scale=PLAYER_SIZE;offset=index;offset*=scale;actor=t47DActors+offset;
     *(u32 *)(actor+PLAYER_FIELD(0x30))&=~1;
+#endif
     sub_0800D108();
     timer=60;
     goto wait65;
@@ -2327,8 +2415,12 @@ done65:
 other:
     sub_08068070((u32)sub_08059954,7);
     if(saved!=0 && sub_08000470((u32)saved)!=0) sub_080003A8((s32)saved);
+#ifdef REGION_JP
+    ((struct Player *)(u8 *)gUnk_03003CE0)[sub_080020F4()].flags |= 1;
+#else
     index=sub_080020F4(); scale=PLAYER_SIZE;offset=index;offset*=scale;actor=t47DActors+offset;
     *(u32 *)(actor+PLAYER_FIELD(0x30))|=1;
+#endif
     sub_0800D0F4();
     timer=1;
     goto wait77;
@@ -2379,15 +2471,23 @@ done91:
     else currentFlag=1;
     if(currentFlag!=0) goto start1;
     sub_08068070((u32)sub_08059954,3);
+#ifdef REGION_JP
+    ((struct Player *)(u8 *)gUnk_03003CE0)[sub_080020F4()].flags |= 1;
+#else
     index=sub_080020F4(); scale=PLAYER_SIZE;offset=index;offset*=scale;actor=t47DActors+offset;
     *(u32 *)(actor+PLAYER_FIELD(0x30))|=1;
+#endif
     sub_0800D0F4();
     while(sub_0805F184()!=0)sub_080003F0();
     while(sub_0805EF90()!=0)sub_080003F0();
     dialog=sub_0805DF38(1,15,2,0,45,0x14002F);
     while(sub_0805EEFC((void *)dialog)==0)sub_080003F0();
+#ifdef REGION_JP
+    ((struct Player *)(u8 *)gUnk_03003CE0)[sub_080020F4()].flags &= ~1;
+#else
     index=sub_080020F4(); scale=PLAYER_SIZE;offset=index;offset*=scale;actor=t47DActors+offset;
     *(u32 *)(actor+PLAYER_FIELD(0x30))&=~1;
+#endif
     sub_0800D108();
     timer=60;
     goto wait107;

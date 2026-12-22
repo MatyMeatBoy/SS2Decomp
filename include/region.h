@@ -110,5 +110,10 @@ typedef u8 EquipLevel;
 
 // Glyph of the digit 0 in encoded text (EU/USA 0x41, JP 0xEF).
 #define DIGIT_GLYPH JP_VAL(0x41, 0xEF)
+/* JP form of "store a halfword to a field of the local player" (index multiply, then an aliased pointer). */
+#define JP_SET_LOCAL_PLAYER_U16(players, field, value) { \
+    u32 jpIndex_ = sub_080020F4() * PLAYER_SIZE; u16 *jpField_, *jpAlias_; \
+    jpAlias_ = (u16 *)(jpIndex_ + (u32)(players)); jpField_ = jpAlias_; \
+    jpField_ = (u16 *)((u8 *)jpField_ + (field)); jpAlias_ = jpField_; *jpAlias_ = (value); }
 
 #endif // GUARD_REGION_H
