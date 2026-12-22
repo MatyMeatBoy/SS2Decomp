@@ -3084,6 +3084,9 @@ void t65B_impl(s32 index)
     register s32 testedIndex asm("r4");
     u8 *palettePtr;
     register struct T65BPlayer *player asm("r8");
+#ifdef REGION_JP
+    { u32 t65 = index * 4 + playerIndex; t65 += t65 << 4; player = (struct T65BPlayer *)((u8 *)t65B_players + t65 * 4); }
+#else
     {
         u32 stride65 = PLAYER_SIZE;
         register u32 idx65 asm("r2");
@@ -3096,6 +3099,7 @@ void t65B_impl(s32 index)
         
         player = (struct T65BPlayer *)((u8 *)t65B_players + product65);
     }
+#endif
     {void *table;
     u32 resource65=RES_ID(0x5005E);
     u32 style65;
@@ -3108,6 +3112,18 @@ void t65B_impl(s32 index)
     table=t65B_resources;
     draw.resource=resource65;draw.style=style65;draw.mode=mode65;
     first=sub_08006EE0(resource65,table);draw.data=(u8 *)first;
+#ifdef REGION_JP
+    {
+        register u32 busy1 asm("r1");
+        register u16 *heightReg asm("r5");
+        asm("" : "=r"(busy1));
+        boxPtr=box;
+        sizePtr=sizes;
+        heightReg=&sizes[1];
+        heightPtr=heightReg;
+        asm("" : : "r"(busy1), "r"(heightPtr));
+    }
+#else
     {
         register u32 busy1 asm("r1");
         register u32 busy2 asm("r2");
@@ -3123,6 +3139,7 @@ void t65B_impl(s32 index)
         heightPtr = (u16 *)(heightBase + 74);
         asm("" : : "r"(busy1), "r"(busy2), "r"(busy3), "r"(heightPtr));
     }
+#endif
     if(first) {
         u32 lowResource=RES_ID(0x5E);
         second=sub_08006EE0(RES_ID(0x6005E),table);draw.base=second;
@@ -3143,6 +3160,11 @@ void t65B_impl(s32 index)
     paletteBase=&draw; 
     dialogZero=0; asm("" : "+r"(dialogZero));
     paletteBase->palette[0]=15;
+#ifdef REGION_JP
+    {u32 idxWorld65=playerIndex;
+    worldX=0xB8-idxWorld65*24; box[0]=worldX<<8;
+    boxPtr[1]=worldY<<8;}
+#else
     {u32 idxWorld65=playerIndex;
     u32 offsetWorld65;
     u32 worldValue65;
@@ -3162,6 +3184,7 @@ void t65B_impl(s32 index)
     asm("" : "+r"(y65));scaledY65=y65<<8;
     
     ptr65=boxPtr;asm("" : "+r"(ptr65));ptr65[1]=scaledY65;}
+#endif
 
     ((volatile s32 *)box)[2] = 0x80010;
     ((volatile s32 *)box)[3] = 0x1E0018;

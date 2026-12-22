@@ -597,24 +597,39 @@ s32 impl_0805AD78(u32 index)
             slot += SAVE_FIELD(0x79);
             *slot = 1;
             resource = (u8 *)sub_08007290(*(u16 *)(mapItems + offset + SAVE_FIELD(0x72)) | 0xB0000);
+#ifdef REGION_JP
+            { u32 jpIdx = sub_080020F4(); u8 *jpBase = (u8 *)gUnk_03003CE0;
+            *(u16 *)((u8 *)&((struct Player *)jpBase)[jpIdx] + PLAYER_FIELD(0x10)) = ITEM_KIND(resource); }
+#else
             player = sub_080020F4();
             playerBase = (u8 *)gUnk_03003CE0;
             player *= PLAYER_SIZE;
             states = (u8 *)player + (u32)playerBase;
             *(u16 *)(states + PLAYER_FIELD(0x10)) = ITEM_KIND(resource);
+#endif
         } else {
+#ifdef REGION_JP
+            { u32 jpIdx = sub_080020F4(); u8 *jpBase = (u8 *)gUnk_03003CE0;
+            *(u16 *)((u8 *)&((struct Player *)jpBase)[jpIdx] + PLAYER_FIELD(0x10)) = valid; }
+#else
             player = sub_080020F4();
             playerBase = (u8 *)gUnk_03003CE0;
             player *= PLAYER_SIZE;
             states = (u8 *)player + (u32)playerBase;
             *(u16 *)(states + PLAYER_FIELD(0x10)) = valid;
+#endif
         }
     } else {
+#ifdef REGION_JP
+        { u32 jpIdx = sub_080020F4(); u8 *jpBase = (u8 *)gUnk_03003CE0;
+        *(u16 *)((u8 *)&((struct Player *)jpBase)[jpIdx] + PLAYER_FIELD(0x10)) = 0; }
+#else
         player = sub_080020F4();
         playerBase = (u8 *)gUnk_03003CE0;
         player *= PLAYER_SIZE;
         states = (u8 *)player + (u32)playerBase;
         *(u16 *)(states + PLAYER_FIELD(0x10)) = 0;
+#endif
     }
     return sub_08065DAC();
 }
