@@ -11,6 +11,8 @@ Rewrites:
   stride  `s = PLAYER_SIZE; ... s *= i;`  -> JP: `s = i * PLAYER_SIZE;` (multiply by constant)
   size    `* PLAYER_SIZE` / `*= PLAYER_SIZE` operand order swaps under JP
   reg     `register T v asm("rN")` -> JP_NOASM("rN") or asm(JP_ALT("rN", "rM"))
+  usa     a shared `#if defined(REGION_USA) || defined(REGION_JP)` block (also in inline helpers)
+          back to USA only, so JP takes the EU branch
   flags   local-player lock `... sub_080020F4() ...; p->flags |= 1;` (or &= ~1) -> JP:
           `((struct Player *)(u8 *)gUnk_03003CE0)[sub_080020F4()].flags |= 1;`
 
@@ -76,6 +78,8 @@ KINDS = None
 
 
 def kind(text):
+    if text in ('#ifdef REGION_USA', '#ifndef REGION_USA'):
+        return 'usa'
     if text.startswith('>>'):
         return 'shift'
     if 'struct Player *' in text or '].flags' in text:
@@ -93,37 +97,45 @@ def search(checker, module, name, address, keep_better=False):
     span = region_autofix.function_span(original, name)
     if span is None:
         return None, 'definition not found'
-    head, body, tail = original[:span[0]], original[span[0]:span[1]], original[span[1]:]
-    items = [item for item in occurrences(body) if KINDS is None or kind(item[2]) in KINDS]
+    spans = [span] + [item for item in region_autofix.helper_spans(original, original[span[0]:span[1]])
+                      if item[1] <= span[0] or item[0] >= span[1]]
+    items = []
+    for low, high in spans:
+        items += [(low + a, low + b, text) for a, b, text in occurrences(original[low:high])]
+        for match in re.finditer(r'(?m)^#if defined\(REGION_USA\) \|\| defined\(REGION_JP\)$', original[low:high]):
+            items.append((low + match.start(), low + match.end(), '#ifdef REGION_USA'))
+        for match in re.finditer(r'(?m)^#if !defined\(REGION_USA\) && !defined\(REGION_JP\)$', original[low:high]):
+            items.append((low + match.start(), low + match.end(), '#ifndef REGION_USA'))
+    items = [item for item in items if KINDS is None or kind(item[2]) in KINDS]
     if not items:
         return None, 'no candidate'
 
     def score(chosen):
-        path.write_text(head + apply(body, items, chosen) + tail, encoding='utf-8')
+        path.write_text(apply(original, items, chosen), encoding='utf-8')
         return checker.score(module, name, address)
 
     keep = False
     try:
         chosen = set()
-        best = start = score(chosen)
+        best = initial = score(chosen)
         if best is None or best == 0:
             return None, 'no build' if best is None else 'already equal'
         improved = True
         while improved and best:
             improved = False
             for index in range(len(items)):
-                start, end = items[index][:2]
+                low, high = items[index][:2]
                 trial = {other for other in chosen
-                         if items[other][1] <= start or items[other][0] >= end} | ({index} - chosen)
+                         if items[other][1] <= low or items[other][0] >= high} | ({index} - chosen)
                 value = score(trial)
                 if value is not None and value < best:
                     best, chosen, improved = value, trial, True
                     if not best:
                         break
-        if best == 0 or (keep_better and best < start):
-            path.write_text(head + apply(body, items, chosen) + tail, encoding='utf-8')
+        if best == 0 or (keep_better and best < initial):
+            path.write_text(apply(original, items, chosen), encoding='utf-8')
             keep = True
-        return best, '%d -> %d with %d rewrites' % (start, best, len(chosen))
+        return best, '%d -> %d with %d rewrites' % (initial, best, len(chosen))
     finally:
         if not keep:
             path.write_text(original, encoding='utf-8')
@@ -136,7 +148,7 @@ def main(argv=None):
     parser.add_argument('--max-size', type=int, default=6000)
     parser.add_argument('--keep-better', action='store_true')
     parser.add_argument('--modules', help='comma-separated module names to restrict the run to')
-    parser.add_argument('--only', help='comma-separated rewrite kinds (shift,stride,size,reg,flags)')
+    parser.add_argument('--only', help='comma-separated rewrite kinds (shift,stride,size,reg,flags,usa)')
     parser.add_argument('funcs', nargs='*')
     args = parser.parse_args(argv)
     global KINDS

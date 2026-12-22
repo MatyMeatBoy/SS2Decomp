@@ -2709,9 +2709,16 @@ s32 sub_08017E34(s32 *arg0) {
     i = 0;
     pb = &buf.b;
     if (result < n) {
+#ifdef REGION_JP
+        struct RefE34 { u8 head[PLAYER_FIELD(0x148)]; u8 *position; u8 tail[PLAYER_SIZE - PLAYER_FIELD(0x148) - 4]; };
+        extern struct RefE34 refsE34[] asm("gUnk_03003CE0");
+        do {
+            u8 *p = refsE34[i].position;
+#else
         base = gUnk_03003E28;
         do {
             u8 *p = *(u8 **) (base + i * PLAYER_SIZE);
+#endif
             if (!(((u32) (p[4] << 0x1A) >> 0x1A) & 0x20) && (u16) (buf.a + 0x3F) <= 0x16A) {
                 if (*pb > -0x40) {
                     if (*pb <= 0xC7) {

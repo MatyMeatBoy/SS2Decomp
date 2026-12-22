@@ -219,7 +219,7 @@ static inline s32 diff414C(u32 a, u16 b) {
  { s32 t = (s16)angle; if (t < -8) angle = t + 16; } 
  d = (s16)angle; if (d < 0) d = -d;
  return d; }
-#if defined(REGION_USA) || defined(REGION_JP)
+#ifdef REGION_USA
 static inline s32 diffB414C(u32 a, u16 b) {
  register u32 bb asm("r1") = b; u16 angle = (a >> 12) - bb; s32 d;
  { s32 t = (s16)angle; if (t > 8) angle = t - 16; }

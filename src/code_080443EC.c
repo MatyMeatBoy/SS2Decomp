@@ -482,7 +482,7 @@ static inline void fxEB445(u8 **st) {
     if (ap) { ap->x = x; ap->y = y; ap->flags |= 0x10; } \
     setcb566045(st, id, (u32)cbFEA0EB445); \
     sub_08068070((u32)cb990CEB445, 0x17); \
-    {struct Player *p;register u32 idx asm("r2");idx=sub_080020F4();idx*=PLAYER_SIZE;p=(struct Player *)((u8 *)gUnk_03003CE0+idx);p->flags &= ~1;} \
+    {struct Player *p;register u32 idx JP_NOASM("r2");idx=sub_080020F4();idx*=PLAYER_SIZE;p=(struct Player *)((u8 *)gUnk_03003CE0+idx);p->flags &= ~1;} \
     sub_0800D108(); \
 }
 /* [WatchProgressionDialogueChanges] Continuously watches progression bits6/7 in the selected byte1B8/1C4.
