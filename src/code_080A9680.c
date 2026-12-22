@@ -2903,7 +2903,11 @@ void sub_080AE1B4(void)
     s16 count;
     s32 allocation[4];
     u8 *actor;
+#ifdef REGION_JP
+    { register u32 zero asm("r4"); register u8 *cnt asm("r7"); register u32 *hist asm("r6"); i=0;  cnt=&count114E;  hist=(u32 *)history114E; asm("" : : "r"(hist)); zero=0;  do { for (j=0;j<=4;j++) history114E[i][j]=zero; i++; } while(i<=3); }
+#else
     { register u32 zero asm("r4"); register u32 stride asm("ip"); register u8 *cnt asm("r7"); register u32 *hist asm("r6"); i=0;  cnt=&count114E;  stride=PLAYER_SIZE;  hist=(u32 *)history114E; asm("" : : "r"(hist)); zero=0;  do { for (j=0;j<=4;j++) *(u32 *)((u8 *)history114E+i*stride+j*4)=zero; i++; } while(i<=3); }
+#endif
     count114E=sub_08002164();
     sub_080AF2BC();
     for (i=0;i<count114E;i++) sub_080AF350(i);

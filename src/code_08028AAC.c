@@ -3169,6 +3169,9 @@ inventoryDone028:;
     selected028 &= one028;
     if (!selected028) goto normalMode028b;
     }
+#ifdef REGION_JP
+        ((struct Player *)(u8 *)gUnk_03003CE0)[sub_080020F4()].flags |= 1;
+#else
         {
         u32 playerOffset028;
         u32 stride028;
@@ -3181,6 +3184,7 @@ inventoryDone028:;
         temp_r2_2=(void *)(playerOffset028+(u32)gUnk_03003CE0);
         *(u32 *)((u8 *)temp_r2_2+SAVE_FIELD(0x30)) |= 1;
         }
+#endif
         sub_0800D0F4();
         temp_r7 = sub_080289C0(0x31, 0xF0, 0x190);
         temp_r0_7 = sub_080020F4();

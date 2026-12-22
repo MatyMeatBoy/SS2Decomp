@@ -2719,11 +2719,17 @@ static inline void t65_measure(u32 id,u16 *w,u16 *h,u8 *data) {
 }
 static inline u16 t65_readLevel(u16 *p) {register u16 *p1 asm("r1")=p; return *p1;}
 static inline void t65_flags(void) {
+#ifdef REGION_JP
+ register u32 offset asm("r1"); register u8 *base asm("r2");
+ offset=sub_080020F4(); base=(u8 *)t65_players; offset*=PLAYER_SIZE; base+=PLAYER_FIELD(0x30); offset+=(u32)base;
+ { u32 *p=(u32 *)offset; *p &= ~0x80; }
+#else
  u32 id=sub_080020F4();
  u8 *base=(u8 *)t65_players;
  u32 offset=PLAYER_SIZE;
  offset*=id; base+=PLAYER_FIELD(0x30); offset+=(u32)base;
  { u32 *p=(u32 *)offset; *p &= ~0x80; }
+#endif
 }
 static inline u16 t65_width(struct T65Pair *p) {register struct T65Pair *p1 asm("r1")=p; return p1->x;}
 /* [RenderSceneEntrySpritePair] When scene area nonzero, selects first sprite id=level+20 (or38 for high
