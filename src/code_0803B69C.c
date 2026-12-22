@@ -4873,6 +4873,49 @@ extern u8 heights35C4[] asm("gUnk_03003D70");
 struct Pos35C4 { s32 x, y; };
 extern s32 move35C4(void *, void *, void *, void *) asm("sub_08021FE0");
 /* [TaskSnapPlayerToHeight237] Initializes player point size0 and target Q8 position120/240. */
+#ifdef REGION_JP
+void sub_080435C4(void)
+{
+    struct Pos35C4 position;
+    s32 state;
+    u32 config;
+    u8 *player;
+    u32 modeMask = 0xFFFF;
+    struct Pos35C4 *pos;
+    u8 *heights;
+    u8 *base;
+    s32 *statePtr;
+    u32 *configPtr;
+
+    base = players35C4;
+    heights = base + PLAYER_FIELD(0x90);
+    pos = &position;
+    statePtr = &state;
+    configPtr = &config;
+loop:
+    state = 0;
+    position.x = 0x7800;
+    pos->y = 0xF000;
+    {
+        u32 value = config;
+        register u32 tmp asm("r2");
+        register u32 mode asm("r1");
+        value &= 0xFFFF0000;
+        tmp = 0x40;
+        value |= tmp;
+        mode = 8 << 16;
+        tmp = modeMask;
+        value &= tmp;
+        value |= mode;
+        config = value;
+    }
+    player = sub_080020F4() * PLAYER_SIZE + base;
+    while (move35C4(player + PLAYER_FIELD(0x8C), &position, statePtr, configPtr) == 0)
+        sub_080003F0();
+    sub_08028D98(0, 0, (s16)(0xED - (*(s32 *)(heights + sub_080020F4() * PLAYER_SIZE) >> 8)), 0);
+    goto loop;
+}
+#else
 void sub_080435C4(void)
 {
     struct Pos35C4 position;
@@ -4916,6 +4959,7 @@ loop:
     sub_08028D98(0, 0, (s16)(0xED - (*(s32 *)(heights + sub_080020F4() * PLAYER_SIZE) >> 8)), 0);
     goto loop;
 }
+#endif
 void callback5990C44(u32) asm("sub_0805990C");
 void reaction4385044(void) asm("sub_08043850");
 extern u8 *state44 asm("gUnk_03005CF4");

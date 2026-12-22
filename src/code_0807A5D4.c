@@ -7138,8 +7138,8 @@ void sub_0808381C(u32 index)
 #if defined(REGION_USA) || defined(REGION_JP)
     struct Desc8381C { u32 w0, w4, w8; u8 *pal; u8 p10[0xC]; u8 f1C; u8 p1D[0x17]; };
     struct Desc8381C desc;
-    TextChar text[32];
-    TextChar liveText[32];
+    TextChar text[JP_VAL(32, 20)];
+    TextChar liveText[JP_VAL(32, 20)];
     u32 visible;
     TextChar *source;
     u16 countdown;
@@ -7188,12 +7188,16 @@ void sub_0808381C(u32 index)
     for (i = 0; i <= (u32)sub_0801A638((u8 *)text);) {
         if (sub_0800CDF8() != 0 || sub_080021A8() != 0)
             goto done;
+#ifdef REGION_JP
+        liveText[i] = text[i];
+#else
         { TextChar *d = &liveText[i]; zero = 0; *d = text[i]; }
         asm("" : : "r"(zero));asm("" : : "r"(zero));
+#endif
         liveText[i + 1] = -3;
         i++;
         sub_08065230(&desc, 0xF0, 0x88, 0, 0);
-        sub_0801A3D0((u8 *)liveText, (u16)(0xF - ((u32)sub_0801A638((u8 *)text) >> 1)), 0x12);
+        sub_0801A3D0((u8 *)liveText, (u16)(0xF - ((u32)sub_0801A638((u8 *)text) >> JP_VAL(1, 0))), 0x12);
         sub_080003F0();
         asm("");
         asm("");
@@ -7214,13 +7218,13 @@ void sub_0808381C(u32 index)
         if (i > 0x28)
             i = 0;
         if (visible) {
-            liveText[last] = 0xFF;
+            liveText[last] = JP_VAL(0xFF, 1);
             liveText[last + 1] = -3;
         } else {
             liveText[last] = -3;
         }
         sub_08065230(&desc, 0xF0, 0x88, 0, 0);
-        sub_0801A3D0((u8 *)liveText, (u16)(0xF - ((u32)sub_0801A638((u8 *)text) >> 1)), 0x12);
+        sub_0801A3D0((u8 *)liveText, (u16)(0xF - ((u32)sub_0801A638((u8 *)text) >> JP_VAL(1, 0))), 0x12);
         sub_080003F0();
     }
     countdown = 0;
@@ -7428,7 +7432,7 @@ void sub_08083AE8(u32 input)
     struct Pan83 left;
     struct Pan83 middle;
     struct Pan83 right;
-    TextChar text[30];
+    TextChar text[JP_VAL(30, 20)];
     u16 last;
     u8 *msg;
     u16 slide0, slide1, slide2;
@@ -7536,10 +7540,10 @@ body2:
         text[i + 1] = TEXT_CTRL(0xFD);
         i++;
         asm("" : : "r"(str));
-        sub_0801A3D0((u8 *)text, (u16)(0xF - ((u32)sub_0801A638(str) >> 1)), 0x12);
+        sub_0801A3D0((u8 *)text, (u16)(0xF - ((u32)sub_0801A638(str) >> JP_VAL(1, 0))), 0x12);
         sub_080003F0();
 check2:
-    if (i <= (u32)sub_0801A638(str))
+    if (i JP_ALT(<=, <) (u32)sub_0801A638(str))
         goto body2;
     last = i - 1;
     i = 0;
@@ -7553,7 +7557,7 @@ check2:
         if (i > 0x28)
             i = 0;
         if (on) {
-            text[last] = 0xFF;
+            text[last] = JP_VAL(0xFF, 1);
             text[last + 1] = -3;
         } else {
             text[last] = -3;
@@ -7577,7 +7581,7 @@ check2:
             break;
         }
         asm("" : : "r"(str));
-        sub_0801A3D0((u8 *)text, (u16)(0xF - ((u32)sub_0801A638(str) >> 1)), 0x12);
+        sub_0801A3D0((u8 *)text, (u16)(0xF - ((u32)sub_0801A638(str) >> JP_VAL(1, 0))), 0x12);
         sub_080003F0();
     }
     slide0 = 0;

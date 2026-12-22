@@ -1585,8 +1585,14 @@ void task834(u32 who)
                     sub_08029A7C(0, 0xA0, 1);
                 else
                     sub_08029A7C(0, 0x28, 1);
+#ifdef REGION_JP
+                { struct Player834 *pp = players834;
+                pp[sub_080020F4()].motion = 0xFFFE;
+                ((u32 *)((u8 *)pp + PLAYER_FIELD(0xE4)))[sub_080020F4() * (PLAYER_SIZE / 4) + entity834->index] = entity834->counter++; }
+#else
                 players834[sub_080020F4()].motion = 0xFFFE;
                 players834[sub_080020F4()].seen[entity834->index] = entity834->counter++;
+#endif
             }
             running = 0;
         }

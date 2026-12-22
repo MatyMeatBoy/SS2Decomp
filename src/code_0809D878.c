@@ -1198,6 +1198,9 @@ struct XY9F4A8 { s32 x, y; };
  * task control+8 on completion. */
 void sub_0809F4A8(void)
 {
+#ifdef REGION_JP
+    int jpZero;
+#endif
     struct Sprite9F4A8 sprite;
     struct XY9F4A8 pos[4];
     u8 hits[4];
@@ -1228,7 +1231,10 @@ void sub_0809F4A8(void)
         hits[i] = 0;
         i++;
     } while (i <= 3);
-    state = 0;
+#ifdef REGION_JP
+    jpZero = 0;
+#endif
+    state = JP_ALT(0, jpZero);
     do {
         switch (state) {
         case 0:
@@ -1242,28 +1248,28 @@ void sub_0809F4A8(void)
             break;
         case 1:
             if (elapsed++ > 30) {
-                elapsed = 0;
+                elapsed = JP_ALT(0, jpZero);
                 state = 2;
             }
             animation = 17;
             break;
         case 2:
             if (elapsed++ > 30) {
-                elapsed = 0;
+                elapsed = JP_ALT(0, jpZero);
                 state = 3;
             }
             animation = 18;
             break;
         case 3:
             if (elapsed++ > 30) {
-                elapsed = 0;
+                elapsed = JP_ALT(0, jpZero);
                 state = 4;
             }
             animation = 19;
             break;
         case 4:
             if (elapsed++ > 60) {
-                elapsed = 0;
+                elapsed = JP_ALT(0, jpZero);
                 state = 5;
             }
             animation = 20;
