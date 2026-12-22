@@ -1040,12 +1040,12 @@ extern void sub_08029174(s32,s32);
 extern void sub_080576A8(void);
 extern void sub_08059250(void);
 static inline u8 *findD99C(u32 arg) {
- register u32 key asm("r5")=arg;
+ register u32 key JP_NOASM("r5")=arg;
  u32 off;
  u8 *p;
  u32 i;
  off=0x7A4; p=gStateD99C+off;
- for(i=0;i<15;i++,p+=0x70) if(*(u32 *)p==key) return p;
+ for(i=0;i<15;i++,p+=0x70) if(*(u32 *)p==JP_ALT(key, arg)) return p;
  sub_080003F0(); return 0;
 }
 /* [StageVariantActorDialogueScene] Locks input, creates resource0x6000D with callback, positions local actor
@@ -1064,7 +1064,7 @@ void sub_0803D99C(void) {
     u8 *var_r2_2;
     s32 temp_r0;
     s32 temp_r0_2;
-    register s32 temp_r5 asm("r5");
+    register s32 temp_r5 JP_NOASM("r5");
     u32 var_r4;
     u16 var_r5;
     u16 var_r5_10;
@@ -2506,7 +2506,11 @@ done183: ;
 while (n != 0) {sub_080003F0();if(sub_080021A8())break;n=decF454(n);}
         break;
     }
+#ifdef REGION_JP
+    JP_SET_LOCAL_PLAYER_U16(gUnk_03003CE0, PLAYER_FIELD(0x20), 0)
+#else
     var_r0=sub_080020F4();var_r1=PLAYER_SIZE;var_r0*=var_r1;var_r1=(s32)gUnk_03003CE0;var_r0+=var_r1;var_r1=0;*(u16 *)(var_r0+PLAYER_FIELD(0x20))=var_r1;
+#endif
 }
 static inline u32 firstFE34(u8 *base) {u32 bit=1;register u32 result asm("r0")=*(u32 *)(base+0x38);result &= bit;if(result)result=1;return result;}
 static inline u8 testFE34(u32 value, u32 mask) {u32 result=value & mask; if(result)result=1;return result;}
