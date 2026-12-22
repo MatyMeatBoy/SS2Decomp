@@ -5538,7 +5538,7 @@ void sub_080137A0(u32 arg0) {
 }
 struct Rec13850 { u16 a, b; u8 c[12]; };
 struct State13850 {
-    NameChar b0[10];
+    NameChar b0[NAME_LENGTH];
     u16 wA;
     u16 wC;
     u8 padE[SAVE_FIELD(0x10) - SAVE_FIELD(0xE)];
@@ -5638,7 +5638,7 @@ void sub_08013850(void)
         for (j = 0; j < 4; j++)
             p->f8[j] = 0xFFFF;
     }
-    for (j = 0; j < 10; j++)
+    for (j = 0; j < NAME_LENGTH; j++)
         s->b0[j] = 0;
     s->wA = 0;
     s->wC = 0;

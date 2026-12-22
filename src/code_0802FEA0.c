@@ -1589,13 +1589,7 @@ extern void sub_0805990C(void); void sub_08032DE4(u32 arg0) {
 #ifdef REGION_JP
  ((struct Player *)(u8 *)gUnk_03003CE0)[sub_080020F4()].flags |= 1;
 #else
- 
-#ifdef REGION_JP
-((struct Player *)(u8 *)gUnk_03003CE0)[sub_080020F4()].flags |= 1;
-#else
 {struct Player *p; register u32 idx asm("r2");idx=sub_080020F4();idx*=PLAYER_SIZE;p=(struct Player *)((u8 *)gUnk_03003CE0+idx);p->flags|=1;}
-#endif
-
 #endif
  sub_0800D0F4();sub_0802949C(arg,0);
  if(sub_0800CE30()) {raw=(s32)(state32DE4+0x80);v1=16;raw=*(u32 *)raw;}
@@ -1631,11 +1625,7 @@ extern void sub_0805990C(void); void sub_08032DE4(u32 arg0) {
 JP_SET_LOCAL_PLAYER_U16(gUnk_03003CE0, PLAYER_FIELD(0x11E), flag)
 #else
 {
-#ifdef REGION_JP
-JP_SET_LOCAL_PLAYER_U16(gUnk_03003CE0, PLAYER_FIELD(0x11E), flag)
-#else
 raw=sub_080020F4()*PLAYER_SIZE;{u8 *base=(u8 *)gUnk_03003CE0;raw+=(s32)base;v1=PLAYER_FIELD(0x11E);raw+=v1;*(u16 *)raw=flag;}
-#endif
  }
 #endif
 
@@ -1670,11 +1660,7 @@ done:
  ((struct Player *)(u8 *)gUnk_03003CE0)[sub_080020F4()].flags &= ~1;sub_0800D108();
 #else
  
-#ifdef REGION_JP
-((struct Player *)(u8 *)gUnk_03003CE0)[sub_080020F4()].flags &= ~1;
-#else
 {struct Player *p;register u32 idx asm("r2");idx=sub_080020F4();idx*=PLAYER_SIZE;p=(struct Player *)((u8 *)gUnk_03003CE0+idx);p->flags &= ~1;}
-#endif
 sub_0800D108();
 #endif
 }

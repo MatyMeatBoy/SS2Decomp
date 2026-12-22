@@ -5097,11 +5097,15 @@ void sub_08043A4C(void)
     one = 1;
     bit &= one;
     if (bit == 0) {
+#ifdef REGION_JP
+        ((struct Player *)(u8 *)gUnk_03003CE0)[sub_080020F4()].flags |= 1;
+#else
         offset = sub_080020F4();
         multiplier = PLAYER_SIZE;
         offset *= multiplier;
         player = players44 + offset;
         *(u32 *)(player + PLAYER_FIELD(0x30)) |= 1;
+#endif
         sub_0800D0F4();
         while (sub_0805F184()) sub_080003F0();
         while (sub_0805EF90()) sub_080003F0();
@@ -5110,11 +5114,15 @@ void sub_08043A4C(void)
             if (sub_0800CDF8()) { sub_0805EFBC(); break; }
             sub_080003F0();
         }
+#ifdef REGION_JP
+        ((struct Player *)(u8 *)gUnk_03003CE0)[sub_080020F4()].flags &= ~1;
+#else
         offset = sub_080020F4();
         multiplier = PLAYER_SIZE;
         offset *= multiplier;
         player = players44 + offset;
         *(u32 *)(player + PLAYER_FIELD(0x30)) &= ~1;
+#endif
         sub_0800D108();
     }
 }
@@ -5140,11 +5148,15 @@ void sub_08043B20(void)
     one = 1;
     bit &= one;
     if (bit == 0) {
+#ifdef REGION_JP
+        ((struct Player *)(u8 *)gUnk_03003CE0)[sub_080020F4()].flags |= 1;
+#else
         offset = sub_080020F4();
         multiplier = PLAYER_SIZE;
         offset *= multiplier;
         player = players44 + offset;
         *(u32 *)(player + PLAYER_FIELD(0x30)) |= 1;
+#endif
         sub_0800D0F4();
         while (sub_0805F184()) sub_080003F0();
         while (sub_0805EF90()) sub_080003F0();
@@ -5153,11 +5165,15 @@ void sub_08043B20(void)
             if (sub_0800CDF8()) { sub_0805EFBC(); break; }
             sub_080003F0();
         }
+#ifdef REGION_JP
+        ((struct Player *)(u8 *)gUnk_03003CE0)[sub_080020F4()].flags &= ~1;
+#else
         offset = sub_080020F4();
         multiplier = PLAYER_SIZE;
         offset *= multiplier;
         player = players44 + offset;
         *(u32 *)(player + PLAYER_FIELD(0x30)) &= ~1;
+#endif
         sub_0800D108();
     }
 }
@@ -5183,11 +5199,15 @@ void sub_08043BF4(void)
     one = 1;
     bit &= one;
     if (bit == 0) {
+#ifdef REGION_JP
+        ((struct Player *)(u8 *)gUnk_03003CE0)[sub_080020F4()].flags |= 1;
+#else
         offset = sub_080020F4();
         multiplier = PLAYER_SIZE;
         offset *= multiplier;
         player = players44 + offset;
         *(u32 *)(player + PLAYER_FIELD(0x30)) |= 1;
+#endif
         sub_0800D0F4();
         while (sub_0805F184()) sub_080003F0();
         while (sub_0805EF90()) sub_080003F0();
@@ -5196,11 +5216,15 @@ void sub_08043BF4(void)
             if (sub_0800CDF8()) { sub_0805EFBC(); break; }
             sub_080003F0();
         }
+#ifdef REGION_JP
+        ((struct Player *)(u8 *)gUnk_03003CE0)[sub_080020F4()].flags &= ~1;
+#else
         offset = sub_080020F4();
         multiplier = PLAYER_SIZE;
         offset *= multiplier;
         player = players44 + offset;
         *(u32 *)(player + PLAYER_FIELD(0x30)) &= ~1;
+#endif
         sub_0800D108();
     }
 }
@@ -5226,11 +5250,15 @@ void sub_08043CC8(void)
     one = 1;
     bit &= one;
     if (bit == 0) {
+#ifdef REGION_JP
+        ((struct Player *)(u8 *)gUnk_03003CE0)[sub_080020F4()].flags |= 1;
+#else
         offset = sub_080020F4();
         multiplier = PLAYER_SIZE;
         offset *= multiplier;
         player = players44 + offset;
         *(u32 *)(player + PLAYER_FIELD(0x30)) |= 1;
+#endif
         sub_0800D0F4();
         while (sub_0805F184()) sub_080003F0();
         while (sub_0805EF90()) sub_080003F0();
@@ -5239,11 +5267,15 @@ void sub_08043CC8(void)
             if (sub_0800CDF8()) { sub_0805EFBC(); break; }
             sub_080003F0();
         }
+#ifdef REGION_JP
+        ((struct Player *)(u8 *)gUnk_03003CE0)[sub_080020F4()].flags &= ~1;
+#else
         offset = sub_080020F4();
         multiplier = PLAYER_SIZE;
         offset *= multiplier;
         player = players44 + offset;
         *(u32 *)(player + PLAYER_FIELD(0x30)) &= ~1;
+#endif
         sub_0800D108();
     }
 }
@@ -5269,11 +5301,15 @@ void sub_08043D9C(void)
     one = 1;
     bit &= one;
     if (bit == 0) {
+#ifdef REGION_JP
+        ((struct Player *)(u8 *)gUnk_03003CE0)[sub_080020F4()].flags |= 1;
+#else
         offset = sub_080020F4();
         multiplier = PLAYER_SIZE;
         offset *= multiplier;
         player = players44 + offset;
         *(u32 *)(player + PLAYER_FIELD(0x30)) |= 1;
+#endif
         sub_0800D0F4();
         while (sub_0805F184()) sub_080003F0();
         while (sub_0805EF90()) sub_080003F0();
@@ -5282,11 +5318,15 @@ void sub_08043D9C(void)
             if (sub_0800CDF8()) { sub_0805EFBC(); break; }
             sub_080003F0();
         }
+#ifdef REGION_JP
+        ((struct Player *)(u8 *)gUnk_03003CE0)[sub_080020F4()].flags &= ~1;
+#else
         offset = sub_080020F4();
         multiplier = PLAYER_SIZE;
         offset *= multiplier;
         player = players44 + offset;
         *(u32 *)(player + PLAYER_FIELD(0x30)) &= ~1;
+#endif
         sub_0800D108();
     }
 }
@@ -5312,11 +5352,15 @@ void sub_08043E70(void)
     one = 1;
     bit &= one;
     if (bit == 0) {
+#ifdef REGION_JP
+        ((struct Player *)(u8 *)gUnk_03003CE0)[sub_080020F4()].flags |= 1;
+#else
         offset = sub_080020F4();
         multiplier = PLAYER_SIZE;
         offset *= multiplier;
         player = players44 + offset;
         *(u32 *)(player + PLAYER_FIELD(0x30)) |= 1;
+#endif
         sub_0800D0F4();
         while (sub_0805F184()) sub_080003F0();
         while (sub_0805EF90()) sub_080003F0();
@@ -5325,11 +5369,15 @@ void sub_08043E70(void)
             if (sub_0800CDF8()) { sub_0805EFBC(); break; }
             sub_080003F0();
         }
+#ifdef REGION_JP
+        ((struct Player *)(u8 *)gUnk_03003CE0)[sub_080020F4()].flags &= ~1;
+#else
         offset = sub_080020F4();
         multiplier = PLAYER_SIZE;
         offset *= multiplier;
         player = players44 + offset;
         *(u32 *)(player + PLAYER_FIELD(0x30)) &= ~1;
+#endif
         sub_0800D108();
     }
 }
@@ -5355,11 +5403,15 @@ void sub_08043F44(void)
     one = 1;
     bit &= one;
     if (bit == 0) {
+#ifdef REGION_JP
+        ((struct Player *)(u8 *)gUnk_03003CE0)[sub_080020F4()].flags |= 1;
+#else
         offset = sub_080020F4();
         multiplier = PLAYER_SIZE;
         offset *= multiplier;
         player = players44 + offset;
         *(u32 *)(player + PLAYER_FIELD(0x30)) |= 1;
+#endif
         sub_0800D0F4();
         while (sub_0805F184()) sub_080003F0();
         while (sub_0805EF90()) sub_080003F0();
@@ -5368,11 +5420,15 @@ void sub_08043F44(void)
             if (sub_0800CDF8()) { sub_0805EFBC(); break; }
             sub_080003F0();
         }
+#ifdef REGION_JP
+        ((struct Player *)(u8 *)gUnk_03003CE0)[sub_080020F4()].flags &= ~1;
+#else
         offset = sub_080020F4();
         multiplier = PLAYER_SIZE;
         offset *= multiplier;
         player = players44 + offset;
         *(u32 *)(player + PLAYER_FIELD(0x30)) &= ~1;
+#endif
         sub_0800D108();
     }
 }
@@ -5398,11 +5454,15 @@ void sub_08044018(void)
     one = 1;
     bit &= one;
     if (bit == 0) {
+#ifdef REGION_JP
+        ((struct Player *)(u8 *)gUnk_03003CE0)[sub_080020F4()].flags |= 1;
+#else
         offset = sub_080020F4();
         multiplier = PLAYER_SIZE;
         offset *= multiplier;
         player = players44 + offset;
         *(u32 *)(player + PLAYER_FIELD(0x30)) |= 1;
+#endif
         sub_0800D0F4();
         while (sub_0805F184()) sub_080003F0();
         while (sub_0805EF90()) sub_080003F0();
@@ -5411,11 +5471,15 @@ void sub_08044018(void)
             if (sub_0800CDF8()) { sub_0805EFBC(); break; }
             sub_080003F0();
         }
+#ifdef REGION_JP
+        ((struct Player *)(u8 *)gUnk_03003CE0)[sub_080020F4()].flags &= ~1;
+#else
         offset = sub_080020F4();
         multiplier = PLAYER_SIZE;
         offset *= multiplier;
         player = players44 + offset;
         *(u32 *)(player + PLAYER_FIELD(0x30)) &= ~1;
+#endif
         sub_0800D108();
     }
 }
@@ -5441,11 +5505,15 @@ void sub_080440EC(void)
     one = 1;
     bit &= one;
     if (bit == 0) {
+#ifdef REGION_JP
+        ((struct Player *)(u8 *)gUnk_03003CE0)[sub_080020F4()].flags |= 1;
+#else
         offset = sub_080020F4();
         multiplier = PLAYER_SIZE;
         offset *= multiplier;
         player = players44 + offset;
         *(u32 *)(player + PLAYER_FIELD(0x30)) |= 1;
+#endif
         sub_0800D0F4();
         while (sub_0805F184()) sub_080003F0();
         while (sub_0805EF90()) sub_080003F0();
@@ -5454,11 +5522,15 @@ void sub_080440EC(void)
             if (sub_0800CDF8()) { sub_0805EFBC(); break; }
             sub_080003F0();
         }
+#ifdef REGION_JP
+        ((struct Player *)(u8 *)gUnk_03003CE0)[sub_080020F4()].flags &= ~1;
+#else
         offset = sub_080020F4();
         multiplier = PLAYER_SIZE;
         offset *= multiplier;
         player = players44 + offset;
         *(u32 *)(player + PLAYER_FIELD(0x30)) &= ~1;
+#endif
         sub_0800D108();
     }
 }
@@ -5563,11 +5635,15 @@ void sub_08044318(void)
     one = 1;
     bit &= one;
     if (bit == 0) {
+#ifdef REGION_JP
+        ((struct Player *)(u8 *)gUnk_03003CE0)[sub_080020F4()].flags |= 1;
+#else
         offset = sub_080020F4();
         multiplier = PLAYER_SIZE;
         offset *= multiplier;
         player = players44 + offset;
         *(u32 *)(player + PLAYER_FIELD(0x30)) |= 1;
+#endif
         sub_0800D0F4();
         while (sub_0805F184()) sub_080003F0();
         while (sub_0805EF90()) sub_080003F0();
@@ -5576,11 +5652,15 @@ void sub_08044318(void)
             if (sub_0800CDF8()) { sub_0805EFBC(); break; }
             sub_080003F0();
         }
+#ifdef REGION_JP
+        ((struct Player *)(u8 *)gUnk_03003CE0)[sub_080020F4()].flags &= ~1;
+#else
         offset = sub_080020F4();
         multiplier = PLAYER_SIZE;
         offset *= multiplier;
         player = players44 + offset;
         *(u32 *)(player + PLAYER_FIELD(0x30)) &= ~1;
+#endif
         sub_0800D108();
     }
 }
