@@ -4964,11 +4964,16 @@ u32 sub_0807A4B4(struct Sum378 *entries, u8 index)
         save->hC = entries[index].b2;
         *(u16 *)((u8 *)save + SAVE_FIELD(0xE)) = index;
         *flag = 0;
+#ifdef REGION_JP
+        { u32 j; for (j = 0; j <= NAME_LENGTH - 1; j++)
+            { register NameChar *dst asm("r0") = (NameChar *)gSave378; register NameChar ch asm("r1"); asm("" : "+r"(dst)); dst += j; ch = entries[index].name[j]; *dst = ch; } }
+#else
         for (i = 0; i <= NAME_LENGTH - 1; i++)
-#if defined(REGION_USA) || defined(REGION_JP)
+#if defined(REGION_USA)
             { register NameChar *dst asm("r0") = (NameChar *)gSave378; register NameChar ch asm("r1"); asm("" : "+r"(dst)); dst += i; ch = entries[index].name[i]; *dst = ch; }
 #else
             ((NameChar *)gSave378)[i] = entries[index].name[i];
+#endif
 #endif
         sub_0801ACB8();
     } else {
