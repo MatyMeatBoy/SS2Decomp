@@ -2129,7 +2129,7 @@ void sub_080624D8_(void)
                     Draw624(&m.spr, dst624[i].x >> 8, dy[i * 2] >> 8, i, m.w[i]);
             }
         }
-        w = (u32)sub_0801A638(m.text[sel] + TEXT_HEADER) >> 1;
+        w = (u32)sub_0801A638(m.text[sel] + TEXT_HEADER) >> JP_VAL(1, 0);
         x = -w;
         text624(m.text[sel] + TEXT_HEADER, (u16)(x + 15), 16);
         sub_080003F0();

@@ -633,7 +633,7 @@ extern u16 t22_variant226A4(u16) asm("sub_0805A4A0");
 void sub_080226A4(void) {
     u16 x,y;
     void *ctx;
-    register s32 player asm("sl");
+    register s32 player asm(JP_ALT("sl", "r9"));
     u32 i, off, nv;
     s32 result;
     s32 px,py;
@@ -746,7 +746,7 @@ void sub_080226A4(void) {
         do { t22_players[selected].f34[i]=t22_gs->inv[i]; i++; } while(i<=7);
         { register u16 *seqPtr asm("r4"); u32 next;
 #if defined(REGION_USA) || defined(REGION_JP)
-        t22_seq=1; i=0; { register struct T22Save226A4 **cache asm("r5")=&t22_save226A4; asm("" : : "r"(cache)); { register struct T22Save226A4 **c2 asm("ip")=cache; asm("" : : "r"(c2)); } } seqPtr=&t22_seq;
+        t22_seq=1; i=0; { register struct T22Save226A4 **cache asm(JP_ALT("r5", "r0"))=&t22_save226A4; asm("" : : "r"(cache)); { register struct T22Save226A4 **c2 asm("ip")=cache; asm("" : : "r"(c2)); } } seqPtr=&t22_seq;
 #else
         t22_seq=1; i=0; { register struct T22Save226A4 **savedAddr asm("r7")=&t22_save226A4;  { register struct T22Save226A4 **cache asm("ip")=&t22_save226A4; asm("" : : "r"(cache)); } } seqPtr=&t22_seq; 
 #endif
