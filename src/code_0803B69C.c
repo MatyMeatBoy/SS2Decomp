@@ -1583,7 +1583,7 @@ extern void callbackE638B(void) asm("sub_0803F348");
 extern void callbackE638C(void) asm("sub_0803F454");
 extern void cameraE638(s32,s32) asm("sub_0800BB80");
 extern void musicE638(u32) asm("sub_08006CD0");
-static inline u8 *findE638(u32 input) {register u32 key asm("r9")=input;u8 *p=gStateE638+0x7A4;u32 i;for(i=0;i<15;i++,p+=0x70) if(*(u32 *)p==key) return p;sub_080003F0();return 0;}
+static inline u8 *findE638(u32 input) {register u32 key asm(JP_ALT("r9", "sl"))=input;u8 *p=gStateE638+0x7A4;u32 i;for(i=0;i<15;i++,p+=0x70) if(*(u32 *)p==key) return p;sub_080003F0();return 0;}
 static inline u8 testE638(u32 value,u32 mask) {u32 result=value&mask;if(result)result=1;return result;}
 /* [StageDialogue1147Through1152] Clears config halfword+0x68 and calls sub_0805AD78(0), locks player/input,
  * creates resources0x20/0x37/0x40031, positions player by multiplayer index and pans camera. Runs
@@ -1620,8 +1620,8 @@ void sub_0803E638(void) {
     s32 temp_r7;
     s32 temp_r7_2;
     u8 *var_r1_5;
-    register s32 temp_r0 asm("r9");
-    s32 temp_r0_2;
+    register s32 temp_r0 asm(JP_ALT("r9", "sl"));
+    JP_ALT(,register) s32 temp_r0_2 JP_ALT(,asm("r8"));
     s32 temp_r0_3;
     s32 phase2target;
     s32 var_r0;
@@ -1703,7 +1703,11 @@ void sub_0803E638(void) {
     case 2:sub_08028AAC(0,0x24,0x14A,0);sub_080290E4(0,6);break;
     case 3:sub_08028AAC(0,0x2F,0x141,0);sub_080290E4(0,6);break;
     }
+#ifdef REGION_JP
+    { u32 jpOff=sub_080020F4(); u8 *jpBase=(u8 *)gUnk_03003CE0; jpOff*=PLAYER_SIZE; jpBase+=PLAYER_FIELD(0x90); playerOffset=jpOff+(u32)jpBase; }
+#else
     playerOffset=sub_080020F4();playerBase=(u8 *)gUnk_03003CE0;offset=PLAYER_SIZE;playerOffset*=offset;playerBase+=PLAYER_FIELD(0x90);playerOffset+=(u32)playerBase;
+#endif
     temp_r0_3=(*(s32 *)playerOffset>>8)-0x93;
     sp1C = temp_r0_3;
     temp_r0_3=-temp_r0_3;

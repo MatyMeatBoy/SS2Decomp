@@ -2491,9 +2491,9 @@ static inline void t034Move34900(s32 a,s32 b,s32 c,s32 d) { sub_08028D98(a,b,c,d
  * message 0x1401C7, sets actor0 direction4, moves it by (0,-10) over4, unlocks, and repeats. No one-shot
  * completion bit is written. */
 void sub_08034900(void) {
-    register u32 lowValue asm("r9") = 0x20;
-    u32 lowMask = 0xFFFF0000;
-    register u32 highMask asm("r8") = 0xFFFF;
+    register u32 lowValue asm(JP_ALT("r9", "r8")) = 0x20;
+    JP_ALT(,register) u32 lowMask JP_ALT(,asm("r9")) = 0xFFFF0000;
+    JP_ALT(register,) u32 highMask JP_ALT(asm("r8"),) = 0xFFFF;
     struct { struct T034Pos pos; s32 sp10; u32 bits; } frame;
     struct Player *temp_r5;
     s32 *ptr10;
@@ -2524,7 +2524,11 @@ loop_1:
         value |= highValue;
         frame.bits = value;
     }
+#ifdef REGION_JP
+    temp_r5 = &gUnk_03003CE0[sub_080020F4()];
+#else
     { u32 index = sub_080020F4(); u32 stride = PLAYER_SIZE; struct Player *base; stride*=index;  base=gUnk_03003CE0;  temp_r5=(struct Player *)(stride + (u32)base); }
+#endif
     bits=&frame.bits; 
 goto test3;
 loop_3:
