@@ -3642,11 +3642,21 @@ void sub_080785F4(u32 who, u32 arg)
     u8 c;
     u8 c2;
     s32 sx, sy;
+#ifdef REGION_JP
+    int jpRes;
+#endif
     s32 spd;
 
     local = (u16)sub_080020F4();
+#ifdef REGION_JP
+    jpRes = 0x500AF;
+#endif
     e = &e85F4Base[who];
+#ifdef REGION_JP
+    init85F4(&spr, jpRes - 4, 0, 0x80000000, 0);
+#else
     init85F4(&spr, RES_ID(0x500AF), 0, 0x80000000, 0);
+#endif
     spr.f1C = sub_08019D7C(e->f2D8, e->f2DA);
     if (e->f1FD == 0x14) {
         kind = 0;

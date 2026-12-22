@@ -293,12 +293,16 @@ void sub_080A4520(void) {
     void *temp_r1_2;
     void *temp_r4_3;
 
+#ifdef REGION_JP
+    temp_r4 = ((s32)(*(s32 *)((u8 *)(object1084520) + (0x14))) >> 8) - ((s32)players1084520[sub_080020F4()].x >> 8);
+#else
     {
         u32 i = sub_080020F4();
         s32 x = (s32)(*(s32 *)((u8 *)(object1084520) + (0x14))) >> 8;
         asm("" : "+r"(x) : "r"(players1084520));
         temp_r4 = x - ((s32)(*(s32 *)((u8 *)(x1084520 + PLAYER_SIZE * i) + (0))) >> 8);
     }
+#endif
     temp_r4_2 = (s16) temp_r4;
     temp_r1 = ((s32) (*(s32 *)((u8 *)(object1084520) + (0x18))) >> 8) - ((s32) players1084520[sub_080020F4()].y >> 8);
     if ((u32) Sqrt((temp_r4_2 * temp_r4_2) + (temp_r1 * temp_r1)) > 0x27U) {
@@ -331,7 +335,7 @@ void sub_080A4520(void) {
         {
             register s32 d asm("r0") = damage1084520(temp_r4_3, &players1084520[sub_080020F4()]);
             register u32 i asm("r1") = temp_r5;
-            register u8 *base asm("r7") = (u8 *)players1084520;
+            register u8 *base JP_NOASM("r7") = (u8 *)players1084520;
             u32 t;
             
             i *= PLAYER_SIZE;
@@ -344,7 +348,7 @@ void sub_080A4520(void) {
             *(u16 *)i = d + t;
         }
         players1084520[sub_080020F4()].history[(*(u16 *)((u8 *)(object1084520) + (0)))] = (*(u32 *)((u8 *)(object1084520) + (0x50)));
-        temp_r4_4 = ((s32) (*(s32 *)((u8 *)(x1084520+PLAYER_SIZE*sub_080020F4()) + (0))) >> 8) - ((s32) (*(s32 *)((u8 *)(object1084520) + (0x14))) >> 8);
+        temp_r4_4 = ((s32) JP_ALT((*(s32 *)((u8 *)(x1084520+PLAYER_SIZE*sub_080020F4()) + (0))), players1084520[sub_080020F4()].x) >> 8) - ((s32) (*(s32 *)((u8 *)(object1084520) + (0x14))) >> 8);
         new_var = (((s32) players1084520[sub_080020F4()].y >> 8) - ((s32) (*(s32 *)((u8 *)(object1084520) + (0x18))) >> 8));
         temp_r0 = (u32)angle1084520((s16) temp_r4_4, (s16) new_var) << 0x10;
         {
@@ -359,6 +363,19 @@ void sub_080A4520(void) {
                 }
             }
         }
+#ifdef REGION_JP
+        switch (var_r4) {
+        case 0:
+            players1084520[sub_080020F4()].fCA = 6;
+            break;
+        case 1:
+            players1084520[sub_080020F4()].fCA = 7;
+            break;
+        default:
+            players1084520[sub_080020F4()].fCA = var_r4 - 2;
+            break;
+        }
+#else
         if (var_r4 == 0) goto zero;
         if (var_r4 == 1) goto one;
         {
@@ -406,6 +423,7 @@ one:
         dir = 7;
 store:
         *var_r0 = dir;
+#endif
         players1084520[sub_080020F4()].fCC = 0x400;
         players1084520[sub_080020F4()].fC8 = 0x10;
     }
@@ -1429,7 +1447,7 @@ s32 sub_080A6258(u8 arg0) {
     first = sub_080020F4();
     objx = t109O6258->x >> 8;
     base = t109P6258;
-    dx = objx - (t109X6258[first*(PLAYER_SIZE / 4)] >> 8);
+    dx = objx - (JP_ALT(t109X6258[first*(PLAYER_SIZE / 4)], t109P6258[first].x) >> 8);
     second = sub_080020F4();
     yy = (t109O6258->y >> 8) + 12;
     y = yy - (t109P6258[second].y >> 8);
@@ -1453,7 +1471,7 @@ s32 sub_080A6258(u8 arg0) {
     value88 = t109P6258[i].f88;
     t109P6258[i].f88 = amount + value88;
     t109P6258[sub_080020F4()].fE4[t109O6258->id] = t109O6258->serial++;
-    dx = (t109X6258[sub_080020F4()*(PLAYER_SIZE / 4)] >> 8) - (t109O6258->x >> 8);
+    dx = (JP_ALT(t109X6258[sub_080020F4()*(PLAYER_SIZE / 4)], t109P6258[sub_080020F4()].x) >> 8) - (t109O6258->x >> 8);
     x = dx;
     y = (t109P6258[sub_080020F4()].y >> 8) - (t109O6258->y >> 8);
     angle = (u16)t109Angle6258(x,y);

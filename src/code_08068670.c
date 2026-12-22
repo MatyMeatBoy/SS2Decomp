@@ -246,6 +246,10 @@ struct Position68 { s32 x, y; };
  * authority/history blocks processing. Local caster, or enemy caster on host path, may overwrite descriptor
  * target with enemy.id+4 and call 694AC; special kinds 4/7 instead call 29B98 directly. */
 s32 sub_08068A00(struct Position68 pos, u8 *attack) {
+#ifdef REGION_JP
+    u32 jpDy;
+    u32 jpCount;
+#endif
 #if defined(REGION_USA) || defined(REGION_JP)
     struct Pl68 { u16 id; u8 p2[PLAYER_FIELD(0x20) - 2]; u16 state; u8 p22[PLAYER_FIELD(0x30) - PLAYER_FIELD(0x22)]; u32 flags; u8 p34[PLAYER_FIELD(0x68) - PLAYER_FIELD(0x34)]; u8 team; u8 p69[PLAYER_FIELD(0xDC) - PLAYER_FIELD(0x69)]; u32 counter; u8 pE0[4]; u32 ehist[5]; u32 phist[4]; u8 p108[PLAYER_FIELD(0x148) - PLAYER_FIELD(0x108)]; struct Po68 { u32 kind : 4, x : 12, y : 12, dir : 4; u8 flags : 6; } *pos; };
     struct En68 { u16 id; u8 p2[10]; u16 state; u8 pE[6]; s32 x, y; u8 p1C[0x34]; u32 counter, lastHit; u16 owner, mask; u8 p5C[0x180]; u8 active; u8 p1DD[ENEMY_FIELD(0x226) - 0x1DD]; u8 kind; u8 p227[ENEMY_SIZE - ENEMY_FIELD(0x227)]; };
@@ -305,7 +309,12 @@ s32 sub_08068A00(struct Position68 pos, u8 *attack) {
             if (e->active == 0 || e->state == 11)
                 continue;
             bx = (e->x - pos.x) << 8;
+#ifdef REGION_JP
+            jpDy = (u32)((e->y - pos.y) << 8) >> 16;
+            dy = jpDy;
+#else
             dy = (u32)((e->y - pos.y) << 8) >> 16;
+#endif
             bx >>= 16;
             if (bx < 0) bx = -bx;
             if (bx > radius) continue;
@@ -366,8 +375,11 @@ s32 sub_08068A00(struct Position68 pos, u8 *attack) {
     }
     if (hit == 0) {
         count = sub_08002164();
+#ifdef REGION_JP
+        jpCount = count;
+#endif
         if (at->owner <= 3) {
-            for (i = 0; i < count; i++) {
+            for (i = 0; i < JP_ALT(count, jpCount); i++) {
                 p = &pl68[i];
                 if (p->team == src->team)
                     continue;
@@ -405,7 +417,7 @@ s32 sub_08068A00(struct Position68 pos, u8 *attack) {
                 hit |= 1;
             }
         } else {
-            for (i = 0; i < count; i++) {
+            for (i = 0; i < JP_ALT(count, jpCount); i++) {
                 p = &pl68[i];
                 if (p->flags & 0x2000)
                     continue;
