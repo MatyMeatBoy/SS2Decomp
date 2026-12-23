@@ -1526,7 +1526,7 @@ s32 sub_080A6510(void)
   u16 dx;
   s16 x;
   s16 y;
-  s16 hp;
+  JP_ALT(s16, s32) hp;
   s32 i;
   s32 j;
   s32 amount;
@@ -1594,7 +1594,11 @@ s32 sub_080A6510(void)
   value = dst->f88;
   dst->f88 = amount + value;
   t109P6510[sub_080020F4()].fE4[t109O6510->id] = t109O6510->serial++;
+#ifdef REGION_JP
+  { register struct T109P6510 *pl asm("r1") = &t109P6510[sub_080020F4()]; register s32 z asm("r2"); register s32 v asm("r4"); asm("" : "+r"(pl)); pl = (struct T109P6510 *)&pl->fC4; asm("movs %0, #0" : "=l"(z)); asm("ldrsh %0, [%1, %2]" : "=l"(v) : "l"(pl), "l"(z)); hp = v; }
+#else
   hp = t109P6510[sub_080020F4()].fC4;
+#endif
   if (hp > t109P6510[sub_080020F4()].f88)
   {
     gUnk_03000406 = 0;
