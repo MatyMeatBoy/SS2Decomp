@@ -4884,14 +4884,14 @@ extern s32 move35C4(void *, void *, void *, void *) asm("sub_08021FE0");
 #ifdef REGION_JP
 void sub_080435C4(void)
 {
+    u8 *base;
     struct Pos35C4 position;
     s32 state;
     u32 config;
     u8 *player;
     u32 modeMask = 0xFFFF;
-    struct Pos35C4 *pos;
+    register struct Pos35C4 *pos asm("r8");
     u8 *heights;
-    u8 *base;
     s32 *statePtr;
     u32 *configPtr;
 
