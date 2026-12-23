@@ -1872,6 +1872,20 @@ void sub_080A05B4(u32 kind,void *done)
                 && players105[sub_080020F4()].seen[actor105->index]!=actor105->serial) {
                 players105[sub_080020F4()].state=10;
                 players105[sub_080020F4()].motion=0xFFFE;
+#ifdef REGION_JP
+                i=sub_080020F4(); actor=actor105;
+                players105[i].health = damage105(actor, &players105[sub_080020F4()]) + players105[i].health;
+                players105[sub_080020F4()].seen[actor105->index]=actor105->serial++;
+                contact = 1;
+            }
+        }
+        if (!started && frame==2 && phase==0) {
+            started = 1;
+            camera105(20);
+            if (kind<=1) shake105(-0x20,20);else shake105(0x20,20);
+            sub_08097D64();sub_080A1070(4);sub_080A104C();sub_0805865C(0xBE);
+        }
+#else
                 i=sub_080020F4(); actor=actor105;
                 {
                     register s32 amount asm("r0") = damage105(actor, &players105[sub_080020F4()]);
@@ -1903,6 +1917,7 @@ void sub_080A05B4(u32 kind,void *done)
                 sub_08097D64();sub_080A1070(4);sub_080A104C();sub_0805865C(0xBE);
             }
         }
+#endif
         if (animDone || elapsed++ > 0x3B) timer=(u16)(timer-1);
         sub_080003F0();
     } while (timer);
