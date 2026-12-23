@@ -1191,7 +1191,7 @@ void sub_0800A998(void)
     u16 x, y;
     union T06BgA998 cnt;
     s32 result;
-    s32 flag;
+    JP_ALT(s32 flag;, register s32 flag asm("sl");)
     u32 i;
     u16 *level = &t06_levelA998;
 
