@@ -3508,9 +3508,15 @@ void sub_0806D4A4(struct T072D4Args *arg) {
     for (i = 0; i < count; i++) sub_08074DE8(list[i], 10);
     if (local == player) {
         e = p->effects;
+#ifdef REGION_JP
+        found = 0;
+        i = 0;
+        start = e;
+#else
         i = 0;
         start = e;
         found = 0;
+#endif
         for (; i < 8; i++, e++) {
             if (e->timer > 0 && e->owner <= 3 && t072D4Players[e->owner].mode == 4 && e->kind == 4) {
                 if (e->level < level) {
@@ -3543,8 +3549,13 @@ void sub_0806D4A4(struct T072D4Args *arg) {
         for (i = 0; i < count; i++) {
             if (list[i] == local) {
                 p = &t072D4Players[local];
+#ifdef REGION_JP
+                found = 0;
+                e2 = p->effects;
+#else
                 e2 = p->effects;
                 found = 0;
+#endif
                 ;
                 ;
                 for (i = 0; i < 8; i++, e2++) {
@@ -3617,9 +3628,15 @@ void sub_0806D7EC(struct T072Args *arg) {
     s32 ay;
     s32 limit;
     u32 found;
+#ifdef REGION_JP
+    u32 found2;
+#endif
     s32 duration;
     s32 amount;
 
+#ifdef REGION_JP
+#define j i
+#endif
     local = sub_080020F4();
     player = arg->player;
     bit = arg->bit;
@@ -3659,7 +3676,11 @@ void sub_0806D7EC(struct T072Args *arg) {
             if (ay < 0) ay = -ay;
             if (ay >= limit) continue;
         }
+#ifdef REGION_JP
+        list[count++] = i;
+#else
         { u16 old = count; count++; asm("" : "+r"(count)); list[old] = i; }
+#endif
     }
     for (i = 0; i < count; i++) sub_08074DE8(list[i], 11);
     if (local == player) {
@@ -3675,8 +3696,8 @@ void sub_0806D7EC(struct T072Args *arg) {
                     e->timer = (level * 10 + 40) * 60;
                     e->a = level * 8; e->b = level * 8; e->c = level * 8; e->d = level * 8;
                 }
-                found = 1;
-                break;
+                JP_ALT(found = 1;,)
+                JP_ALT(break, goto localDone);
             }
         }
         if (!found) {
@@ -3693,6 +3714,7 @@ void sub_0806D7EC(struct T072Args *arg) {
                 }
             }
         }
+JP_ALT(,localDone:)
         p->x24 = 0;
         p->x26 = 0;
     } else {
@@ -3700,7 +3722,7 @@ void sub_0806D7EC(struct T072Args *arg) {
             if (list[i] == local) {
                 p = &t072Players[local];
                 e2 = p->effects;
-                found = 0;
+                JP_ALT(found, found2) = 0;
                 ;
                 ;
                 for (i = 0; i < 8; i++, e2++) {
@@ -3710,11 +3732,11 @@ void sub_0806D7EC(struct T072Args *arg) {
                             e2->timer = (level * 10 + 40) * 60;
                             e2->a = level * 8; e2->b = level * 8; e2->c = level * 8; e2->d = level * 8;
                         }
-                        found = 1;
-                        break;
+                        JP_ALT(found = 1;,)
+                        JP_ALT(break, goto remoteDone);
                     }
                 }
-                if (!found) {
+                if (!JP_ALT(found, found2)) {
                     e2 = p->effects;
                     for (i = 0; i < 8; i++, e2++) {
                         if (e2->timer == -1) {
@@ -3728,6 +3750,7 @@ void sub_0806D7EC(struct T072Args *arg) {
                         }
                     }
                 }
+JP_ALT(,remoteDone:)
                 break;
             }
         }
@@ -3735,6 +3758,9 @@ void sub_0806D7EC(struct T072Args *arg) {
 finish:
     t072Flags[player] &= ~(1 << bit);
 }
+#ifdef REGION_JP
+#undef j
+#endif
 struct T072DBEffect { s16 timer; u16 owner, kind, level, a, b, c, d; s16 strength; u8 pad[22]; };
 struct T072DBPlayer { u8 pad0[PLAYER_FIELD(0x20)]; u16 state; u8 pad22[PLAYER_FIELD(0x24) - PLAYER_FIELD(0x22)]; u16 x24, x26; u8 pad28[PLAYER_FIELD(0x34) - PLAYER_FIELD(0x28)]; struct T072DBEffect *effects; u8 pad38[PLAYER_FIELD(0x64) - PLAYER_FIELD(0x38)]; u16 mode; u8 pad66[PLAYER_FIELD(0x68) - PLAYER_FIELD(0x66)]; u8 team; u8 pad69[PLAYER_FIELD(0xB4) - PLAYER_FIELD(0x69)]; u16 wait; u16 ready; u8 padB8[PLAYER_FIELD(0xC2) - PLAYER_FIELD(0xB8)]; s16 resource; u8 padC4[PLAYER_FIELD(0x148) - PLAYER_FIELD(0xC4)]; u16 *sprite; };
 struct T072DBArgs { u32 player, bit, f8, value, f10, level; };
