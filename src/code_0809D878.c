@@ -1821,6 +1821,143 @@ extern void sub_080A1058(void);
  * resource 0x5000A and applies a serial-gated distance-39 hit on animation frame 2/tick 0; triggers
  * camera/effect helpers once at that frame, waits out its timer, writes the supplied completion byte and
  * clears current task control+8. */
+#ifdef REGION_JP
+extern void sub_080A1058(void);
+void sub_080A05B4(u32 kind, void *done)
+{
+  struct Sprite105 spr;
+  s32 pos[2];
+  struct 
+  {
+    s32 x;
+    s32 y;
+  } target;
+  s32 animDone;
+  s32 timer;
+  u16 elapsed;
+  s32 contact;
+  s32 started;
+  u16 av[2];
+  u16 frame;
+  u16 phase;
+  s16 sx;
+  s16 sy;
+  s16 dx;
+  s16 dy;
+  u8 shade;
+  s32 i;
+  s32 damage;
+  struct Actor105 *actor;
+  struct Obj105 *object;
+  kind = (u8) kind;
+  init105(&spr, 0x5000A, variant105, -1, 1);
+  spr.payload[0] = variant105;
+  switch ((s32) kind)
+  {
+    case 0:
+      av[0] = kind;
+      pos[0] = 0x2000;
+      target.x = 0x8000;
+      break;
+
+    case 1:
+      av[0] = kind;
+      target.x = (pos[0] = 0x2000);
+      break;
+
+    case 2:
+      av[0] = kind;
+      target.x = (pos[0] = 0xE000);
+      break;
+
+    case 3:
+      av[0] = kind;
+      pos[0] = 0xE000;
+      target.x = 0x8000;
+      break;
+
+    default:
+      av[0] = 0;
+      pos[0] = 0x2000;
+      target.x = 0x8000;
+      break;
+
+  }
+
+  av[1] = av[0] + 10;
+  pos[1] = 0x7600;
+  animDone = 0;
+  phase = 0;
+  frame = (u16) animDone;
+  elapsed = 0;
+  started = 0;
+  contact = 0;
+  timer = 90;
+  do
+  {
+    move105(pos, 0);
+    if (!sub_0800CD8C())
+    {
+      animDone = (u16) step105(&spr, av[0], &frame, &phase, 0);
+    }
+    if (((!sub_0800CCCC()) && (!sub_0800CD34())) && (!sub_0800CC98()))
+    {
+      sub_08000AF0(variant105 + 16, spr.palette + (actor105->paletteOffset << 5), 1);
+      screen105((pos[0] << 8) >> 16, (pos[1] << 8) >> 16, &sx, &sy, 0, 0);
+      object = draw105(sx, 0x9F, av[0], frame, 2, spr.payload, spr.data, spr.base);
+      object->y = sy;
+      if (frame)
+      {
+        shade = sub_0800BC44(pos[0] >> 8, pos[1] >> 8, 0);
+        object = draw105(sx, 0x9F, av[1], (u16) (frame - 1), shade, spr.payload, spr.data, spr.base);
+        object->y = sy;
+      }
+    }
+    if (((!contact) && (frame == 2)) && (phase == 0))
+    {
+      sub_0805865C(0xC0);
+      dx = (target.x >> 8) - (players105[sub_080020F4()].x >> 8);
+      dy = 0x88 - (players105[sub_080020F4()].y >> 8);
+      if (((((((((((Sqrt((dx * dx) + (dy * dy)) <= 0x27) && (!sub_0800CDF8())) && (!sub_0800CD8C())) && (!sub_0800CCCC())) && (actor105->state != 11)) && (!(players105[sub_080020F4()].flags & 0x2000))) && players105[sub_080020F4()].active) && (players105[sub_080020F4()].state != 14)) && (players105[sub_080020F4()].state != 11)) && (players105[sub_080020F4()].state != 12)) && (players105[sub_080020F4()].seen[actor105->index] != actor105->serial))
+      {
+        players105[sub_080020F4()].state = 10;
+        players105[sub_080020F4()].motion = 0xFFFE;
+        i = sub_080020F4();
+        actor = actor105;
+        players105[i].health = damage105(actor, &players105[sub_080020F4()]) + (contact = players105[i].health);
+        players105[sub_080020F4()].seen[actor105->index] = actor105->serial++;
+        contact = 1;
+      }
+    }
+    if (((!started) && (frame == 2)) && (phase == 0))
+    {
+      started = 1;
+      camera105(20);
+      if (kind <= 1)
+      {
+        shake105(-0x20, 20);
+      }
+      else
+      {
+        shake105(0x20, 20);
+      }
+      sub_08097D64();
+      sub_080A1070(4);
+      sub_080A104C();
+      sub_0805865C(0xBE);
+    }
+    if (animDone || ((elapsed++) > 0x3B))
+    {
+      timer = (u16) (timer - 1);
+    }
+    sub_080003F0();
+  }
+  while (timer);
+  *((u8 *) done) = 1;
+  sub_080A1058();
+  *((u32 *) (((u8 *) sub_0800048C()) + 8)) = timer;
+}
+#else
 void sub_080A05B4(u32 kind,void *done)
 {
     struct Sprite105 spr;
@@ -1926,6 +2063,7 @@ void sub_080A05B4(u32 kind,void *done)
     /* The loop exits with the same zero that clears the task state. */
     *(u32 *)((u8 *)sub_0800048C() + 8) = timer;
 }
+#endif
 struct EntryA099C { u8 pad[8]; u16 unk8, unkA; u8 rest[20]; };
 struct PlayerA099C { u8 pad[PLAYER_FIELD(0x8C)]; u32 x, y, xx, yy; u8 rest[PLAYER_SIZE - PLAYER_FIELD(0x9C)]; };
 extern struct PlayerA099C gPlayersA099C[] asm("gUnk_03003CE0");

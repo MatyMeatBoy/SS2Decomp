@@ -3784,7 +3784,7 @@ void sub_08026858(void) {
     s32 var_r0_3;
     s32 var_r0_4;
     s32 var_r5;
-    s32 var_sl;
+    JP_ALT(s32 var_sl;, register s32 var_sl asm("sl");)
     struct T24Player08026858 *temp_r6;
     u32 temp_r0;
     u32 temp_r0_4;
