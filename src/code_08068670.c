@@ -1968,15 +1968,17 @@ void sub_0806ABC0(struct T071A *arg) {
         }
         if(i>4) target=0xFFFF;
     }
-    tbl=t071Dir;
+    JP_ALT(tbl=t071Dir;,)
     if(player<=3) {
         p=&t071P[player];
+        JP_ALT(,tbl=t071Dir;)
         x=(p->sprite[0]>>4)<<8;
         y=(u32)(p->sprite[1]<<20)>>12;
         dir=((u8 *)p->sprite)[3]>>4;
         angle=tbl[dir];
     } else {
         enemy=(struct T071E *)(t071EBase+(player*ENEMY_SIZE-4*ENEMY_SIZE));
+        JP_ALT(,tbl=t071Dir;)
         x=enemy->x; y=enemy->y;
         dir=(u16)enemy->dir;
         angle=tbl[enemy->dir];
