@@ -630,6 +630,478 @@ extern u16 t22_variant226A4(u16) asm("sub_0805A4A0");
  * loops active0x124-byte map event records until global scene stop. IDs1/7 dispatch variant-specific
  * callbacks; it also probes current player terrain and submits damage through29A7C/29CEC for hazardous tile
  * classes, yielding each loop. Name identifies observed controller role, not all callback semantics. */
+#ifdef REGION_JP
+void sub_080226A4(void)
+{
+  u16 x;
+  u16 y;
+  void *ctx;
+
+
+
+
+    register s32 player asm("r9");
+  u32 i;
+  u32 off;
+  u32 nv;
+  s32 result;
+  s32 px;
+  s32 py;
+  u16 mask;
+  u32 n;
+  struct T22Item226A4 *item;
+  u8 *p;
+  u8 *q;
+  u8 *r;
+  struct T22Player226A4 *pl;
+  struct T22Rec226A4 *rec;
+  s32 (*fn)(struct T22Rec226A4 *);
+  ctx = sub_080653CC();
+  player = sub_080020F4();
+  t22_gs->f0 = 0;
+  t22_gs->f2 = 0;
+  t22_gs->f8 = 9;
+  t22_gs->f38 = 0;
+  t22_gs->f48 = 0;
+  t22_gs->f4C = 0x100001;
+  t22_gs->f36 = 0;
+  t22_gs->f4 = 1;
+  t22_gs->f44 = 0;
+  t22_gs->f54 = 0;
+  t22_gs->f6C = 0;
+  gUnk_03005CF8 = 0;
+  y = 0;
+  x = 0;
+  i = 0;
+  do
+  {
+    t22_gs->slots[i].f0 = 0;
+    i++;
+  }
+  while (i <= 14);
+  {
+    struct T22TaskRec *t;
+
+
+
+ register u32 zero asm("r1");
+    i = 0;
+    zero = 0;
+    t = t22_tasks;
+    do
+    {
+      t->c = zero;
+      t->b = zero;
+      t->a = zero;
+      t++;
+      i++;
+    }
+    while (i <= 2);
+  }
+  while (sub_08067C18() == 0)
+  {
+    sub_080003F0();
+  }
+
+  while (sub_08067C08() == 0)
+  {
+    if (sub_0800CB9C() != 0)
+    {
+      sub_08065370(ctx, 33, (s32) (&x), (s32) (&y), 1);
+      sub_08065230(ctx, 120, 100, 33, x);
+    }
+    sub_080003F0();
+  }
+
+  sub_08067BF8();
+  if (sub_08002204() != 0)
+  {
+    sub_08066624();
+  }
+  sub_08057624(5);
+  while (sub_08067C18() == 0)
+  {
+    sub_080003F0();
+  }
+
+  while (sub_08067C08() == 0)
+  {
+    sub_080003F0();
+  }
+
+  sub_08067BF8();
+  if (sub_0800CB9C() != 0)
+  {
+    if (sub_08057AE8(7) != 0)
+    {
+      sub_08057A5C(21);
+    }
+    sub_0805C7B8(sub_08057AE8(21));
+    i = 0;
+    do
+    {
+      t22_save226A4->items[i].fA = 0;
+      t22_save226A4->items[i].fC = 0;
+      i++;
+    }
+    while (i <= 15);
+  }
+  else
+  {
+    memcpy(((u8 *) t22_gs) + 0x70, t22_save226A4, 0x51C);
+  }
+  t22_gs->f14A = t22_save226A4->fDA;
+  switch (t22_gs->f70)
+  {
+    case 0:
+
+    case 2:
+      sub_08057170();
+      sub_080572A4();
+      if ((sub_0800CE30() != 0) && (sub_08057AE8(39) == 0))
+    {
+      sub_080579D8(39);
+      sub_0805C7B8(0);
+    }
+      t22_23274(0, 4, 1);
+      t22_gs->f36 = 0;
+      sub_0800CCDC();
+      t22_gs->f50 = sub_08057C0C();
+      i = 0;
+      do
+    {
+      t22_items226A4[i] = t22_save226A4->items[i];
+      item = (struct T22Item226A4 *) ((i << 5) + ((u32) t22_items226A4));
+      mask = item->f8 & 32;
+      if (mask == 0)
+      {
+        item->fA = mask;
+      }
+      i++;
+    }
+    while (i <= 15);
+    {
+
+
+
+ register u16 *seqPtr asm("r4");
+      u32 next;
+      t22_seq = 1;
+      i = 0;
+      seqPtr = &t22_seq;
+      do
+      {
+        t22_items226A4[i] = t22_save226A4->items[i];
+        item = (struct T22Item226A4 *) ((i << 5) + ((u32) t22_items226A4));
+        if (item->fA & 1)
+        {
+          n = item->fC;
+          if (n > t22_seq)
+          {
+            *seqPtr = n;
+          }
+        }
+        i++;
+      }
+      while (i <= 15);
+      next = (*seqPtr) + 1;
+      *seqPtr = next;
+      next <<= 16;
+      if (next > 0xFFFE0000U)
+      {
+        *seqPtr = 1;
+      }
+    }
+      break;
+
+    case 1:
+      sub_08057170();
+      sub_080572A4();
+      t22_22E60(12, 1);
+      if (sub_0800CE30() != 0)
+    {
+      if (sub_08057AE8(39) == 0)
+      {
+        sub_080579D8(39);
+        sub_0805C7B8(0);
+      }
+    }
+    else
+    {
+      sub_0805C7B8(0);
+    }
+      t22_gs->f36 = 1;
+      t22_gs->f70 = 0;
+      t22_gs->f50 = sub_08057C0C();
+      t22_gs->f8E = 0xFFFF;
+      break;
+
+    case 3:
+    {
+      s32 selected;
+      t22_23274(0, 4, 1);
+      t22_gs->f36 = 0;
+asm("" : : "r"(t22_players));
+      selected = player;
+      t22_players[selected].fA4 = t22_gs->fA0;
+      pl = &t22_players[selected];
+      pl->f2E = t22_gs->f8C;
+      pl->f2C = t22_gs->f8E;
+      pl->fC4 = t22_gs->f90;
+      pl->fC2 = t22_gs->f92;
+      pl->fC6 = t22_gs->f94;
+      i = 0;
+      do
+      {
+        t22_players[selected].f34[i] = t22_gs->inv[i];
+        i++;
+      }
+      while (i <= 7);
+      {
+
+
+
+ register u16 *seqPtr asm("r4");
+        u32 next;
+        t22_seq = 1;
+        i = 0;
+        {
+
+
+
+ register struct T22Save226A4 **cache asm("r0")=&t22_save226A4;
+asm("" : : "r"(cache));
+          {
+
+
+
+ register struct T22Save226A4 **c2 asm("ip")=cache;
+asm("" : : "r"(c2));
+          }
+        }
+        seqPtr = &t22_seq;
+        do
+        {
+          t22_items226A4[i] = t22_save226A4->items[i];
+          item = (struct T22Item226A4 *) ((i << 5) + ((u32) t22_items226A4));
+          if (item->fA & 1)
+          {
+            n = item->fC;
+            if (n > t22_seq)
+            {
+              *seqPtr = n;
+            }
+          }
+          i++;
+        }
+        while (i <= 15);
+        next = (*seqPtr) + 1;
+        *seqPtr = next;
+        next <<= 16;
+        if (next > 0xFFFE0000U)
+        {
+          *seqPtr = 1;
+        }
+      }
+      i = 0;
+      do
+      {
+        t22_gs->variants22[i] = t22_save226A4->variants[i];
+        i++;
+      }
+      while (i <= 9);
+      gUnk_03003478 = t22_gs->f9C;
+      t22_gs->f4 = 1 | t22_gs->f148;
+      t22_gs->f38 = t22_gs->f98;
+      t22_gs->f50 = sub_08057C0C();
+      sub_0800CDE4();
+      sub_0800CE54();
+      if (sub_08057314() != 0)
+      {
+        sub_080267DC();
+        sub_0800CEFC();
+      }
+      else
+      {
+        sub_080657C4(player, 1);
+      }
+      sub_0800CCCC();
+      break;
+    }
+
+    case 4:
+      sub_0802A228(t22_gs->f8C, t22_gs->f8E);
+      gUnk_03003478 = t22_gs->f9C;
+    {
+
+
+
+ register u16 *seqPtr asm("r4");
+      u32 next;
+      t22_seq = 1;
+      i = 0;
+      do
+      {
+        t22_items226A4[i] = t22_save226A4->items[i];
+        item = (struct T22Item226A4 *) ((i << 5) + ((u32) t22_items226A4));
+        mask = item->fA & 1;
+        seqPtr = &t22_seq;
+        if (mask)
+        {
+          n = item->fC;
+          {
+            u32 read = *seqPtr;
+asm("" : "+r"(read));
+            if (n > read)
+            {
+              *seqPtr = n;
+            }
+          }
+        }
+        i++;
+      }
+      while (i <= 15);
+      next = (*seqPtr) + 1;
+      *seqPtr = next;
+      next <<= 16;
+      if (next > 0xFFFE0000U)
+      {
+        *seqPtr = 1;
+      }
+    }
+      i = 0;
+      do
+    {
+      t22_gs->variants22[i] = t22_save226A4->variants[i];
+      i++;
+    }
+    while (i <= 9);
+      i = 0;
+      do
+    {
+      t22_gs->bytes22C[i] = t22_save226A4->bytes[i];
+      i++;
+    }
+    while (i <= 9);
+      break;
+
+  }
+
+  while (sub_0800CB78() == 0)
+  {
+    rec = (struct T22Rec226A4 *) t22_gs->f71C;
+    while (rec->id != 0)
+    {
+      switch (rec->id)
+      {
+        case 2:
+          break;
+
+        case 7:
+
+        case 1:
+          if (sub_0800CCCC() == 0)
+        {
+          fn = rec->cb[t22_variant226A4(rec->id)].fn;
+          result = fn(rec);
+        }
+        else
+        {
+          fn = rec->cb[t22_gs->f36].fn;
+          if ((sub_08056E90() != 0) && (t22_gs->f40 != 0x92BC))
+          {
+            sub_080277E0(rec);
+          }
+          else
+          {
+            result = fn(rec);
+          }
+          if (result != 0)
+          {
+            sub_080570DC(0);
+          }
+        }
+          break;
+
+      }
+
+      {
+        u32 step = 0x124;
+        rec = (struct T22Rec226A4 *) (((u8 *) rec) + step);
+asm("" : "+r"(step));
+      }
+    }
+
+    if ((sub_0800BA6C() != 0) && (!((sub_0800CDC0() != 0) && (gUnk_030056FC == 0))))
+    {
+      s32 current = player;
+      px = t22_players[current].f8C;
+      py = t22_players[current].f90;
+      switch (((u8) sub_0800BCA0(px, py, sub_0800CCCC())) - 2U)
+      {
+        case 0:
+          if (sub_08000440(0x514C8) != 0)
+        {
+          sub_0800A03C();
+        }
+          if ((t22_tiles[0x50] == 2) && (t22_tiles[0x54] == 0))
+        {
+          t22_29A7C(0, 60, 0);
+        }
+          break;
+
+        case 1:
+          if (sub_08000440(0x514C8) != 0)
+        {
+          sub_0800A03C();
+        }
+          if ((t22_tiles[0x50] == 2) && (t22_tiles[0x54] == 0))
+        {
+          t22_29A7C(6, 45, 0);
+        }
+          break;
+
+        case 2:
+          if (sub_08000440(0x514C8) != 0)
+        {
+          sub_0800A03C();
+        }
+          if (((t22_tiles[0x50] == 0) || (t22_tiles[0x50] == 2)) && (t22_tiles[0x54] == 0))
+        {
+          t22_29CEC(1, 10, 0);
+        }
+          break;
+
+        case 3:
+          if (sub_08000440(0x514C8) != 0)
+        {
+          sub_0800A03C();
+        }
+          if ((t22_tiles[0x50] == 0) && (t22_tiles[0x54] == 0))
+        {
+          t22_29CEC(1, 8, 0);
+        }
+          break;
+
+        case 4:
+          if (sub_08000440(0x514C8) != 0)
+        {
+          sub_0800A03C();
+        }
+          if ((t22_tiles[0x50] == 2) && (t22_tiles[0x54] == 0))
+        {
+          t22_29CEC(1, 6, 0);
+        }
+          break;
+
+      }
+
+    }
+    sub_080003F0();
+  }
+
+}
+#else
 void sub_080226A4(void) {
     u16 x,y;
     void *ctx;
@@ -846,6 +1318,7 @@ void sub_080226A4(void) {
         sub_080003F0();
     }
 }
+#endif
 
 
 struct T22S22E60 { u16 f0,f2; u8 pad4[4]; u16 f8; u8 padA[4]; u16 fE[10]; u16 f22[10]; u16 f36; u8 pad38[8]; s32 f40; u8 pad44[0x6D8]; void *f71C; };
