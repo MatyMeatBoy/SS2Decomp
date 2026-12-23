@@ -325,6 +325,71 @@ extern u8 *enemies076398 asm("gUnk_030056F4");
 extern s32 nearest076398(u32,u32,s32,s32,s32) asm("sub_08074398");
 extern u32 active076398 asm("gUnk_030056FC");
 /* The local five-argument ABI keeps the original halfword input truncation. */
+#ifdef REGION_JP
+s32 nearest076398(u32 inputSelf,u32 inputExcluded,s32 x,s32 y,s32 range)
+{
+    u16 self=inputSelf;
+    u16 excluded=inputExcluded;
+    u32 best,nearest,count,index;
+    struct Position076398 **position;
+    u8 *team;
+    u8 *enemy;
+    struct Position076398 *point;
+    s32 dx,dy;
+    u16 distance;
+    if(sub_0800CF80()){
+        best=0xFFFF;
+        nearest=-1;
+        count=sub_08002164();
+        index=0;
+        if(index<count){
+        position=&players076398[0].position;
+        team=&players076398[0].team;
+        do{
+            if(self!=index && players076398[self].team!=*team && *team!=0){
+                point=*position;
+                dx=(point->x>>4)-(x>>8);
+                dy=((u32)(point->y<<20)>>20)-(y>>8);
+                distance=Sqrt(dx*dx+dy*dy);
+                if(range>distance && best>distance){
+                    best=distance;
+                    nearest=index;
+                }
+            }
+            position=(struct Position076398 **)((u8 *)position+PLAYER_SIZE);
+            team+=PLAYER_SIZE;
+            index++;
+        }while(index<count);
+        }
+        if(nearest!=-1U)
+            return players076398[nearest].id;
+    }
+    best=0xFFFF;
+    nearest=-1;
+    for(index=0;index<=4;index++){
+        if(active076398 & (1<<index)){
+            enemy=enemies076398+index*ENEMY_SIZE;
+            if(F_076398(enemy,u16,2)!=excluded && F_076398(enemy,u16,0xC)!=11 && F_076398(enemy,s16,0x5C)!=0 && enemy[0x1DC]!=0){
+                dx=(F_076398(enemy,s32,0x14)-x)>>8;
+                dy=(F_076398(enemy,s32,0x18)-y)>>8;
+                distance=Sqrt(dx*dx+dy*dy);
+                if(range>distance && best>distance){
+                    best=distance;
+                    nearest=index;
+                }
+            }
+        }
+    }
+    {
+        s32 result;
+        if(nearest!=-1U)
+            result=F_076398(enemies076398+nearest*ENEMY_SIZE,u16,2);
+        else
+            result=0xFF;
+        return result;
+    }
+}
+#else
 s32 nearest076398(u32 inputSelf,u32 inputExcluded,s32 x,s32 y,s32 range)
 {
     u32 self=(u16)inputSelf;
@@ -452,6 +517,7 @@ s32 nearest076398(u32 inputSelf,u32 inputExcluded,s32 x,s32 y,s32 range)
         return result;
     }
 }
+#endif
 struct EffectSprite77 { u32 base, unused4; void *data; void *paletteResource; u32 resource, style; s32 mode; u8 palette[16]; s16 scale, step, upper, lower; };
 struct EffectEntity77 { u16 xRaw,yRaw; };
 struct EffectPlayer77 { u8 pad[PLAYER_FIELD(0x148)]; struct EffectEntity77 *entity; };

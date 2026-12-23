@@ -1446,7 +1446,34 @@ static inline void FlushRows16(u32 index, u32 count)
  * queues64bytes fromfont+glyph*128 toVRAM0600B000+uploadcursor via01348, writes two consecutive maptiles and
  * advancescursor64. This proves256slotstride128 and used64B per glyph; byte0 maps255, not a Cstring
  * terminator. No full script encoding map claimed. */
-#if defined(REGION_USA) || defined(REGION_JP)
+#ifdef REGION_JP
+void sub_0801A3D0(const TextChar *script, u16 x, u32 row)
+{
+    register u32 column asm("sl") = x;
+    u32 y = (u16)row;
+    u32 y1;
+    u16 tile;
+    u8 *font;
+    u32 scratch, glyph;
+    FlushRows16(y, 2);
+    tile = (gUnk_03005C54 >> 5) + 0x180;
+    while (*script != TEXT_CTRL(0xFD) && !(*script & 0x8000)) {
+        scratch = (u32)(*script - 1) << 16;
+        font = (u8 *)gUnk_03005CA0[scratch >> 24];
+        glyph = 0xFF0000;
+        glyph &= scratch;
+        y1 = y + 1;
+        *(u16 *)(column * 2 + y * 64 + (u32)gUnk_03005740) = tile++ | 0xF000;
+        *(u16 *)((column + 1) * 2 + y * 64 + (u32)gUnk_03005740) = tile++ | 0xF000;
+        *(u16 *)(column * 2 + y1 * 64 + (u32)gUnk_03005740) = tile++ | 0xF000;
+        *(u16 *)((column + 1) * 2 + y1 * 64 + (u32)gUnk_03005740) = tile++ | 0xF000;
+        sub_08001348(font + (glyph >> 9), (void *)(0x0600B000 + gUnk_03005C54), 128);
+        gUnk_03005C54 += 128;
+        column = (u16)(column + 2);
+        script++;
+    }
+}
+#elif defined(REGION_USA)
 void sub_0801A3D0(const TextChar *script, u16 x, u32 row)
 {
     register u32 column asm("sl") = x;

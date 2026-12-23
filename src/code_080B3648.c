@@ -772,6 +772,24 @@ struct B4A7CTarget { s32 x, y; };
 /* [AimSelectedPlayerAtTarget] For an active selected player outside states 11/14/12 and flag 0x2000, derives
  * an eight-direction result toward the supplied fixed-point position and writes halfwords +0xCC=0x240 and
  * +0xC8=8; all rejected paths leave those fields unchanged. */
+#ifdef REGION_JP
+void sub_080B4A7C(struct B4A7CTarget target)
+{
+    u32 targetIndex;
+    s32 x, y;
+    if (playersB4A7C[sub_080020F4()].state == 0xB) return;
+    if (playersB4A7C[sub_080020F4()].state == 0xE) return;
+    if (playersB4A7C[sub_080020F4()].state == 0xC) return;
+    if (playersB4A7C[sub_080020F4()].flags & 0x2000) return;
+    if (!playersB4A7C[sub_080020F4()].active) return;
+    targetIndex = sub_080020F4();
+    x = playersB4A7C[sub_080020F4()].x >> 8;
+    y = playersB4A7C[sub_080020F4()].y >> 8;
+    playersB4A7C[targetIndex].result = sub_08095FC8(x, y, target.x >> 8, target.y >> 8);
+    playersB4A7C[sub_080020F4()].delay = 0x240;
+    playersB4A7C[sub_080020F4()].time = 8;
+}
+#else
 void sub_080B4A7C(struct B4A7CTarget target)
 {
     struct B4A7CPlayer *player;
@@ -819,6 +837,7 @@ void sub_080B4A7C(struct B4A7CTarget target)
     dst = &player->time;
     *dst = 8;
 }
+#endif
 /* [AllocateDelayedAimTaskPool] Allocates 0xA0 bytes into gUnk_030007D0; on success clears +8 in four 0x28-byte
  * controls. Allocation failure leaves the global null. */
 void sub_080B4B48(void)

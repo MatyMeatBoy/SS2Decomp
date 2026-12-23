@@ -1421,7 +1421,7 @@ extern void drawA644(u8*,s32,u32) asm("sub_0801A3D0");
 #if defined(REGION_USA) || defined(REGION_JP)
 void sub_0802A644(s32 id)
 {
- TextChar text[4][0x20]; TextChar *stream,*line; u32 row,column,tick,i,y;  u16 wait; u16 nameIndex; NameChar *names;
+ TextChar text[4][JP_VAL(0x20, 0x10)]; TextChar *stream,*line; u32 row,column,tick,i,y;  u16 wait; u16 nameIndex; NameChar *names;
  stream=(TextChar *)((u8*)sub_08007290(0x140000|id)+TEXT_HEADER);
  row=0;column=0;tick=0;nameIndex=0;text[0][0]=TEXT_CTRL(0xFD);names=(NameChar *)nameA644;text[1][0]=TEXT_CTRL(0xFD);
  while(*stream!=TEXT_CTRL(0xFD)){
@@ -1448,7 +1448,7 @@ void sub_0802A644(s32 id)
  }
  tick=179;
  do{
-  i=0;if(i<row){y=0xF0000;line=text[0];do{drawA644((u8 *)line,1,y>>16);y+=0x20000;line+=0x20;i++;}while(i<row);} 
+  i=0;if(i<row){y=0xF0000;line=text[0];do{drawA644((u8 *)line,1,y>>16);y+=0x20000;line+=JP_VAL(0x20, 0x10);i++;}while(i<row);} 
   sub_080003F0();
  }while(--tick!=-1);
  clearA644(15,4);sub_080003F0();
