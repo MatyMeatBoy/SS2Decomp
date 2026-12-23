@@ -3510,14 +3510,14 @@ void BattleResult441(u16 *arg0, u32 arg1)
     u32 n;
     s32 sx, sy;
     s32 m;
-        struct Obj441 *o = &obj441;
+        JP_ALT(,register) struct Obj441 *o JP_ALT(,asm("r9")) = &obj441;
     struct Ene441 *e;
     s32 dmg;
     s32 r;
     struct Chr441 *chr;
     struct PE441 *pe;
         struct PL441 *plp;
-    
+    JP_ALT(,asm("" : "+r"(o));)
     if (sub_0800BA6C() && !sub_0805F184() && !sub_0800CC98() && !sub_0800CCCC() && !sub_0800CE68() && !sub_0800CDF8() && !sub_0800D11C()) {
         pl441[sub_080020F4()].b68 = 0;
         while (sub_0801AC78() == 0)
@@ -3731,27 +3731,55 @@ void BattleResult441(u16 *arg0, u32 arg1)
         if (sub_0800CC98() == 0)
             sub_08015C14();
         sub_0800CD68();
-        {register u16 *q0 asm("r6"); { u16 *q; u16 z; u8 zb; { u16 *t = wh; asm("" : "+r"(t)); q0 = t; } z = 0; zb = 0;  *q0 = z; q = &wh[1]; asm("" : "+r"(q)); *q = z;
+        {register u16 *q0 asm(JP_ALT("r6", "r5")); { u16 *q; u16 z; u8 zb; { u16 *t = wh; asm("" : "+r"(t)); q0 = t; } z = 0; zb = 0;  *q0 = z; q = &wh[1]; asm("" : "+r"(q)); *q = z;
         pl441[sub_080020F4()].state = z;
         pl441[sub_080020F4()].b68 = zb; }
         while (sub_08058DB0() == 0)
             sub_080003F0();
-{ register int o0 asm("r5"); register int o1 asm("r8"); register int o2 asm("r9");  asm("":"=r"(o0),"=r"(o1),"=r"(o2));
+{
+#ifndef REGION_JP
+ register int o0 asm("r5"); register int o1 asm("r8"); register int o2 asm("r9");  asm("":"=r"(o0),"=r"(o1),"=r"(o2));
+#else
+ register int o0 asm("r6"); register int o1 asm("r8"); asm("":"=r"(o0),"=r"(o1));
+#endif
+
+#ifdef REGION_JP
+        goto flagCheck441;
+flagLoop441:
+        {
+#else
         while (flag) {
+#endif
             if (sub_0800CC98() == 0)
                 sub_08015C14();
-            flag = 0;
+            JP_ALT(flag = 0;, { register u32 z asm("r1") = 0; asm("" : "+r"(z)); flag = z; })
             for (i = 0; i < sub_08002164(); i++) {
                 if (pe441[i].chr->kind == 0xE)
-                    flag = 1;
+                    JP_ALT(flag = 1;, { register u32 one1 asm("r2") = 1; asm("" : "+r"(one1)); flag = one1; })
             }
             if (i == 1)
-                break;
+                JP_ALT(break, goto flagDone441);
+#ifdef REGION_JP
+            { s32 one = 1; struct Obj441 *oc = o; f441_sub_08008CC4(0x21, &wh[0], &wh[1], oc->f8, one);
+            f441_sub_08007CF0(0x78, 0x3C, 0x21, *q0, 0, (s32)o->data, oc->f8, oc->f0); }
+#else
             { s32 one = 1; f441_sub_08008CC4(0x21, &wh[0], &wh[1], o->f8, one); }
             f441_sub_08007CF0(0x78, 0x3C, 0x21, *q0, 0, (s32)o->data, o->f8, o->f0);
+#endif
             sub_080003F0();
         }
-asm("" ::"r"(o0),"r"(o1),"r"(o2)); }}
+#ifdef REGION_JP
+flagCheck441:
+        { register u32 f asm("r0") = flag; asm("" : "+r"(f)); if (f) goto flagLoop441; }
+flagDone441:;
+#endif
+
+#ifndef REGION_JP
+asm("" ::"r"(o0),"r"(o1),"r"(o2));
+#else
+asm("" ::"r"(o0),"r"(o1));
+#endif
+ }}
                 if ((n = sub_0800CF10()) == 0)
             pl441[sub_080020F4()].state = n;
         sub_0806617C();
