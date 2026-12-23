@@ -2131,6 +2131,9 @@ void sub_0806B3C4(struct Y073A *arg) {
     u16 frame[6];
     u16 phase[6];
     s16 dx,dy;
+#ifdef REGION_JP
+    struct Y073E *enemy;
+#endif
     struct Y073P *p;
     s32 x,y;
     u32 done;
@@ -2140,7 +2143,11 @@ void sub_0806B3C4(struct Y073A *arg) {
     u32 local;
     u32 bit;
     u32 player,level,nhits;
+#ifdef REGION_JP
+    struct Y073E *e;
+#else
     struct Y073E *enemy,*e;
+#endif
     struct Y073P *q;
     u16 i;
     u32 n;
