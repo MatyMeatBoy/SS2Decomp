@@ -1296,16 +1296,21 @@ void sub_08075778(struct Arg5778 *arg)
     {
         /* FAKE: an empty value held in r4 across the target check keeps r4 out of the reload
            rotation there (the ROM reloads target into r6 and arg into r0). */
+#ifdef REGION_JP
+        if (target == 0xFFFF)
+            target = arg->target;
+#else
         register u32 z asm("r4");
         asm("" : "=r"(z));
         if (target == 0xFFFF)
             target = arg->target;
         asm("" : : "r"(z));
+#endif
     }
     x += move5778(sin5778[(s16)ang + 0x40] * 2, spd);
     y += move5778(sin5778[(s16)ang] * 2, spd);
     if (wait5778(p, 1))
-        goto end;
+        JP_ALT(goto end;, { m5778[who] &= ~(1 << slot); return; })
     if (p->state != 13 && !sub_0800CCCC() && !sub_0800CD34())
         sub_0805865C(0x17);
     if (who == local)
@@ -1628,11 +1633,16 @@ end:
     {
         /* FAKE: an empty value held in r4 across the target check keeps r4 out of the reload
            rotation there (the ROM reloads target into r6 and arg into r0). */
+#ifdef REGION_JP
+        if (target == 0xFFFF)
+            target = arg->target;
+#else
         register u32 z asm("r4");
         asm("" : "=r"(z));
         if (target == 0xFFFF)
             target = arg->target;
         asm("" : : "r"(z));
+#endif
     }
     x += move5778(sin5778[(s16)ang + 0x40] * 2, spd);
     y += move5778(sin5778[(s16)ang] * 2, spd);
