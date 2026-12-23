@@ -12330,28 +12330,28 @@ void sub_08087A5C(u32 msg, u32 arg1)
                 s += 2;
             } else if (code == TEXT_CTRL(0xF6)) {
                 d = (TextChar *)((u8 *)lines + (col * 2 + row * sizeof(lines[0])));
-                if ((t = (*d = *(TextChar *)(col * 2 + (u32)(name0)))) != 0 && t != fd) {
+                if ((t = (*d = *(TextChar *)(col * 2 + (u32)(name0)))) != 0 JP_ALT(&& t != fd,)) {
                     col++;
                     s--;
                 }
             } else if (code == TEXT_CTRL(0xF4)) {
                 d = (TextChar *)((u8 *)lines + (col * 2 + row * sizeof(lines[0])));
                 name = base + PLAYER_SIZE + 2;
-                if ((t = (*d = *(TextChar *)(col * 2 + (u32)name))) != 0 && t != fd) {
+                if ((t = (*d = *(TextChar *)(col * 2 + (u32)name))) != 0 JP_ALT(&& t != fd,)) {
                     col++;
                     s--;
                 }
             } else if (code == TEXT_CTRL(0xF3)) {
                 d = (TextChar *)((u8 *)lines + (col * 2 + row * sizeof(lines[0])));
                 name = base + 2 * PLAYER_SIZE + 2;
-                if ((t = (*d = *(TextChar *)(col * 2 + (u32)name))) != 0 && t != fd) {
+                if ((t = (*d = *(TextChar *)(col * 2 + (u32)name))) != 0 JP_ALT(&& t != fd,)) {
                     col++;
                     s--;
                 }
             } else if (code == TEXT_CTRL(0xF2)) {
                 d = (TextChar *)((u8 *)lines + (col * 2 + row * sizeof(lines[0])));
                 name = base + 3 * PLAYER_SIZE + 2;
-                if ((t = (*d = *(TextChar *)(col * 2 + (u32)name))) != 0 && t != fd) {
+                if ((t = (*d = *(TextChar *)(col * 2 + (u32)name))) != 0 JP_ALT(&& t != fd,)) {
                     col++;
                     s--;
                 }
