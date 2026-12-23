@@ -1081,7 +1081,7 @@ void sub_0800D368(void *arg0) {
     sp1A4 = 0;
     sp148 = 0;
     sp16C = 0x64;
-    #ifdef REGION_USA
+    #if defined(REGION_USA) || defined(REGION_JP)
     sp168 = (u8) ((struct PlayerD368 *)arg0)->f1C;
 #else
     sp168 = (u32) M2C_FIELD(&((struct PlayerD368 *)arg0)->f1C, u8 *, 0);
@@ -1588,7 +1588,7 @@ block_197:
                             if (effectOwnerTableD368[temp_r0_17].f30 & 0x2000) continue;
                             do {
                             if (d368_sub_0801DF8C() != 0) {
-                            } else if (((struct PlayerD368 *)arg0)->f68 != effectOwnerTableD368[var_r6->f2].f68) {
+                            } else if (JP_ALT(((struct PlayerD368 *)arg0)->f68 != effectOwnerTableD368[var_r6->f2].f68, 0)) {
                             } else {
                                 temp_r2_5 = sp150;
                                 sp150 = (u32) (u16) (temp_r2_5 + 1);
@@ -1652,7 +1652,7 @@ block_197:
                             if (effectOwnerTableD368[temp_r0_17].f30 & 0x2000) continue;
                             do {
                             if (d368_sub_0801DF8C() != 0) {
-                            } else if (((struct PlayerD368 *)arg0)->f68 != effectOwnerTableD368[var_r6->f2].f68) {
+                            } else if (JP_ALT(((struct PlayerD368 *)arg0)->f68 != effectOwnerTableD368[var_r6->f2].f68, 0)) {
                             } else {
                                 temp_r2_6 = sp150;
                                 sp150 = (u32) (u16) (temp_r2_6 + 1);
