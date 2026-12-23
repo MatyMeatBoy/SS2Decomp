@@ -322,15 +322,20 @@ struct Player076398 {u16 id;u8 pad2[PLAYER_FIELD(0x68)-2];u8 team;u8 pad69[PLAYE
 extern struct Player076398 players076398[] asm("gUnk_03003CE0");
 extern u8 *enemies076398 asm("gUnk_030056F4");
 #define F_076398(p,t,o) (*(t*)((u8*)(p)+(o)))
+#ifdef REGION_JP
+extern s32 nearest076398(u16,u16,s32,s32,s32) asm("sub_08074398");
+#else
 extern s32 nearest076398(u32,u32,s32,s32,s32) asm("sub_08074398");
+#endif
 extern u32 active076398 asm("gUnk_030056FC");
 /* The local five-argument ABI keeps the original halfword input truncation. */
 #ifdef REGION_JP
-s32 nearest076398(u32 inputSelf,u32 inputExcluded,s32 x,s32 y,s32 range)
+s32 nearest076398(u16 self,u16 excluded,s32 x,s32 y,s32 range)
 {
-    u16 self=inputSelf;
-    u16 excluded=inputExcluded;
-    u32 best,nearest,count,index;
+    u32 best;
+    register u32 nearest asm("sl");
+    register u32 count asm("r8");
+    u32 index;
     struct Position076398 **position;
     u8 *team;
     u8 *enemy;
@@ -343,11 +348,10 @@ s32 nearest076398(u32 inputSelf,u32 inputExcluded,s32 x,s32 y,s32 range)
         count=sub_08002164();
         index=0;
         if(index<count){
-        position=&players076398[0].position;
         team=&players076398[0].team;
         do{
             if(self!=index && players076398[self].team!=*team && *team!=0){
-                point=*position;
+                point=players076398[index].position;
                 dx=(point->x>>4)-(x>>8);
                 dy=((u32)(point->y<<20)>>20)-(y>>8);
                 distance=Sqrt(dx*dx+dy*dy);
@@ -356,7 +360,6 @@ s32 nearest076398(u32 inputSelf,u32 inputExcluded,s32 x,s32 y,s32 range)
                     nearest=index;
                 }
             }
-            position=(struct Position076398 **)((u8 *)position+PLAYER_SIZE);
             team+=PLAYER_SIZE;
             index++;
         }while(index<count);
