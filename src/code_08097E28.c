@@ -2373,8 +2373,11 @@ extern void moveC4E8(s32, struct XYC4E8 *, u8) asm("sub_08097BA4");
  * 120 iterations at object position, then repeatedly aims and moves toward that player's current or packed
  * position; conditionally renders and permits one distance-15 serial-gated queued damage request across 361
  * iterations. Invalid unavailable-player paths also clear task control+8. */
-void sub_0809C4E8(u16 which)
+void sub_0809C4E8(u16 JP_ALT(which, whichArg))
 {
+#ifdef REGION_JP
+    register u32 which asm("sl") = whichArg;
+#endif
     register struct PlayerC4E8 *pl asm("r9");
     struct SprC1B4 spr;
     s16 sx, sy;
@@ -2562,6 +2565,9 @@ void sub_0809C4E8(u16 which)
             dy = effectY - (*(s32 *)(playerOffset + (u32)playerYBase) >> 8);
         }
 
+#ifdef REGION_JP
+        d = sqrtC1B4((s16)dx * (s16)dx + (s16)dy * (s16)dy);
+#else
         d = sqrtC1B4((s16)dx * (s16)dx + ({
                          register s32 squaredY asm("r2") = (s16)dy;
                          register s32 ySquareForSum asm("r1");
@@ -2572,6 +2578,7 @@ void sub_0809C4E8(u16 which)
                          asm("" : "+r"(ySquareForSum));
                          ySquareForSum;
                      }));
+#endif
         if (delay == 0 && hit == 0 && d <= 15 && sub_0800CCCC() == 0 && sub_0800CD8C() == 0 &&
             sub_0800CDF8() == 0 && objC4E8->fc != 11 &&
             !(playersC4E8[sub_080020F4()].flags & 0x2000) && playersC4E8[sub_080020F4()].f68 &&
