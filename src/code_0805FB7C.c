@@ -3073,7 +3073,7 @@ void t65B_impl(s32 index)
     u32 i;
     u32 alternate;
     register u32 one asm("r9");
-    s16 *xPtr;
+    JP_ALT(,register) s16 *xPtr JP_ALT(,asm("r6"));
     s16 *yPtr;
     u16 *sizePtr;
     u16 *heightPtr;
@@ -3100,7 +3100,7 @@ void t65B_impl(s32 index)
         player = (struct T65BPlayer *)((u8 *)t65B_players + product65);
     }
 #endif
-    {void *table;
+    {JP_ALT(,register) void *table JP_ALT(,asm("r6"));
     u32 resource65=RES_ID(0x5005E);
     u32 style65;
     s32 mode65;
@@ -3115,13 +3115,11 @@ void t65B_impl(s32 index)
 #ifdef REGION_JP
     {
         register u32 busy1 asm("r1");
-        register u16 *heightReg asm("r5");
         asm("" : "=r"(busy1));
         boxPtr=box;
         sizePtr=sizes;
-        heightReg=&sizes[1];
-        heightPtr=heightReg;
-        asm("" : : "r"(busy1), "r"(heightPtr));
+        heightPtr=&sizes[1];
+        asm("" : : "r"(busy1));
     }
 #else
     {
@@ -3161,9 +3159,9 @@ void t65B_impl(s32 index)
     dialogZero=0; asm("" : "+r"(dialogZero));
     paletteBase->palette[0]=15;
 #ifdef REGION_JP
-    {u32 idxWorld65=playerIndex;
+    {register u32 idxWorld65 asm("r4")=playerIndex;
     worldX=0xB8-idxWorld65*24; box[0]=worldX<<8;
-    boxPtr[1]=worldY<<8;}
+    {register u32 wy asm("r1")=worldY; boxPtr[1]=wy<<8;}}
 #else
     {u32 idxWorld65=playerIndex;
     u32 offsetWorld65;
