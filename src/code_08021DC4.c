@@ -3617,7 +3617,7 @@ void t24_gate25890(u16 *arg0) {
     s16 color;
     u32 count;
     u32 timer;
-    s16 active;
+    JP_ALT(s16, u8) active;
     u32 ready;
     u32 i;
 

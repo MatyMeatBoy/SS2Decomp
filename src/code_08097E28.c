@@ -1586,9 +1586,10 @@ void task834(u32 who)
                 else
                     sub_08029A7C(0, 0x28, 1);
 #ifdef REGION_JP
-                { struct Player834 *pp = players834;
-                pp[sub_080020F4()].motion = 0xFFFE;
-                ((u32 *)((u8 *)pp + PLAYER_FIELD(0xE4)))[sub_080020F4() * (PLAYER_SIZE / 4) + entity834->index] = entity834->counter++; }
+                { s32 k = sub_080020F4();
+                players834[k].motion = 0xFFFE;
+                { s32 k2 = sub_080020F4();
+                ((u32 *)((u8 *)players834 + PLAYER_FIELD(0xE4)))[k2 * (PLAYER_SIZE / 4) + entity834->index] = entity834->counter++; } }
 #else
                 players834[sub_080020F4()].motion = 0xFFFE;
                 players834[sub_080020F4()].seen[entity834->index] = entity834->counter++;
