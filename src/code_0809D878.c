@@ -2205,6 +2205,9 @@ void sub_080A0B44(void)
     s16 dx, dy;
     s32 distance;
     u32 serial;
+#ifdef REGION_JP
+    struct SpriteA0B44 *s2;
+#endif
 
 #if defined(REGION_USA) || defined(REGION_JP)
     sub = &actorA0B44->sub;
@@ -2227,6 +2230,10 @@ void sub_080A0B44(void)
     tick = 0;
     state = 0;
     running = 1;
+#ifdef REGION_JP
+    s2 = &sprite2;
+#define sprite2 (*s2)
+#endif
     do {
         switch (state) {
         case 0:
@@ -2391,6 +2398,9 @@ void sub_080A0B44(void)
     *(u32 *)((u8 *)sub_0800048C() + 8) = lastRunning;
     sub_080003F0();
 }
+#ifdef REGION_JP
+#undef sprite2
+#endif
 /* [CleanupImpactHomingActor] Actor +0x5C nonzero releases impact task, auxiliary task, homing task and scale
  * task; always clears peer rings, mask and palette. */
 void sub_080A0F64(void) {
