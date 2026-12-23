@@ -2966,8 +2966,11 @@ void sub_0806CDF0(void *arg0)
   u32 sp14;
   u32 sp18;
   s32 sp1C;
+#ifdef REGION_JP
+  u32 temp_r0;
+#endif
   s32 sp20;
-  s32 sp24;
+  JP_ALT(s32 sp24;, register s32 sp24 asm("sl");)
   s32 sp28;
   s16 temp_r1_4;
   s16 temp_r1_6;
@@ -3024,7 +3027,9 @@ void sub_0806CDF0(void *arg0)
 
 
 
+#ifndef REGION_JP
     u32 temp_r0;
+#endif
   u32 temp_r0_9;
   u32 var_r5;
   u8 temp_r0_4;
