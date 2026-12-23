@@ -3161,7 +3161,7 @@ void t65B_impl(s32 index)
 #ifdef REGION_JP
     {register u32 idxWorld65 asm("r4")=playerIndex;
     worldX=0xB8-idxWorld65*24; box[0]=worldX<<8;
-    {register u32 wy asm("r1")=worldY; boxPtr[1]=wy<<8;}}
+    {register u32 wy asm("r1")=worldY; register u32 sh asm("r0"); asm("" : "+r"(wy)); sh=wy<<8; {register s32 *bp asm("r3")=boxPtr; asm("" : "+r"(bp)); bp[1]=sh;}}}
 #else
     {u32 idxWorld65=playerIndex;
     u32 offsetWorld65;
