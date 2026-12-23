@@ -3102,6 +3102,12 @@ void sub_080A8F90(void)
     table = base->previous;
     if (*(s32 *)((u8 *)table + offset) == *(s32 *)(objTable + 0x50)) return;
     icmp = PLAYER_SIZE * sub_080020F4();
+#ifdef REGION_JP
+    if (*(s32 *)((u8 *)px + icmp) <= *(s32 *)(hitObject111 + 0x14))
+        base[sub_080020F4()].direction = 1;
+    else
+        base[sub_080020F4()].direction = 5;
+#else
     if (*(s32 *)((u8 *)px + icmp) <= *(s32 *)(hitObject111 + 0x14)) {
         target = (s16 *)&base[sub_080020F4()].direction;
         direction = 1;
@@ -3110,6 +3116,7 @@ void sub_080A8F90(void)
         direction = 5;
     }
     *target = direction;
+#endif
     hitPlayers111[sub_080020F4()].power = 0x400;
     hitPlayers111[sub_080020F4()].lock = 8;
 }
