@@ -806,7 +806,11 @@ void sub_080226A4(void) {
                     fn=rec->cb[t22_gs->f36].fn;
                     if(sub_08056E90()!=0 && t22_gs->f40!=0x92BC) sub_080277E0(rec);
                     else result=fn(rec);
+#ifdef REGION_JP
+                    if(result!=0) sub_080570DC(0);
+#else
                     { register s32 test asm("r7")=result;  if(test!=0) sub_080570DC(0); }
+#endif
                 }
                 break;
             }
