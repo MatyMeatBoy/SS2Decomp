@@ -1818,9 +1818,13 @@ void sub_0806A88C(struct T070Args *arg) {
     s16 *cost;
     u32 costOffset;
     u8 *costBase;
-    register u32 shade JP_NOASM("r10");
+    register u32 shade asm(JP_ALT("r10", "r9"));
     u16 *cfg;
     u32 old;
+#ifdef REGION_JP
+    u16 **sprp;
+    s32 *posp;
+#endif
     local=sub_080020F4();
     player=arg->player; bit=arg->bit; level=(u16)arg->level; initialLevel=level;
     if(player<=3) p=&t070Players[player];
@@ -1847,12 +1851,16 @@ void sub_0806A88C(struct T070Args *arg) {
     t070Init(&sprite,RES_ID(0x5008C),8,-1,0);
     sprite.f1C=7; sprite.f1D=8;
     frame=0;phase=0;timeout=0xB4;
+#ifdef REGION_JP
+    sprp=&p->sprite;
+    posp=pos;
+#endif
     for (;;) {
         remaining=timeout; timeout=(u16)(remaining-1);
         if(!remaining || sub_0800BA6C()==0 || sub_08056E90()!=0) break;
         if(player==local && (sub_0801DF8C()!=0 || p->state==11 || p->state==12 || sub_0800D11C()!=0)) {sub_08015D98();goto finish;}
         if(player<=3) {
-            cfg=p->sprite;
+            cfg=JP_ALT(p->sprite,*sprp);
             if(t070Hit((cfg[0]>>4)<<8,(u32)(cfg[1]<<20)>>12,arg)!=0 && level==0) { p->flags&=0xFFFEFFEF; goto finish; }
         } else {
             if(t070Hit(enemy->x,enemy->y,arg)!=0 && level==0) goto finish;
@@ -1860,14 +1868,14 @@ void sub_0806A88C(struct T070Args *arg) {
             if(old>32) {enemy->counter++; counter=0;}
         }
         if(player==local) {
-            sub_08015D74(); pos[0]=p->x;pos[1]=p->y;size=0x200020;
-            t070Effect(pos,&size,t070Damage(arg,0));
+            sub_08015D74(); pos[0]=p->x;JP_ALT(pos,posp)[1]=p->y;size=0x200020;
+            t070Effect(JP_ALT(pos,posp),&size,t070Damage(arg,0));
         }
         old=counter++;
         if(old>32) {p->counter++;counter=0;}
-        cfg=p->sprite;
+        cfg=JP_ALT(p->sprite,*sprp);
         t070Coords(cfg[0]>>4,(u32)(cfg[1]<<20)>>20,&dx,&dy,0x30,0);
-        cfg=p->sprite;
+        cfg=JP_ALT(p->sprite,*sprp);
         shade=(u8)sub_0800BC44(cfg[0]>>4,(u32)(cfg[1]<<20)>>20,0);
         t070Animate(&sprite,20,&frame,&phase,1);
         if(sub_0800CC98()==0 && sub_0800CD8C()==0 && sub_0800CCCC()==0) {
