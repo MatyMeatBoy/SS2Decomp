@@ -3097,8 +3097,16 @@ struct T24Player25890 { u8 pad0[PLAYER_FIELD(0x14)]; u16 unk14; u8 pad16[PLAYER_
 struct T24Sprite25890 { u32 f0,f4,f8,fC; u8 pad10[12]; u8 payload[5]; u8 byte21,byte22,byte23; u8 pad24[16]; };
 struct T24State25890 { u16 unk0,pad2,unk4; u8 pad6[0x3A]; u32 unk40; u8 pad44[0x184]; u8 grid[20][5]; u8 pad22C[0x4F0]; u32 unk71C; };
 extern struct T24Player25890 t24_players25890[] asm("gUnk_03003CE0");
+#ifdef REGION_JP
+extern struct { u8 pre[PLAYER_FIELD(0x30)]; u32 flags; u8 pad[PLAYER_SIZE - PLAYER_FIELD(0x30) - 4]; } t24_playerFlags25890[] asm("gUnk_03003CE0");
+#else
 extern struct { u32 flags; u8 pad[PLAYER_SIZE - 4]; } t24_playerFlags25890[] asm("gUnk_03003D10");
+#endif
+#ifdef REGION_JP
+extern struct { u8 pre[PLAYER_FIELD(0x148)]; struct T24Net25890 *net; u8 pad[PLAYER_SIZE - PLAYER_FIELD(0x148) - 4]; } t24_playerNets25890[] asm("gUnk_03003CE0");
+#else
 extern struct { struct T24Net25890 *net; u8 pad[PLAYER_SIZE - 4]; } t24_playerNets25890[] asm("gUnk_03003E28");
+#endif
 extern struct T24State25890 *t24_state25890 asm("gUnk_03005CF4");
 extern struct { u8 pad[0x8C]; u16 curLevel; } t24_scene25890 asm("gUnk_03003170");
 extern u16 t24_keys25890 asm("gUnk_03001324");
@@ -3257,7 +3265,7 @@ void t24_gate25890(u16 *arg0) {
 
                         player->flags = flags | 0x800000;
                         s = text + TEXT_HEADER;
-                        sub_0801A3D0(s, (u16)(0xF - (t24_width25890(s) >> 1)), 0x12);
+                        sub_0801A3D0(s, (u16)(0xF - (t24_width25890(s) >> JP_VAL(1, 0))), 0x12);
                         if (player->unk14 & 1) {
                             player->flags = (player->flags | 0x403) & 0xFF7FFFFF;
                             sub_08067D74();
