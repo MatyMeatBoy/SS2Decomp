@@ -7655,6 +7655,187 @@ extern void effect07656C(s32,u32) asm("sub_08074DE8");
  * players for sprite byte+4 bit5 clear, same team as owner, nonzero level, and
  * abs((s16)coordinateDelta>>3)<=12 on each axis; stores candidate IDs in4-byte array (Sqrt distances are also
  * stored but not used to sort). */
+#ifdef REGION_JP
+void sub_0807356C(struct Arg07356C *arg0)
+{
+  u8 ids[4];
+  unsigned long long new_var;
+  u16 dist[6];
+  struct Ply07356C *p;
+  struct Ply07356C *player;
+
+
+
+
+    register struct Pos07356C *pos asm("r2");
+  s32 self;
+  u32 owner;
+  u32 level;
+  u32 x;
+  u16 count;
+  u32 bit;
+  u32 y;
+  u16 lv;
+  u16 i;
+  u16 dx;
+  u16 dy;
+  s32 ax;
+  s32 ay;
+  u8 found;
+  self = sub_080020F4();
+  owner = arg0->owner;
+  bit = arg0->bit;
+  level = (lv = arg0->level);
+  if (owner <= 3)
+  {
+    player = &players07656C[owner];
+  }
+  if (self == owner)
+  {
+    struct Ply07356C *me = &players07656C[sub_080020F4()];
+    u16 cost = sub_0806898C(arg0->fC, arg0->level) - 1;
+    me->mp -= cost;
+    if (((s16) me->mp) < 0)
+    {
+      me->mp = 0;
+    }
+  }
+  x = player->pos->x >> 4;
+  y = ((u32) (player->pos->y << 20)) >> 20;
+  count = 0;
+  for (i = 0; i < sub_08002164(); i++)
+  {
+    p = &players07656C[i];
+    pos = p->pos;
+    new_var = pos->f4;
+    if ((((s32) (new_var << 26)) >= 0) && ((owner > 3) || (p->team == player->team)))
+    {
+      dx = (pos->x >> 4) - x;
+      dy = (((u32) (pos->y << 20)) >> 20) - y;
+      if (level != 0)
+      {
+        ax = ((s16) dx) >> 3;
+        if (ax < 0)
+        {
+          ax = -ax;
+        }
+        if (ax <= 12)
+        {
+          ay = ((s16) dy) >> 3;
+          if (ay < 0)
+          {
+            ay = -ay;
+          }
+          if (ay <= 12)
+          {
+            dist[count] = Sqrt((((s16) dx) * ((s16) dx)) + (((s16) dy) * ((s16) dy)));
+            ids[count++] = i;
+          }
+        }
+      }
+    }
+  }
+
+  if ((((self == owner) || (owner > 3)) && (sub_0800CCCC() == 0)) && (sub_0800CD34() == 0))
+  {
+    sub_0805865C(0x16C);
+  }
+  if (self == owner)
+  {
+    found = 0;
+    effect07656C(self, arg0->fC);
+    {
+      struct Buff07356C *b;
+      b = player->buffs;
+      for (i = 0; i <= 7; i++, b++)
+      {
+        if ((((b->timer > 0) && (b->owner <= 3)) && (players07656C[b->owner].state == 7)) && (b->type == 5))
+        {
+          if (b->level < lv)
+          {
+            b->timer = ((lv * 10) + 40) * 60;
+            b->level = lv;
+          }
+          found = 1;
+          break;
+        }
+      }
+
+      if (!found)
+      {
+        b = player->buffs;
+        for (i = 0; i <= 7; i++, b++)
+        {
+          if (b->timer == (-1))
+          {
+            b->owner = owner;
+            b->timer = ((lv * 10) + 40) * 60;
+            b->type = 5;
+            b->level = lv;
+            break;
+          }
+        }
+
+      }
+    }
+    player->f24 = 0;
+    player->f26 = 0;
+  }
+  else
+  {
+    i = 0;
+    while ((i < count) && (level != 0))
+    {
+      effect07656C(ids[i], arg0->fC);
+      if (ids[i] == self)
+      {
+        {
+          struct Ply07356C *q = &players07656C[self];
+          found = 0;
+          {
+            struct Buff07356C *b;
+            b = q->buffs;
+            for (i = 0; i <= 7; i++, b++)
+            {
+              if ((((b->timer > 0) && (b->owner <= 3)) && (players07656C[b->owner].state == 7)) && (b->type == 5))
+              {
+                if (b->level < lv)
+                {
+                  b->timer = ((lv * 10) + 40) * 60;
+                  b->level = lv;
+                }
+                found = 1;
+                break;
+              }
+            }
+
+            if (!found)
+            {
+              b = q->buffs;
+              for (i = 0; i <= 7; i++, b++)
+              {
+                if (b->timer == (-1))
+                {
+                  b->owner = owner;
+                  b->timer = ((lv * 10) - -40) * 60;
+                  b->type = 5;
+                  b->level = lv;
+                  break;
+                }
+              }
+
+            }
+          }
+        }
+        break;
+      }
+      i++;
+    }
+
+  }
+  flags07656C[owner] = flags07656C[owner] & (~(1 << bit));
+}
+#else
 void sub_0807356C(struct Arg07356C *arg0)
 {
     u8 ids[4];
@@ -7776,7 +7957,7 @@ void sub_0807356C(struct Arg07356C *arg0)
                 for (i = 0; i <= 7; i++, b++) {
                     if (b->timer == -1) {
                         b->owner = owner;
-                        b->timer = (lv * 10 + 40) * 60;
+                        b->timer = (lv * 10 JP_ALT(+, - -)40) * 60;
                         b->type = 5;
                         b->level = lv;
                         break;
@@ -7790,8 +7971,9 @@ void sub_0807356C(struct Arg07356C *arg0)
             i++;
         }
     }
-    flags07656C[owner] &= ~(1 << bit);
+    JP_ALT(flags07656C[owner] &= ~(1 << bit);, flags07656C[owner] = flags07656C[owner] & ~(1 << bit);)
 }
+#endif
 extern u8 players07686C[] asm("gUnk_03003CE0");
 extern u8 *args07686C[] asm("gUnk_03006380");
 extern u8 *tasks07686C[] asm("gUnk_030063B0");

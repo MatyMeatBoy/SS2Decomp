@@ -2390,6 +2390,9 @@ void sub_0809C4E8(u16 JP_ALT(which, whichArg))
     struct XYC4E8 t;
     u16 dx, dy;
     u16 d;
+#ifdef REGION_JP
+    s32 *yBaseJP;
+#endif
 
     initC1B4(&spr, 0x50005, 0, -1, 1);
     spr.f1C[0] = palC1B4;
@@ -2529,6 +2532,9 @@ void sub_0809C4E8(u16 JP_ALT(which, whichArg))
             target_ready:;
             }
         }
+#ifdef REGION_JP
+        yBaseJP = (s32 *)playersYC4E8;
+#endif
         if (delay != 0) {
             delay--;
             pos.x = objC4E8->x;
@@ -2560,7 +2566,7 @@ void sub_0809C4E8(u16 JP_ALT(which, whichArg))
             register s32 *playerYBase asm("r3");
             playerOffset *= PLAYER_SIZE;
             
-            playerYBase = (s32 *)playersYC4E8;
+            playerYBase = JP_ALT((s32 *)playersYC4E8, yBaseJP);
             
             dy = effectY - (*(s32 *)(playerOffset + (u32)playerYBase) >> 8);
         }
