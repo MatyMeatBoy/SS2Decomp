@@ -4382,14 +4382,20 @@ void sub_0806E7D4(struct ArgE7D4 *arg)
         {
             if (arg->target <= 3) {
                 for (i = 0; i < count; i++) {
-                    q = &pE7D4[hits[i]];
+#ifdef REGION_JP
+                    register u8 *hitp asm("sl") = &hits[i];
+#define hits_i (*hitp)
+#else
+#define hits_i hits[i]
+#endif
+                    q = &pE7D4[hits_i];
                     coordsE7D4(q->sprite[0] >> 4, (u32)(q->sprite[1] << 20) >> 20, &dx, &dy, 0x30, 0);
                     shade = sub_0800BC44(q->sprite[0] >> 4, (u32)(q->sprite[1] << 20) >> 20, 0);
                     if (delay[i] == 0) {
                         if (animE7D4(&spr, (u16)(level + 7), &frame[i], &timer[i], 0)) {
                             done++;
                             delay[i] = 0xF0;
-                            if (local == hits[i]) {
+                            if (local == hits_i) {
                                 arg->target = q->id;
                                 sendE7D4(arg);
                                 if (sub_0800CCCC() == 0 && sub_0800CD34() == 0)
@@ -4406,6 +4412,7 @@ void sub_0806E7D4(struct ArgE7D4 *arg)
                     } else if (delay[i] != 0xF0) {
                         delay[i]--;
                     }
+#undef hits_i
                 }
             } else {
                 for (i = 0; i < count; i++) {
