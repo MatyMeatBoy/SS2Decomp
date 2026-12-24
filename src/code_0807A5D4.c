@@ -12326,49 +12326,51 @@ void sub_08087A5C(u32 msg, u32 arg1)
     u8 *base;
     u8 *name;
     u8 *name0;
-    u16 *d;
     u32 c;
 
     s = (u16 *)((u8 *)sub_08007290(msg | 0x140000) + TEXT_HEADER);
     row = 0;
     col = 0;
     if (*s != TEXT_CTRL(0xFD)) {
+        register u32 ff asm("ip") = 0xFFFF;
         base = (u8 *)gUnk_03003CE0;
-        asm("" : "+r"(base));
         name0 = base + 2;
+        asm("" : "+r"(base));
         do {
+            u32 code;
             c = *s;
-            if (c == 0xFFFF) {
+            code = c; asm("" : "+r"(code));
+            if (code == ff) {
                 lines[row][col] = TEXT_CTRL(0xFD);
                 row++;
                 col = 0;
-            } else if (c == TEXT_CTRL(0xFE)) {
+            } else if (code == TEXT_CTRL(0xFE)) {
                 lines[row][col] = TEXT_CTRL(0xFD);
                 row++;
                 col = 0;
                 s += 2;
-            } else if (c == TEXT_CTRL(0xF6)) {
-                d = (u16 *)((u8 *)lines + (col * 2 + row * sizeof(lines[0])));
+            } else if (code == TEXT_CTRL(0xF6)) {
+                u16 *d = (u16 *)((u8 *)lines + (col * 2 + row * sizeof(lines[0])));
                 if ((*d = *(u16 *)(col * 2 + (u32)name0)) != 0) {
                     col++;
                     s--;
                 }
-            } else if (c == TEXT_CTRL(0xF4)) {
-                d = (u16 *)((u8 *)lines + (col * 2 + row * sizeof(lines[0])));
+            } else if (code == TEXT_CTRL(0xF4)) {
+                u16 *d = (u16 *)((u8 *)lines + (col * 2 + row * sizeof(lines[0])));
                 name = base + PLAYER_SIZE + 2;
                 if ((*d = *(u16 *)(col * 2 + (u32)name)) != 0) {
                     col++;
                     s--;
                 }
-            } else if (c == TEXT_CTRL(0xF3)) {
-                d = (u16 *)((u8 *)lines + (col * 2 + row * sizeof(lines[0])));
+            } else if (code == TEXT_CTRL(0xF3)) {
+                u16 *d = (u16 *)((u8 *)lines + (col * 2 + row * sizeof(lines[0])));
                 name = base + 2 * PLAYER_SIZE + 2;
                 if ((*d = *(u16 *)(col * 2 + (u32)name)) != 0) {
                     col++;
                     s--;
                 }
-            } else if (c == TEXT_CTRL(0xF2)) {
-                d = (u16 *)((u8 *)lines + (col * 2 + row * sizeof(lines[0])));
+            } else if (code == TEXT_CTRL(0xF2)) {
+                u16 *d = (u16 *)((u8 *)lines + (col * 2 + row * sizeof(lines[0])));
                 name = base + 3 * PLAYER_SIZE + 2;
                 if ((*d = *(u16 *)(col * 2 + (u32)name)) != 0) {
                     col++;
