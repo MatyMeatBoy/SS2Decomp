@@ -3036,12 +3036,16 @@ block_20:
         var_r9 = var_r1_2;
         break;
     }
+#ifdef REGION_JP
+    goto scripts_test;
+#else
 scripts_test:
     {
         register s16 *script asm("r2") = var_r9;
         asm("" : "+r"(script));
         if (*script == 0) goto block_67;
     }
+#endif
 loop_23:
     sub_08057170();
     (*(u16 *)(gStateB978 + 0xA)) = 0U;
@@ -3111,7 +3115,7 @@ category_done_29: ;
             var_r6 = 0;
             goto block_44;
         }
-        if (gUnk_03003CE0[sub_080020F4()].state == 0xB) {
+        if (JP_ALT(gUnk_03003CE0[sub_080020F4()].state, ({ s32 k = sub_080020F4(); ((struct Player *)(k * PLAYER_SIZE + (u8 *)gUnk_03003CE0))->state; })) == 0xB) {
             goto finish;
         } else {
             goto scriptwait;
@@ -3122,14 +3126,14 @@ scriptwait:
     {
 block_44:
         {
-            register s32 initial asm("r0") = 3600;
+            register s32 initial asm(JP_ALT("r0", "r1")) = 3600;
             asm("" : "+r"(initial));
             divisor = initial;
         }
         
         goto second_body;
 loop_48:
-        if (gUnk_03003CE0[sub_080020F4()].state == 0xB) goto finish;
+        if (JP_ALT(gUnk_03003CE0[sub_080020F4()].state, ({ s32 k = sub_080020F4(); register u8 *bp asm("r2"); register s32 kk asm("r1") = k * PLAYER_SIZE; bp = (u8 *)gUnk_03003CE0; kk += (s32)bp; ((struct Player *)kk)->state; })) == 0xB) goto finish;
         if ((*(u16 *)(gStateB978 + 0xA)) != 1) goto block_64;
 second_body:
         temp_r4_2 = 0xFF & (*(u16 *)(gStateB978 + 0x36));
@@ -3171,7 +3175,7 @@ category_done_53: ;
         if ((*(u16 *)(gStateB978 + 0x5A)) != 0) {
             var_r6 -= 1;
             {
-                register u32 elapsed asm("r1") = sp38;
+                register u32 elapsed asm(JP_ALT("r1", "r0")) = sp38;
                 elapsed += 1;
                 
                 sp38 = elapsed;
@@ -3189,11 +3193,20 @@ block_64:
                     
                     var_r9 = (s16 *)((u8 *)var_r9 + step);
                 }
+#ifdef REGION_JP
+scripts_test:
+                {
+                    register s16 *script asm("r2") = var_r9;
+                    asm("" : "+r"(script));
+                    if (*script != 0) goto loop_23;
+                }
+#else
                 {
                     register s16 *script asm("r1") = var_r9;
                     
                     if (*script != 0) goto loop_23;
                 }
+#endif
 block_67:
                 if ((s32) var_r6 > 0) {
                     sub_0805A4BC(&gUnk_0850CAA8);
