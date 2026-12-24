@@ -3650,17 +3650,11 @@ void sub_0806D7EC(struct T072Args *arg) {
     s32 ay;
     s32 limit;
     u32 found;
-#ifdef REGION_JP
-    u32 found2;
-#endif
     s32 duration;
     s32 amount;
 
 #ifdef REGION_JP
 #define j i
-#endif
-#ifdef REGION_JP
-    found = 0;
 #endif
     local = sub_080020F4();
     player = arg->player;
@@ -3674,6 +3668,9 @@ void sub_0806D7EC(struct T072Args *arg) {
         q->resource -= cost;
         if (q->resource < 0) q->resource = 0;
     }
+#ifdef REGION_JP
+    found = 0;
+#endif
     while (p->wait <= 6) {
         if (p->state == 10) {
             t072Flags[player] &= ~(1 << bit);
@@ -3748,12 +3745,19 @@ JP_ALT(,localDone:)
         for (i = 0; i < count; i++) {
             if (list[i] == local) {
                 p = &t072Players[local];
+#ifdef REGION_JP
+                { register struct T072Player *pl asm("ip") = t072Players;
                 e2 = p->effects;
-                JP_ALT(found, found2) = 0;
-                ;
-                ;
+                i = 0;
+                asm("" : "+r"(pl)); /* JP keeps the player base in ip */
+                for (; i < 8; i++, e2++) {
+#else
+#define pl t072Players
+                e2 = p->effects;
+                found = 0;
                 for (i = 0; i < 8; i++, e2++) {
-                    if (e2->timer > 0 && e2->owner <= 3 && t072Players[e2->owner].mode == 4 && e2->kind == 5) {
+#endif
+                    if (e2->timer > 0 && e2->owner <= 3 && pl[e2->owner].mode == 4 && e2->kind == 5) {
                         if (e2->level <= level) {
                             e2->level = level;
                             e2->timer = (level * 10 + 40) * 60;
@@ -3763,7 +3767,12 @@ JP_ALT(,localDone:)
                         JP_ALT(break, goto remoteDone);
                     }
                 }
-                if (!JP_ALT(found, found2)) {
+#ifdef REGION_JP
+                }
+#else
+#undef pl
+#endif
+                if (!found) {
                     e2 = p->effects;
                     for (i = 0; i < 8; i++, e2++) {
                         if (e2->timer == -1) {
