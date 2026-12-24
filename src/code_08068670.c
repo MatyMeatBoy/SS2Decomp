@@ -3819,6 +3819,9 @@ void sub_0806DB1C(struct T072DBArgs *arg) {
     s32 duration, amount;
     u32 found2;
     u16 j;
+#ifdef REGION_JP
+    found2 = 0;
+#endif
     local = sub_080020F4();
     player = arg->player;
     bit = arg->bit;
@@ -3863,7 +3866,9 @@ void sub_0806DB1C(struct T072DBArgs *arg) {
     if ((local == player || player > 3) && sub_0800CCCC() == 0 && sub_0800CD34() == 0) sub_0805865C(0x167);
     if (local != player) goto other_;
     {
+#ifndef REGION_JP
         found2 = 0;
+#endif
         e = p->effects;
         i = 0;
         start = e;
@@ -3877,8 +3882,7 @@ void sub_0806DB1C(struct T072DBArgs *arg) {
                     e->timer = (level * 10 + 40) * 60;
                     e->strength = level * 20;
                 }
-                found2 = 1;
-                break;
+                JP_ALT(found2 = 1; break, goto clear);
             }
         }
         if (found2 != 0)
@@ -3915,7 +3919,9 @@ other_:
         for (i = 0; i < count && range != 0; i++) {
             if (list[i] == local) {
                 other = &t072DBPlayers[local];
+#ifndef REGION_JP
                 found2 = 0;
+#endif
                 e = other->effects;
 
 
@@ -3927,8 +3933,7 @@ other_:
                             e->level = level;
                             e->strength = level * 20;
                         }
-                        found2 = 1;
-                        break;
+                        JP_ALT(found2 = 1; break, goto finish);
                     }
                 }
                 if (found2 == 0) {
