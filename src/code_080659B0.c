@@ -1032,7 +1032,7 @@ struct RxRec { u8 p0[4]; u8 kind:6; };
 struct RxBlk32 { u32 w[8]; };
 struct RxPlayer {
     u8 p0[2];
-    NameChar name[10];
+    NameChar name[NAME_LENGTH];
     u16 fC;
     u16 fE;
     u16 f10;
@@ -1217,7 +1217,7 @@ restart:
         switch (tag - 0x81) {
         case 0: /* profile: 10 bytes -> Player+2 */
 #if defined(REGION_USA) || defined(REGION_JP)
-            CpuSet(d, gRxPlayers[peer].name, 10);
+            CpuSet(d, gRxPlayers[peer].name, NAME_LENGTH);
 #else
             {
                 u8 *src = (u8 *)d;
