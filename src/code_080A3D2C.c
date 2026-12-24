@@ -1718,7 +1718,7 @@ void t109Run68B0(u16 arg0) {
     u8 wait;
     s32 delay;
     s16 x, y;
-    s32 i, zero;
+    s32 i, zero, done;
     s32 *task;
 
     resource = (u8 *)t109O68B0 + 0x204;
@@ -1731,6 +1731,7 @@ void t109Run68B0(u16 arg0) {
     frame = wait;
     sub_0805865C(0x1A4);
     delay = arg0 * 17;
+    do {
 loop68B0:
         if (delay > wait) {
             wait++;
@@ -1757,8 +1758,8 @@ loop68B0:
             t109P68B0[sub_080020F4()].state = 10;
             t109P68B0[sub_080020F4()].fB0 = 0xFFFE;
             i = sub_080020F4();
-            t109P68B0[i].f88 += t109Calc68B0(t109O68B0, &t109P68B0[sub_080020F4()]);
-            t109P68B0[sub_080020F4()].fE4[t109O68B0->id] = t109O68B0->serial;
+            { int amount = t109Calc68B0(t109O68B0, &t109P68B0[sub_080020F4()]); int sum = amount + t109P68B0[i].f88; t109P68B0[i].f88 = sum; }
+            { s32 k = sub_080020F4(); struct T109Obj68B0 *o = t109O68B0; register u32 id asm("r3"); u32 r = k * (PLAYER_SIZE / 4); asm("" : "+r"(r)); id = o->id; ((u32 *)t109P68B0[0].fE4)[r + id] = o->serial; }
 contactDone:
             if (sub_0800CCCC() == 0 && sub_0800CC98() == 0 && sub_0800CD8C() == 0) {
                 zero = sub_0800CD34();
@@ -1770,8 +1771,9 @@ contactDone:
                 }
             }
         }
+    } while (0);
         sub_080003F0();
-        if (sub_0800CED8() != 0 || sub_0800CB78() != 0 || (zero = sub_0800CD00()) != 0) {
+        if (sub_0800CED8() != 0 || sub_0800CB78() != 0 || (done = sub_0800CD00()) != 0) {
             task = (s32 *)sub_0800048C();
             task[2] = 0;
             return;
@@ -1781,7 +1783,7 @@ contactDone:
     sub_080003F0();
     t109O68B0->serial++;
     task = (s32 *)sub_0800048C();
-    task[2] = zero;
+    task[2] = done;
 }
 #else
 void t109Run68B0(u16 arg0) {
