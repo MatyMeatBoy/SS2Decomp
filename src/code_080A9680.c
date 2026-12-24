@@ -956,7 +956,7 @@ s32 sub_080AB054(struct O112A *arg0, s32 arg1, s32 arg2, u32 arg3) {
     if (players112A[sub_080020F4()].state == 14) goto done;
     if (players112A[sub_080020F4()].state == 11) goto done;
     if (players112A[sub_080020F4()].state == 12) goto done;
-    if (players112A[sub_080020F4()].unkE4[arg0->unk0] == arg0->unk50) goto done;
+    { s32 k = sub_080020F4(); register u32 id asm("r2"); u32 r = k * (PLAYER_SIZE / 4); asm("" : "+r"(r)); id = arg0->unk0; if (((u32 *)players112A[0].unkE4)[r + id] == arg0->unk50) goto done; }
     players112A[sub_080020F4()].state = 10;
     players112A[sub_080020F4()].unkB0 = 0xFFFE;
     i = sub_080020F4();
