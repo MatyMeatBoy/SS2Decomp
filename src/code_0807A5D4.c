@@ -4548,7 +4548,7 @@ extern u16 text85U[][0x20] asm("gUnk_03000128");
 extern u16 localU_E378(s32, s32, u8) asm("sub_0801E378");
 extern u16 localU_E3D8(s32, s32, u8) asm("sub_0801E3D8");
 
-#define CENTER815F4(T, Y) sub_0801A3D0((u8 *)(T), (u16) (0xF - ((u32) sub_0801A638((u8 *)(T)) >> 1)), Y)
+#define CENTER815F4(T, Y) sub_0801A3D0((u8 *)(T), (u16) (0xF - ((u32) sub_0801A638((u8 *)(T)) >> JP_VAL(1, 0))), Y)
 /* USA: one language, 16-bit text, and the number tokens expand through the 0x080813D8 helper. */
 void sub_080815F4(void *arg0) {
     struct Icon815F4 {
@@ -4556,6 +4556,10 @@ void sub_080815F4(void *arg0) {
         u8 data[16];
         s16 field2C, field2E, field30, field32;
     } icons[10];
+#ifdef REGION_JP
+    u16 lines815[2][20];
+#define text85U lines815
+#endif
     u8 *arg;
     s32 weapon, armor, helmet, shield;
     struct DetailEntry815F4 *detail;
@@ -4643,8 +4647,8 @@ void sub_080815F4(void *arg0) {
         mask = 0xFF;
         detail = NULL;
         res = (u16 *)sub_08007290(*(u16 *)(item + 0x182) | 0x140000);
-        p = res + 2;
-        CENTER815F4(p, 7);
+        JP_ALT(p = res + 2;,)
+        CENTER815F4(JP_ALT(p, res + 2), 7);
         break;
     case 4:
         shield = sub_08007290(*(u16 *)(arg + 2) | 0xE0000);
@@ -4682,8 +4686,8 @@ void sub_080815F4(void *arg0) {
         }
         text85U[x][n] = 0xFFFD;
         CENTER815F4(text85U, 9);
-        q = text85U[1];
-        CENTER815F4(q, 11);
+        JP_ALT(q = text85U[1];,)
+        CENTER815F4(JP_ALT(q, text85U[1]), 11);
         break;
     case 9:
         mask = 0;
@@ -4710,8 +4714,8 @@ void sub_080815F4(void *arg0) {
         }
         text85U[x][n] = 0xFFFD;
         CENTER815F4(text85U, 9);
-        q = text85U[1];
-        CENTER815F4(q, 11);
+        JP_ALT(q = text85U[1];,)
+        CENTER815F4(JP_ALT(q, text85U[1]), 11);
         break;
     default:
         return;
@@ -4724,20 +4728,22 @@ void sub_080815F4(void *arg0) {
         }
         switch (*(u16 *)(weapon + 0x174)) {
         default:
-            bonus = (u16)sub_0801B58C(weapon, (s32)gUnk_030034E0 + 0x3C, *(u16 *)(weapon + 0x176), sub_0801DE60());
+            bonus = (u16)sub_0801B58C(weapon, (s32)gUnk_030034E0 + JP_VAL(0x3C, 0x38), *(u16 *)(weapon + 0x176), sub_0801DE60());
             bonus = (u16)(bonus - *(u16 *)(weapon + 0x176));
             if (0x8000 & bonus)
                 bonus = 0;
             break;
         case 9:
-            bonus = (u16)sub_0801B58C(weapon, (s32)gUnk_030034E0 + 0x3C, *(u16 *)(weapon + 0x176), sub_0801DE60());
+            bonus = (u16)sub_0801B58C(weapon, (s32)gUnk_030034E0 + JP_VAL(0x3C, 0x38), *(u16 *)(weapon + 0x176), sub_0801DE60());
             bonus = (u16)(bonus - *(u16 *)(weapon + 0x176));
         res = (u16 *)sub_08007290(0x140328);
         p = expand815F4(res, *(u16 *)(weapon + 0x176) + *(u8 *)(arg + 6), text85U[0]);
-                    *p = 0x51;
+                    *p = JP_VAL(0x51, 0xFF);
                     if (bonus != 0) {
+                        *++p = JP_VAL(0x51, 0xFF);
+#ifndef REGION_JP
                         *++p = 0x51;
-                        *++p = 0x51;
+#endif
                     }
         if (*(u16 *)(weapon + 0x184) == 7) {
             res = (u16 *)sub_08007290((*(u8 *)(weapon + 0x17F) * 2 + 0x33A) | 0x140000);
@@ -4746,7 +4752,7 @@ void sub_080815F4(void *arg0) {
             res = (u16 *)sub_08007290((*(u8 *)(weapon + 0x17F) * 2 + 0x339) | 0x140000);
             expand815F4(res, *(u16 *)(weapon + 0x184), p + 1);
         }
-                    sub_0801A3D0((u8 *)text85U, (u16) (0xF - ((u32) sub_0801A638((u8 *)text85U) >> 1)), 5U);
+                    sub_0801A3D0((u8 *)text85U, (u16) (0xF - ((u32) sub_0801A638((u8 *)text85U) >> JP_VAL(1, 0))), 5U);
                     if (bonus != 0) {
                         x = (u8 *)p - (u8 *)text85U;
                         if (((bonus / 100U) << 0x10) == 0) {
@@ -4764,9 +4770,9 @@ void sub_080815F4(void *arg0) {
                             s32 w;
                             v = sub_0801A638((u8 *)text85U);
                             w = x + 0xF;
-                            sub_0805FB7C(w - ((u32) v >> 1), 6, bonus, 2);
+                            sub_0805FB7C(w - ((u32) v >> JP_VAL(1, 0)), 6, bonus, 2);
                             res = (u16 *)sub_080653CC();
-                            sub_08065230(res, ((w - ((u32) sub_0801A638((u8 *)text85U) >> 1)) - n) * 8, 0x38, 0x1AU, 0);
+                            sub_08065230(res, ((w - ((u32) sub_0801A638((u8 *)text85U) >> JP_VAL(1, 0))) - n) * 8, 0x38, 0x1AU, 0);
                         }
                     }
             goto icons;
@@ -4789,16 +4795,18 @@ void sub_080815F4(void *arg0) {
         }
         text85U[x][n] = 0xFFFD;
         CENTER815F4(text85U, 7);
-        q = text85U[1];
-        CENTER815F4(q, 9);
+        JP_ALT(q = text85U[1];,)
+        CENTER815F4(JP_ALT(q, text85U[1]), 9);
             goto icons;
         }
         res = (u16 *)sub_08007290(0x140328);
         p = expand815F4(res, *(u16 *)(weapon + 0x176) + *(u8 *)(arg + 6), text85U[0]);
-                    *p = 0x51;
+                    *p = JP_VAL(0x51, 0xFF);
                     if (bonus != 0) {
+                        *++p = JP_VAL(0x51, 0xFF);
+#ifndef REGION_JP
                         *++p = 0x51;
-                        *++p = 0x51;
+#endif
                     }
         if (*(u16 *)(weapon + 0x184) == 7) {
             res = (u16 *)sub_08007290((*(u16 *)(weapon + 0x174) * 2 + 0x32A) | 0x140000);
@@ -4807,9 +4815,9 @@ void sub_080815F4(void *arg0) {
             res = (u16 *)sub_08007290((*(u16 *)(weapon + 0x174) * 2 + 0x329) | 0x140000);
             expand815F4(res, *(u16 *)(weapon + 0x184), p + 1);
         }
-                    sub_0801A3D0((u8 *)text85U, (u16) (0xF - ((u32) sub_0801A638((u8 *)text85U) >> 1)), 5U);
+                    sub_0801A3D0((u8 *)text85U, (u16) (0xF - ((u32) sub_0801A638((u8 *)text85U) >> JP_VAL(1, 0))), 5U);
                     if (bonus != 0) {
-                        x = p - text85U[0];
+                        x = (u8 *)p - (u8 *)text85U;
                         if (((bonus / 100U) << 0x10) == 0) {
                             if (((bonus / 10U) << 0x10) == 0) {
                                 x -= 1;
@@ -4825,9 +4833,9 @@ void sub_080815F4(void *arg0) {
                             s32 w;
                             v = sub_0801A638((u8 *)text85U);
                             w = x + 0xF;
-                            sub_0805FB7C(w - ((u32) v >> 1), 6, bonus, 2);
+                            sub_0805FB7C(w - ((u32) v >> JP_VAL(1, 0)), 6, bonus, 2);
                             res = (u16 *)sub_080653CC();
-                            sub_08065230(res, ((w - ((u32) sub_0801A638((u8 *)text85U) >> 1)) - n) * 8, 0x38, 0x1AU, 0);
+                            sub_08065230(res, ((w - ((u32) sub_0801A638((u8 *)text85U) >> JP_VAL(1, 0))) - n) * 8, 0x38, 0x1AU, 0);
                         }
                     }
         break;
@@ -4836,20 +4844,22 @@ void sub_080815F4(void *arg0) {
             mask = 0;
             break;
         }
-        bonus = localU_E378((s32)gUnk_030034E0 + 0x3C, *(s32 *)(armor + 0x174), sub_0801DE60());
+        bonus = localU_E378((s32)gUnk_030034E0 + JP_VAL(0x3C, 0x38), *(s32 *)(armor + 0x174), sub_0801DE60());
         bonus = (u16)(bonus - *(s32 *)(armor + 0x174));
         res = (u16 *)sub_08007290(0x140329);
         p = expand815F4(res, *(s32 *)(armor + 0x174) + *(u8 *)(arg + 6), text85U[0]);
-                    *p = 0x51;
+                    *p = JP_VAL(0x51, 0xFF);
                     if (bonus != 0) {
+                        *++p = JP_VAL(0x51, 0xFF);
+#ifndef REGION_JP
                         *++p = 0x51;
-                        *++p = 0x51;
+#endif
                     }
         res = (u16 *)sub_08007290(0x14032A);
         expand815F4(res, *(u16 *)(armor + 0x17C), p + 1);
-                    sub_0801A3D0((u8 *)text85U, (u16) (0xF - ((u32) sub_0801A638((u8 *)text85U) >> 1)), 5U);
+                    sub_0801A3D0((u8 *)text85U, (u16) (0xF - ((u32) sub_0801A638((u8 *)text85U) >> JP_VAL(1, 0))), 5U);
                     if (bonus != 0) {
-                        x = p - text85U[0];
+                        x = (u8 *)p - (u8 *)text85U;
                         if (((bonus / 100U) << 0x10) == 0) {
                             if (((bonus / 10U) << 0x10) == 0) {
                                 x -= 1;
@@ -4865,9 +4875,9 @@ void sub_080815F4(void *arg0) {
                             s32 w;
                             v = sub_0801A638((u8 *)text85U);
                             w = x + 0xF;
-                            sub_0805FB7C(w - ((u32) v >> 1), 6, bonus, 2);
+                            sub_0805FB7C(w - ((u32) v >> JP_VAL(1, 0)), 6, bonus, 2);
                             res = (u16 *)sub_080653CC();
-                            sub_08065230(res, ((w - ((u32) sub_0801A638((u8 *)text85U) >> 1)) - n) * 8, 0x38, 0x1AU, 0);
+                            sub_08065230(res, ((w - ((u32) sub_0801A638((u8 *)text85U) >> JP_VAL(1, 0))) - n) * 8, 0x38, 0x1AU, 0);
                         }
                     }
         break;
@@ -4876,20 +4886,22 @@ void sub_080815F4(void *arg0) {
             mask = 0;
             break;
         }
-        bonus = localU_E378((s32)gUnk_030034E0 + 0x3C, *(s32 *)(helmet + 0x174), sub_0801DE60());
+        bonus = localU_E378((s32)gUnk_030034E0 + JP_VAL(0x3C, 0x38), *(s32 *)(helmet + 0x174), sub_0801DE60());
         bonus = (u16)(bonus - *(s32 *)(helmet + 0x174));
         res = (u16 *)sub_08007290(0x140329);
         p = expand815F4(res, *(s32 *)(helmet + 0x174) + *(u8 *)(arg + 6), text85U[0]);
-                    *p = 0x51;
+                    *p = JP_VAL(0x51, 0xFF);
                     if (bonus != 0) {
+                        *++p = JP_VAL(0x51, 0xFF);
+#ifndef REGION_JP
                         *++p = 0x51;
-                        *++p = 0x51;
+#endif
                     }
         res = (u16 *)sub_08007290(0x14032A);
         expand815F4(res, *(u16 *)(helmet + 0x17C), p + 1);
-                    sub_0801A3D0((u8 *)text85U, (u16) (0xF - ((u32) sub_0801A638((u8 *)text85U) >> 1)), 5U);
+                    sub_0801A3D0((u8 *)text85U, (u16) (0xF - ((u32) sub_0801A638((u8 *)text85U) >> JP_VAL(1, 0))), 5U);
                     if (bonus != 0) {
-                        x = p - text85U[0];
+                        x = (u8 *)p - (u8 *)text85U;
                         if (((bonus / 100U) << 0x10) == 0) {
                             if (((bonus / 10U) << 0x10) == 0) {
                                 x -= 1;
@@ -4905,9 +4917,9 @@ void sub_080815F4(void *arg0) {
                             s32 w;
                             v = sub_0801A638((u8 *)text85U);
                             w = x + 0xF;
-                            sub_0805FB7C(w - ((u32) v >> 1), 6, bonus, 2);
+                            sub_0805FB7C(w - ((u32) v >> JP_VAL(1, 0)), 6, bonus, 2);
                             res = (u16 *)sub_080653CC();
-                            sub_08065230(res, ((w - ((u32) sub_0801A638((u8 *)text85U) >> 1)) - n) * 8, 0x38, 0x1AU, 0);
+                            sub_08065230(res, ((w - ((u32) sub_0801A638((u8 *)text85U) >> JP_VAL(1, 0))) - n) * 8, 0x38, 0x1AU, 0);
                         }
                     }
         break;
@@ -4917,23 +4929,25 @@ void sub_080815F4(void *arg0) {
             break;
         }
         if (*(s32 *)(shield + 0x17C) != 0) {
-            bonus = localU_E3D8((s32)gUnk_030034E0 + 0x3C, *(s32 *)(shield + 0x174), sub_0801DE60());
+            bonus = localU_E3D8((s32)gUnk_030034E0 + JP_VAL(0x3C, 0x38), *(s32 *)(shield + 0x174), sub_0801DE60());
         } else {
-            bonus = localU_E378((s32)gUnk_030034E0 + 0x3C, *(s32 *)(shield + 0x174), sub_0801DE60());
+            bonus = localU_E378((s32)gUnk_030034E0 + JP_VAL(0x3C, 0x38), *(s32 *)(shield + 0x174), sub_0801DE60());
         }
         bonus = (u16)(bonus - *(s32 *)(shield + 0x174));
         res = (u16 *)sub_08007290(0x140329);
         p = expand815F4(res, *(s32 *)(shield + 0x174) + *(u8 *)(arg + 6), text85U[0]);
-                    *p = 0x51;
+                    *p = JP_VAL(0x51, 0xFF);
                     if (bonus != 0) {
+                        *++p = JP_VAL(0x51, 0xFF);
+#ifndef REGION_JP
                         *++p = 0x51;
-                        *++p = 0x51;
+#endif
                     }
         res = (u16 *)sub_08007290(0x14032A);
         expand815F4(res, *(u16 *)(shield + 0x180), p + 1);
-                    sub_0801A3D0((u8 *)text85U, (u16) (0xF - ((u32) sub_0801A638((u8 *)text85U) >> 1)), 5U);
+                    sub_0801A3D0((u8 *)text85U, (u16) (0xF - ((u32) sub_0801A638((u8 *)text85U) >> JP_VAL(1, 0))), 5U);
                     if (bonus != 0) {
-                        x = p - text85U[0];
+                        x = (u8 *)p - (u8 *)text85U;
                         if (((bonus / 100U) << 0x10) == 0) {
                             if (((bonus / 10U) << 0x10) == 0) {
                                 x -= 1;
@@ -4949,9 +4963,9 @@ void sub_080815F4(void *arg0) {
                             s32 w;
                             v = sub_0801A638((u8 *)text85U);
                             w = x + 0xF;
-                            sub_0805FB7C(w - ((u32) v >> 1), 6, bonus, 2);
+                            sub_0805FB7C(w - ((u32) v >> JP_VAL(1, 0)), 6, bonus, 2);
                             res = (u16 *)sub_080653CC();
-                            sub_08065230(res, ((w - ((u32) sub_0801A638((u8 *)text85U) >> 1)) - n) * 8, 0x38, 0x1AU, 0);
+                            sub_08065230(res, ((w - ((u32) sub_0801A638((u8 *)text85U) >> JP_VAL(1, 0))) - n) * 8, 0x38, 0x1AU, 0);
                         }
                     }
         break;
@@ -5027,12 +5041,15 @@ icons:
             }
         } else {
             res = (u16 *)sub_08007290(0x140365);
-            p = res + 2;
-            CENTER815F4(p, 9);
+            JP_ALT(p = res + 2;,)
+            CENTER815F4(JP_ALT(p, res + 2), 9);
         }
         break;
     }
 }
+#ifdef REGION_JP
+#undef text85U
+#endif
 #else
 /* Expanded twelve times: each block-local v_ gets its own frame slot (0x20C..0x238 in code order).
    res85 is one function-scope pointer shared by every resource lookup, so global-alloc keeps
