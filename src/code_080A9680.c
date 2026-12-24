@@ -917,6 +917,7 @@ extern s32 hit112A(void *,void *) asm("sub_0801ED8C");
 #ifdef REGION_JP
 #define X112A(k) (players112A[k].unk8C)
 s32 sub_080AB054(struct O112A *arg0, s32 arg1, s32 arg2, u32 arg3) {
+    int sum;
     volatile s32 result;
     s32 ay;
     register s32 ax asm("r5");
@@ -960,9 +961,10 @@ s32 sub_080AB054(struct O112A *arg0, s32 arg1, s32 arg2, u32 arg3) {
     players112A[sub_080020F4()].unkB0 = 0xFFFE;
     i = sub_080020F4();
     amount = hit112A(arg0, &players112A[sub_080020F4()]);
-    players112A[i].unk88 = amount + players112A[i].unk88;
+    sum = amount + players112A[i].unk88;
+    players112A[i].unk88 = sum;
     players112A[sub_080020F4()].unkE4[arg0->unk0] = arg0->unk50++;
-    result = 1;
+    { register u32 one asm("r1") = 1; result = one; }
     dx = (u32)((X112A(sub_080020F4()) - arg0->unk14) << 8) >> 16;
     y = (s32)((players112A[sub_080020F4()].unk90 - arg0->unk18) << 8) >> 16;
     {
