@@ -6,3 +6,4 @@ sub_08058334 0x0802A01C  # HandleOverlapCallbackAndExit, linked next to its scen
 sub_080663A4 0x08068508  # EnqueueLinkEntityPosition
 sub_08067BF8 0x08068234  # 16-byte wrapper with twins nearby
 sub_080683CC 0x08068A68  # 16-byte wrapper with twins nearby
+sub_080AB054 0x080AC09C  # offset knockback; position search misses it

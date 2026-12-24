@@ -938,8 +938,10 @@ s32 sub_080AB054(struct O112A *arg0, s32 arg1, s32 arg2, u32 arg3) {
         register s32 delta asm("r4");
         unsigned long long t64;
         s32 k = sub_080020F4();
+        register u32 z asm("r1");
         delta = ax + (arg0->unk14 >> 8);
-        dx = (t64 = delta - (X112A(k) >> 8));
+        asm("" : "=r"(z));
+        dx = (t64 = delta - (players112A[({ asm("" :: "r"(z)); k; })].unk8C >> 8));
     }
     {
         s32 k = sub_080020F4();
@@ -963,7 +965,7 @@ s32 sub_080AB054(struct O112A *arg0, s32 arg1, s32 arg2, u32 arg3) {
     amount = hit112A(arg0, &players112A[sub_080020F4()]);
     sum = amount + players112A[i].unk88;
     players112A[i].unk88 = sum;
-    players112A[sub_080020F4()].unkE4[arg0->unk0] = arg0->unk50++;
+    { s32 k = sub_080020F4(); register u32 id asm("r0"); u32 r = k * (PLAYER_SIZE / 4); asm("" : "+r"(r)); id = arg0->unk0; ((u32 *)players112A[0].unkE4)[r + id] = arg0->unk50++; }
     { register u32 one asm("r1") = 1; result = one; }
     dx = (u32)((X112A(sub_080020F4()) - arg0->unk14) << 8) >> 16;
     y = (s32)((players112A[sub_080020F4()].unk90 - arg0->unk18) << 8) >> 16;
