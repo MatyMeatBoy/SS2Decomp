@@ -3886,7 +3886,7 @@ void sub_0806DB1C(struct T072DBArgs *arg) {
 
         for (; i <= 7; i++, e++) {
             if (e->timer > 0 && t072DBPlayers[local].mode == 4 && e->kind == 3 && e->owner <= 99) {
-                if (e->level < level) {
+                if (e->level < JP_ALT(level, range)) {
                     e->level = level;
                     e->timer = (level * 10 + 40) * 60;
                     e->strength = level * 20;
@@ -3927,11 +3927,11 @@ found2:
 other_:
         for (i = 0; i < count && range != 0; i++) {
             if (list[i] == local) {
-                other = &t072DBPlayers[local];
+                JP_ALT(other, p) = &t072DBPlayers[local];
 #ifndef REGION_JP
                 found2 = 0;
 #endif
-                e = other->effects;
+                e = JP_ALT(other, p)->effects;
 
 
 
@@ -3946,7 +3946,7 @@ other_:
                     }
                 }
                 if (found2 == 0) {
-                    e = other->effects;
+                    e = JP_ALT(other, p)->effects;
                     for (i = 0; i <= 7; i++, e++) {
                         if (e->timer == -1) goto found2;
                     }
