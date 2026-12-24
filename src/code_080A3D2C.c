@@ -1693,6 +1693,83 @@ extern void t109Run68B0(u16) asm("sub_080A68B0");
  * wait counter; after launch optionally drifts x by 0xC0, increases y velocity by 18, conditionally draws and
  * applies distance-15 serial-gated hits. Lifecycle exits clear task control+8; normal timed exit additionally
  * increments object serial after yielding. */
+#ifdef REGION_JP
+void t109Run68B0(u16 arg0) {
+    u8 sprite[0x34];
+    s16 outX, outY;
+    u16 frame, tick;
+    u8 *resource;
+    s32 speed, remaining;
+    u8 wait;
+    s32 delay;
+    s32 pos[2];
+    s16 x, y;
+    s32 i, zero;
+    s32 *task;
+
+    resource = (u8 *)t109O68B0 + 0x204;
+    t109Init68B0(sprite,0x5000F,t109Index68B0,-1,1);
+    sprite[0x1C] = t109Index68B0;
+    speed = 0x80;
+    remaining = 240;
+    wait = 0;
+    tick = 0;
+    frame = wait;
+    sub_0805865C(0x1A4);
+    delay = arg0 * 17;
+loop68B0:
+        if (delay > wait) {
+            wait++;
+            pos[0] = t109O68B0->x;
+            pos[1] = t109O68B0->y;
+            if (delay <= wait) sub_0805865C(0x1A4);
+        } else {
+            if (arg0 & 1) pos[0] += 0xC0;
+            pos[1] += speed;
+            speed += 18;
+            x = (u16)((pos[0] >> 8) - (t109P68B0[sub_080020F4()].x >> 8));
+            y = (pos[1] >> 8) + 12 - (t109P68B0[sub_080020F4()].y >> 8);
+            if ((u16)Sqrt(x*x+y*y) > 15) goto contactDone;
+            if (sub_0800CDF8() != 0) goto contactDone;
+            if (sub_0800CD8C() != 0) goto contactDone;
+            if (sub_0800CCCC() != 0) goto contactDone;
+            if (t109O68B0->fC == 11) goto contactDone;
+            if (t109P68B0[sub_080020F4()].flags & 0x2000) goto contactDone;
+            if (t109P68B0[sub_080020F4()].f68 == 0) goto contactDone;
+            if (t109P68B0[sub_080020F4()].state == 14) goto contactDone;
+            if (t109P68B0[sub_080020F4()].state == 11) goto contactDone;
+            if (t109P68B0[sub_080020F4()].state == 12) goto contactDone;
+            if (t109Serial68B0[sub_080020F4()][t109O68B0->id] == t109O68B0->serial) goto contactDone;
+            t109P68B0[sub_080020F4()].state = 10;
+            t109P68B0[sub_080020F4()].fB0 = 0xFFFE;
+            i = sub_080020F4();
+            t109P68B0[i].f88 += t109Calc68B0(t109O68B0, &t109P68B0[sub_080020F4()]);
+            t109Serial68B0[sub_080020F4()][t109O68B0->id] = t109O68B0->serial;
+contactDone:
+            if (sub_0800CCCC() == 0 && sub_0800CC98() == 0 && sub_0800CD8C() == 0) {
+                zero = sub_0800CD34();
+                if (zero == 0) {
+                    t109Screen68B0((s32)(pos[0]<<8)>>16,(s32)(pos[1]<<8)>>16,&outX,&outY,zero,zero);
+                    sub_08000AF0(t109Index68B0+16,*(u8 **)(sprite+0xC)+(*(u16 *)(resource+ENEMY_DATA_FIELD(0xD6))<<5),1);
+                    t109Anim68B0(sprite,2,&frame,&tick,1);
+                    t109Draw68B0(outX,outY,2,frame,zero,sprite+0x1C,*(s32 *)(sprite+8),*(s32 *)sprite);
+                }
+            }
+        }
+        sub_080003F0();
+        if (sub_0800CED8() != 0 || sub_0800CB78() != 0 || (zero = sub_0800CD00()) != 0) {
+            task = (s32 *)sub_0800048C();
+            task[2] = 0;
+            return;
+        }
+        remaining = (u16)(remaining-1);
+        if (remaining != 0xFFFF) goto loop68B0;
+    sub_080003F0();
+    t109O68B0->serial++;
+    task = (s32 *)sub_0800048C();
+    task[2] = zero;
+}
+#else
 void t109Run68B0(u16 arg0) {
     u8 sprite[0x34];
     s16 outX, outY;
@@ -1779,6 +1856,7 @@ contactDone:
     task = (s32 *)sub_0800048C();
     task[2] = zero;
 }
+#endif
 struct Pl6BE8 { u8 p0[PLAYER_FIELD(0x20)]; u16 state; u8 p22[PLAYER_FIELD(0x30) - PLAYER_FIELD(0x22)]; u32 flags; u8 p34[0x34]; u8 f68; u8 p69[0x1F]; u16 f88; u8 p8A[2]; s32 x, y; u8 p94[0x1C]; u16 fB0; u8 pB2[0x32]; u32 hitIds[26]; };
 struct Obj6BE8 { u16 id; u8 p2[10]; u16 fC; u8 pE[6]; s32 x, y; u8 p1C[0x34]; u32 serial; };
 struct Anim6BE8 { u32 f0, f4, f8; u8 *fC; u8 p10[12]; u8 f1C; u8 p1d[0x17]; };
