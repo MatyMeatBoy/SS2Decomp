@@ -935,9 +935,10 @@ s32 sub_080AB054(struct O112A *arg0, s32 arg1, s32 arg2, u32 arg3) {
     }
     {
         register s32 delta asm("r4");
+        unsigned long long t64;
         s32 k = sub_080020F4();
         delta = ax + (arg0->unk14 >> 8);
-        dx = delta - (X112A(k) >> 8);
+        dx = (t64 = delta - (X112A(k) >> 8));
     }
     {
         s32 k = sub_080020F4();

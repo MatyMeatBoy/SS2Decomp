@@ -1481,8 +1481,12 @@ s32 sub_080A6258(u8 arg0) {
     value88 = t109P6258[i].f88;
     t109P6258[i].f88 = amount + value88;
     t109P6258[sub_080020F4()].fE4[t109O6258->id] = t109O6258->serial++;
-    dx = (JP_ALT(t109X6258[sub_080020F4()*(PLAYER_SIZE / 4)], t109P6258[sub_080020F4()].x) >> 8) - (t109O6258->x >> 8);
+#ifdef REGION_JP
+    dx = (x = (t109P6258[sub_080020F4()].x >> 8) - (t109O6258->x >> 8));
+#else
+    dx = (t109X6258[sub_080020F4()*(PLAYER_SIZE / 4)] >> 8) - (t109O6258->x >> 8);
     x = dx;
+#endif
     y = (t109P6258[sub_080020F4()].y >> 8) - (t109O6258->y >> 8);
     angle = (u16)t109Angle6258(x,y);
     angle3 = (u16)(angle << 3);
@@ -1504,7 +1508,14 @@ s32 sub_080A6258(u8 arg0) {
     }
     t109P6258[sub_080020F4()].fCC = 0x400;
     t109P6258[sub_080020F4()].fC8 = 8;
+#ifdef REGION_JP
+    {
+    register u32 a0 asm("r2") = arg0;
+    asm("" : "+r"(a0));
+    if (a0 != 0) {
+#else
     if (arg0 != 0) {
+#endif
         hp = t109P6258[sub_080020F4()].fC4;
         if (hp > t109P6258[sub_080020F4()].f88) {
             gUnk_03000406 = 0;
@@ -1512,6 +1523,9 @@ s32 sub_080A6258(u8 arg0) {
             if (sub_0800CE68() != 0 || sub_0800CC98() != 0) sub_0800D038();
         }
     }
+#ifdef REGION_JP
+    }
+#endif
     result = 1;
 end:
     return result;
