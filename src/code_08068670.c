@@ -6378,6 +6378,9 @@ void sub_080710DC(struct T6fArg *arg0) {
     u16 level;
     s32 sx;
     u16 frame;
+#ifdef REGION_JP
+    u16 orbit;
+#endif
     u32 myId;
     s32 sy; s32 dd1; s32 dd2; s32 dd3; s32 dd4; s32 dd5; s32 dd6; s32 dd7; s32 dd8; s32 dd9; s32 dd10; s32 dd11; s32 dd12; s32 dd13; s32 dd14; s32 dd15; s32 dd16;
     u32 owner;
@@ -6386,7 +6389,9 @@ void sub_080710DC(struct T6fArg *arg0) {
     u32 seek;
     struct T6gXY c;
     u16 dir;
+#ifndef REGION_JP
     u16 orbit;
+#endif
     u16 i;
     u32 num;
     s32 hit;
@@ -6599,6 +6604,14 @@ found:
     if (target <= 3) {
         tp = &gT6fPlayers[target];
     } else {
+#ifdef REGION_JP
+        for (i = 0; i <= 4; i++) {
+            if ((gT6fEnemyMask & (1 << i)) && gT6fEnemies[i].uid == target) {
+                te = &gT6fEnemies[i];
+                break;
+            }
+        }
+#else
         struct T6fEn *e;
         i = 0;
         if (!(gT6fEnemyMask & (1 << i)))
@@ -6616,6 +6629,7 @@ found:
         if (e->uid != target)
             goto nextEn;
         te = e;
+#endif
     }
 tracked:
     timer = 0;
