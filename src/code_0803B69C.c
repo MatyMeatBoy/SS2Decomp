@@ -4903,7 +4903,7 @@ void sub_080435C4(void)
 loop:
     state = 0;
     position.x = 0x7800;
-    pos->y = 0xF000;
+    { s32 c = 0xF000; asm("" : "+r"(c)); pos->y = c; }
     {
         u32 value = config;
         register u32 tmp asm("r2");
@@ -4917,7 +4917,7 @@ loop:
         value |= mode;
         config = value;
     }
-    player = sub_080020F4() * PLAYER_SIZE + base;
+    player = (u8 *)(sub_080020F4() * PLAYER_SIZE + (u32)base);
     while (move35C4(player + PLAYER_FIELD(0x8C), &position, statePtr, configPtr) == 0)
         sub_080003F0();
     sub_08028D98(0, 0, (s16)(0xED - (*(s32 *)(heights + sub_080020F4() * PLAYER_SIZE) >> 8)), 0);
