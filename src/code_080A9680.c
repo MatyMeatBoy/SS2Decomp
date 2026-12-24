@@ -1672,6 +1672,86 @@ extern s32 hit1132(void *,void *) asm("sub_0801ED8C");
  * after computing geometry, without applying a hit; zero input tests distance 47 with side-dependent vertical
  * adjustment and pause/lifecycle/serial gates, applies hit and outward magnitude 0x200/counter 16,
  * records/increments serial and returns one. Rejected zero-input paths return zero. */
+#ifdef REGION_JP
+s32 sub_080AC2E8(u8 arg0) {
+    u32 arg;
+    s32 result;
+    u16 dx, dy, d;
+    s16 x, y;
+    u32 angle, angle3, direction;
+    s32 i, amount, value88;
+    struct O1132 *obj;
+    arg = arg0;
+    result = 0;
+    if (arg != 0) {
+        register struct P1132 *b asm("r4") = players1132;
+        result = b[sub_080020F4()].unkC8 != 0;
+    }
+    dx = (obj1132->unk14 - players1132[sub_080020F4()].unk8C) >> 8;
+    dy = (obj1132->unk18 >> 8) - ((players1132[sub_080020F4()].unk90 >> 8) + 16);
+    {
+        u32 dyword;
+        if (obj1132->unk18 < players1132[sub_080020F4()].unk90)
+            dy = ((dy << 16) + 0xFFF40000) >> 16;
+        else
+            dy = ((dy << 16) + 0x100000) >> 16;
+    }
+    x = dx;
+    y = dy;
+    d = Sqrt(x * x + y * y);
+    if (arg != 0) goto done;
+    if (d > 47) goto done;
+    if (sub_0800CDF8() != 0) goto done;
+    if (sub_0800CCCC() != 0) goto done;
+    if (sub_0800CD8C() != 0) goto done;
+    {
+    register struct O1132 **op asm("r8") = &obj1132;
+    if ((*op)->unkC == 11) goto done;
+    if (players1132[sub_080020F4()].flags & 0x2000) goto done;
+    if (players1132[sub_080020F4()].unk68 == 0) goto done;
+    if (players1132[sub_080020F4()].unk20 == 14) goto done;
+    if (players1132[sub_080020F4()].unk20 == 11) goto done;
+    if (players1132[sub_080020F4()].unk20 == 12) goto done;
+    { s32 k = sub_080020F4(); struct O1132 *o = *op; if (players1132[k].unkE4[o->unk0] == o->unk50) goto done; }
+    players1132[sub_080020F4()].unk20 = 10;
+    players1132[sub_080020F4()].unkB0 = 0xFFFE;
+    i = sub_080020F4();
+    obj = *op;
+    amount = hit1132(obj, &players1132[sub_080020F4()]);
+    value88 = players1132[i].unk88;
+    players1132[i].unk88 = amount + value88;
+    { s32 k = sub_080020F4(); struct O1132 *o = *op; players1132[k].unkE4[o->unk0] = o->unk50++; }
+    dx = (u32)((players1132[sub_080020F4()].unk8C - (*op)->unk14) << 8) >> 16;
+    y = (s32)((players1132[sub_080020F4()].unk90 - (*op)->unk18) << 8) >> 16;
+    {
+    register u32 ang asm("r0") = atan1132((s16)dx, y) << 16;
+    angle = ang;
+    }
+    angle3 = angle << 3;
+    direction = angle >> 29;
+    if (angle3 > 0x80000000) {
+        if (direction <= 6) direction++;
+        else direction = 0;
+    }
+    switch (direction) {
+    case 0:
+        players1132[sub_080020F4()].unkCA = 6;
+        break;
+    case 1:
+        players1132[sub_080020F4()].unkCA = 7;
+        break;
+    default:
+        players1132[sub_080020F4()].unkCA = direction - 2;
+        break;
+    }
+    players1132[sub_080020F4()].unkCC = 0x200;
+    players1132[sub_080020F4()].unkC8 = 0x10;
+    result = 1;
+    }
+done:
+    return result;
+}
+#else
 s32 sub_080AC2E8(u8 arg0) {
     u32 sp0;
     u32 arg;
@@ -1864,6 +1944,7 @@ storeDirection:
 done:
     return sp0;
 }
+#endif
 
 
 
