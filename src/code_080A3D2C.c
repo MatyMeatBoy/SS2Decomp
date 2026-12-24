@@ -1713,10 +1713,10 @@ void t109Run68B0(u16 arg0) {
     s16 outX, outY;
     u16 frame, tick;
     u8 *resource;
+    s32 pos[2];
     s32 speed, remaining;
     u8 wait;
     s32 delay;
-    s32 pos[2];
     s16 x, y;
     s32 i, zero;
     s32 *task;
@@ -1742,7 +1742,7 @@ loop68B0:
             pos[1] += speed;
             speed += 18;
             x = (u16)((pos[0] >> 8) - (t109P68B0[sub_080020F4()].x >> 8));
-            y = (pos[1] >> 8) + 12 - (t109P68B0[sub_080020F4()].y >> 8);
+            { s32 k = sub_080020F4(); s32 yy = (pos[1] >> 8) + 12; y = yy - (t109P68B0[k].y >> 8); }
             if ((u16)Sqrt(x*x+y*y) > 15) goto contactDone;
             if (sub_0800CDF8() != 0) goto contactDone;
             if (sub_0800CD8C() != 0) goto contactDone;
@@ -1753,12 +1753,12 @@ loop68B0:
             if (t109P68B0[sub_080020F4()].state == 14) goto contactDone;
             if (t109P68B0[sub_080020F4()].state == 11) goto contactDone;
             if (t109P68B0[sub_080020F4()].state == 12) goto contactDone;
-            if (t109Serial68B0[sub_080020F4()][t109O68B0->id] == t109O68B0->serial) goto contactDone;
+            if (t109P68B0[sub_080020F4()].fE4[t109O68B0->id] == t109O68B0->serial) goto contactDone;
             t109P68B0[sub_080020F4()].state = 10;
             t109P68B0[sub_080020F4()].fB0 = 0xFFFE;
             i = sub_080020F4();
             t109P68B0[i].f88 += t109Calc68B0(t109O68B0, &t109P68B0[sub_080020F4()]);
-            t109Serial68B0[sub_080020F4()][t109O68B0->id] = t109O68B0->serial;
+            t109P68B0[sub_080020F4()].fE4[t109O68B0->id] = t109O68B0->serial;
 contactDone:
             if (sub_0800CCCC() == 0 && sub_0800CC98() == 0 && sub_0800CD8C() == 0) {
                 zero = sub_0800CD34();
