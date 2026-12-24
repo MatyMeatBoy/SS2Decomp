@@ -782,7 +782,7 @@ struct BA74Slot { u16 f0; u16 id; u16 sub; u8 bonus; u8 f7; u8 broken; u8 valid;
 #define KIND_S_BA74(r) ITEM_KIND(r)
 #endif
 struct BA74Save {
-    NameChar pad0[0xA];
+    NameChar pad0[NAME_LENGTH];
     u16 fA;
     u16 fC;
     u8 padE[SAVE_FIELD(0x10) - SAVE_FIELD(0xE)];
@@ -1064,7 +1064,11 @@ void BA74_StatsCalc(struct BA74Unit *arg0, struct BA74Sel *arg1, struct BA74Stat
                 continue;
             switch (gBA74Units[e->f2].fC) {
             case 0:
+#ifdef REGION_JP
+                if (e->f4 == 7)
+#else
                 if (e->f4 == 7 && arg0->f68 == gBA74Units[e->f2].f68)
+#endif
                     arg3->f0 += (e->f6 << 1) * (e->f6 + 20) / 20;
                 break;
             case 1:
@@ -1269,7 +1273,7 @@ void BA74_StatsCalc(struct BA74Unit *arg0, struct BA74Sel *arg1, struct BA74Stat
     if (arg2->f4 <= 0)
         arg2->f4 = 0;
     arg3->fA += arg2->f6 * 3;
-#if defined(REGION_USA) || defined(REGION_JP)
+#if defined(REGION_USA)
     if ((s16)arg3->fA > 998)
         arg3->fA = 999;
 #endif
