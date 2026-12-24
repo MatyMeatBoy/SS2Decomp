@@ -4534,8 +4534,13 @@ void sub_08079948(struct Info9888 *info)
     s32 pos[2];
     s32 size;
     struct Box948 box;
+#ifdef REGION_JP
+    s32 timer;
+    u32 who, i, counter, local;
+#else
     u32 who, i, counter, local;
     s32 timer;
+#endif
     u32 shade;
     u16 j;
     struct En948 *e;
@@ -4574,10 +4579,16 @@ void sub_08079948(struct Info9888 *info)
                     if (e->active != 0 && e->lastHit != counter) {
                         box.w = e->bw;
                         box.h = e->bh;
+#ifdef REGION_JP
+                        do {
+#endif
                         if (sub_08021FE0_948(pos, e->pos, &size, &box)) {
                             sub_0801F1C4_948(pos, e, 10);
                             e->lastHit = counter;
                         }
+#ifdef REGION_JP
+                        } while (0);
+#endif
                     }
                 }
             }
