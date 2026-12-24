@@ -4884,6 +4884,7 @@ extern s32 move35C4(void *, void *, void *, void *) asm("sub_08021FE0");
 #ifdef REGION_JP
 void sub_080435C4(void)
 {
+    long long bits40;
     u8 *base;
     struct Pos35C4 position;
     s32 state;
@@ -4896,6 +4897,7 @@ void sub_080435C4(void)
     u32 *configPtr;
 
     base = players35C4;
+    bits40 = 0x40;
     heights = base + PLAYER_FIELD(0x90);
     pos = &position;
     statePtr = &state;
@@ -4909,7 +4911,7 @@ loop:
         register u32 tmp asm("r2");
         register u32 mode asm("r1");
         value &= 0xFFFF0000;
-        tmp = 0x40;
+        tmp = bits40;
         value |= tmp;
         mode = 8 << 16;
         tmp = modeMask;
