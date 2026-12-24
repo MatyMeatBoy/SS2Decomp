@@ -3460,19 +3460,24 @@ extern struct C0Slot gSlotsC0[] asm("gUnk_03003E28");
 extern u16 gSeatPosC0[][3][3] asm("gUnk_084F0C30");
 extern s32 C0Draw(u32, u32, u32, u32, u32, void *, s32, s32) asm("sub_08007870");
 extern u8 C0Vc(u32) asm("sub_08001108");
-#define C0_CENTER_TEXT(id) do { temp_r4_15 = sub_08007290(id) + TEXT_HEADER; sub_0801A3D0(temp_r4_15, (u16)(0xF - ((u32)sub_0801A638(temp_r4_15) >> 1)), 0x12); } while (0)
+#define C0_CENTER_TEXT(id) do { temp_r4_15 = sub_08007290(id) + TEXT_HEADER; sub_0801A3D0(temp_r4_15, (u16)(0xF - ((u32)sub_0801A638(temp_r4_15) >> JP_VAL(1, 0))), 0x12); } while (0)
+#ifdef REGION_JP
+#define C0_SLOT(i) (gPlayersC0[i].unk148)
+#else
+#define C0_SLOT(i) (slotsC0[i].item)
+#endif
 /* Clear the per-category counters, then draw every free portrait at its seat. */
 #define C0_DRAW_ALL() \
     for (loopCounterC0 = 0; loopCounterC0 < 5; loopCounterC0++) \
         sp150[loopCounterC0] = 0; \
     for (loopCounterC0 = 0; loopCounterC0 < sub_08002164(); loopCounterC0++) { \
-        struct C0Item *it = slotsC0[loopCounterC0].item; \
+        struct C0Item *it = C0_SLOT(loopCounterC0); \
         u32 kind = it->unk0 >> 4; \
         if (kind == 0) { \
             u32 cat = it->unk3 >> 4; \
             C0Draw(gSeatPosC0[cat][sp150[cat]][0], gSeatPosC0[cat][sp150[cat]][1], gSeatPosC0[cat][sp150[cat]][2], 0, kind, \
                    &portraitsC0[loopCounterC0].id, portraitsC0[loopCounterC0].f8, portraitsC0[loopCounterC0].res); \
-            sp150[slotsC0[loopCounterC0].item->unk3 >> 4]++; \
+            sp150[C0_SLOT(loopCounterC0)->unk3 >> 4]++; \
         } \
     }
 extern void sub_0808C0C4_v(void) asm("sub_0808C0C4");
@@ -3504,7 +3509,9 @@ void sub_0808C0C4_v(void) {
     struct C0Player *playerTableC0;
     u16 *countsC0;
     u8 *temp_r4;
+#ifndef REGION_JP
     struct C0Slot *slotsC0;
+#endif
     u8 *playerBaseC0;
     s32 temp_r1_4;
     s32 temp_r1_5;
@@ -3541,7 +3548,9 @@ void sub_0808C0C4_v(void) {
     /* Shared by the title text and the selected player: callee-saved r4. */
     struct C0Player *selPlayerC0;
 
+#ifndef REGION_JP
     slotsC0 = gSlotsC0;
+#endif
     gKeysC0[0x2 / 2] = 0;
     gKeysC0[0x0 / 2] = 0;
     gKeysC0[0x6 / 2] = 0;
@@ -3639,7 +3648,7 @@ loop_15:
     for (;;) {
         playerStrideC0 = PLAYER_SIZE;
         selPlayerC0 = (struct C0Player *)(sub_08007290(0x1401F6) + TEXT_HEADER);
-        sub_0801A3D0((u8 *)selPlayerC0, (u16) (0xF - ((u32) sub_0801A638((u8 *)selPlayerC0) >> 1)), 0x12);
+        sub_0801A3D0((u8 *)selPlayerC0, (u16) (0xF - ((u32) sub_0801A638((u8 *)selPlayerC0) >> JP_VAL(1, 0))), 0x12);
         for (loopCounterC0 = 0; loopCounterC0 < 5; loopCounterC0++)
             sp150[loopCounterC0] = 0;
         /* FAKE: one empty loop level (inside the menu loop) gives this draw the ROM register weights. */
@@ -3683,7 +3692,7 @@ loop_24CheckC0:
         if (0x20 & gHeldC0) {
             {
                 u32 playerBaseAddrC0 = (u32)gPlayersC0;
-                selPlayerC0 = (struct C0Player *)(temp_r6 * playerStrideC0 + playerBaseAddrC0);
+                selPlayerC0 = (struct C0Player *)(temp_r6 * JP_ALT(playerStrideC0, PLAYER_SIZE) + playerBaseAddrC0);
             }
             selectedValueC0 = (u16)selPlayerC0->unk1C;
             temp_r1_4 = (s16) selPlayerC0->unk1C;
@@ -3698,7 +3707,7 @@ loop_24CheckC0:
         if (0x10 & gHeldC0) {
             {
                 u32 playerBaseAddrC0 = (u32)gPlayersC0;
-                selPlayerC0 = (struct C0Player *)(temp_r6 * playerStrideC0 + playerBaseAddrC0);
+                selPlayerC0 = (struct C0Player *)(temp_r6 * JP_ALT(playerStrideC0, PLAYER_SIZE) + playerBaseAddrC0);
             }
             selectedValueC0 = (u16)selPlayerC0->unk1C;
             temp_r1_5 = (s16) selPlayerC0->unk1C;
@@ -3714,7 +3723,7 @@ loop_24CheckC0:
         if (temp_r3 != 0) {
             {
                 u32 playerBaseAddrC0 = (u32)gPlayersC0;
-                selPlayerC0 = (struct C0Player *)(temp_r6 * playerStrideC0 + playerBaseAddrC0);
+                selPlayerC0 = (struct C0Player *)(temp_r6 * JP_ALT(playerStrideC0, PLAYER_SIZE) + playerBaseAddrC0);
             }
             temp_r0_4 = selPlayerC0->unk1C;
             if ((u32) temp_r0_4 <= 1U) {
@@ -3733,7 +3742,7 @@ loop_24CheckC0:
         if (0x80 & gHeldC0) {
             {
                 u32 playerBaseAddrC0 = (u32)gPlayersC0;
-                selPlayerC0 = (struct C0Player *)(temp_r6 * playerStrideC0 + playerBaseAddrC0);
+                selPlayerC0 = (struct C0Player *)(temp_r6 * JP_ALT(playerStrideC0, PLAYER_SIZE) + playerBaseAddrC0);
             }
             temp_r2_2 = selPlayerC0->unk1C;
             downShiftedC0 = (u32)temp_r2_2 << 16;
@@ -3759,7 +3768,7 @@ selectionCheckC0:
         if (gFlagC0 != 1) {
             goto block_81;
         }
-        temp_r4_9 = sp150[((struct C0Player *)(temp_r6 * playerStrideC0 + (u32)gPlayersC0))->unk1C];
+        temp_r4_9 = sp150[((struct C0Player *)(temp_r6 * JP_ALT(playerStrideC0, PLAYER_SIZE) + (u32)gPlayersC0))->unk1C];
         if ((s32) temp_r4_9 >= (s32) sub_08002164()) {
             goto errorFullC0;
         }
@@ -3768,7 +3777,7 @@ selectionCheckC0:
             u32 k;
             u16 *cn;
             temp_r4_10 = sub_08007290(0x1401F6) + TEXT_HEADER;
-            sub_0801A3D0(temp_r4_10, (u16) (0xF - ((u32) sub_0801A638(temp_r4_10) >> 1)), 0x12);
+            sub_0801A3D0(temp_r4_10, (u16) (0xF - ((u32) sub_0801A638(temp_r4_10) >> JP_VAL(1, 0))), 0x12);
             for (var_r5_2 = 0, k = loopCounterC0 + 1; var_r5_2 < 5; var_r5_2++)
                 sp150[var_r5_2] = 0;
             for (loopCounterC0 = 0; loopCounterC0 < sub_08002164(); loopCounterC0++) {
@@ -3876,7 +3885,7 @@ block_10:
     }
 block_94:
     temp_r4_15 = sub_08007290(0x1401F7) + TEXT_HEADER;
-    sub_0801A3D0(temp_r4_15, (u16) (0xF - ((u32) sub_0801A638(temp_r4_15) >> 1)), 0x12);
+    sub_0801A3D0(temp_r4_15, (u16) (0xF - ((u32) sub_0801A638(temp_r4_15) >> JP_VAL(1, 0))), 0x12);
     sub_08065370(&sp4C, 4U, (s32)&sp10[1], (s32)&sp14[1], 1);
     sub_08065370(&sp4C, 5U, (s32) &sp10, (s32) &sp14, 1);
     if (sp160 != 0) {
@@ -3926,6 +3935,7 @@ loop_113CheckC0:
     sub_08000420(0x02688420);
 }
 #undef C0_CENTER_TEXT
+#undef C0_SLOT
 #undef C0_DRAW_ALL
 extern u8 gUnk_084F0C28[];
 extern u8 gUnk_084F0C8A[];
