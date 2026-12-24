@@ -12333,6 +12333,7 @@ void sub_08087A5C(u32 msg, u32 arg1)
     col = 0;
     if (*s != TEXT_CTRL(0xFD)) {
         register u32 ff asm("ip") = 0xFFFF;
+        u32 fd = TEXT_CTRL(0xFD);
         base = (u8 *)gUnk_03003CE0;
         name0 = base + 2;
         asm("" : "+r"(base));
@@ -12341,11 +12342,11 @@ void sub_08087A5C(u32 msg, u32 arg1)
             c = *s;
             code = c; asm("" : "+r"(code));
             if (code == ff) {
-                lines[row][col] = TEXT_CTRL(0xFD);
+                lines[row][col] = fd;
                 row++;
                 col = 0;
             } else if (code == TEXT_CTRL(0xFE)) {
-                lines[row][col] = TEXT_CTRL(0xFD);
+                lines[row][col] = fd;
                 row++;
                 col = 0;
                 s += 2;
@@ -12381,7 +12382,7 @@ void sub_08087A5C(u32 msg, u32 arg1)
                 col++;
             }
             s++;
-        } while (*s != TEXT_CTRL(0xFD));
+        } while (*s != fd);
     }
     lines[row][col] = TEXT_CTRL(0xFD);
     mode = arg1 >> 16;
