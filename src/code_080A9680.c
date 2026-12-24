@@ -1793,7 +1793,7 @@ s32 sub_080AC2E8(u8 arg0) {
     if (sub_0800CCCC() != 0) goto done;
     if (sub_0800CD8C() != 0) goto done;
     {
-    register struct O1132 **op asm("r8") = &obj1132;
+    struct O1132 **op = &obj1132;
     if ((*op)->unkC == 11) goto done;
     if (players1132[sub_080020F4()].flags & 0x2000) goto done;
     if (players1132[sub_080020F4()].unk68 == 0) goto done;
