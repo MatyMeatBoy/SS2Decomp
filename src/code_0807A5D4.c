@@ -12282,7 +12282,106 @@ extern void fade087A5C(u32, u32, u32, u16, u16, u32) asm("sub_0800903C");
  * rows12,14,16,18; mode1 first2 on16,18; mode2 all8 on2..16. Other modes draw no text. */
 void sub_08087A5C(u32 msg, u32 arg1)
 {
-#if defined(REGION_USA) || defined(REGION_JP)
+#ifdef REGION_JP
+    u16 lines[8][16];
+    u32 mode;
+    s16 a;
+    s16 b;
+    u32 row, col;
+    u16 *s;
+    u8 *base;
+    u8 *name;
+    u8 *name0;
+    u16 *d;
+    u32 c;
+
+    s = (u16 *)((u8 *)sub_08007290(msg | 0x140000) + TEXT_HEADER);
+    row = 0;
+    col = 0;
+    if (*s != TEXT_CTRL(0xFD)) {
+        base = (u8 *)gUnk_03003CE0;
+        asm("" : "+r"(base));
+        name0 = base + 2;
+        do {
+            c = *s;
+            if (c == 0xFFFF) {
+                lines[row][col] = TEXT_CTRL(0xFD);
+                row++;
+                col = 0;
+            } else if (c == TEXT_CTRL(0xFE)) {
+                lines[row][col] = TEXT_CTRL(0xFD);
+                row++;
+                col = 0;
+                s += 2;
+            } else if (c == TEXT_CTRL(0xF6)) {
+                d = (u16 *)((u8 *)lines + (col * 2 + row * sizeof(lines[0])));
+                if ((*d = *(u16 *)(col * 2 + (u32)name0)) != 0) {
+                    col++;
+                    s--;
+                }
+            } else if (c == TEXT_CTRL(0xF4)) {
+                d = (u16 *)((u8 *)lines + (col * 2 + row * sizeof(lines[0])));
+                name = base + PLAYER_SIZE + 2;
+                if ((*d = *(u16 *)(col * 2 + (u32)name)) != 0) {
+                    col++;
+                    s--;
+                }
+            } else if (c == TEXT_CTRL(0xF3)) {
+                d = (u16 *)((u8 *)lines + (col * 2 + row * sizeof(lines[0])));
+                name = base + 2 * PLAYER_SIZE + 2;
+                if ((*d = *(u16 *)(col * 2 + (u32)name)) != 0) {
+                    col++;
+                    s--;
+                }
+            } else if (c == TEXT_CTRL(0xF2)) {
+                d = (u16 *)((u8 *)lines + (col * 2 + row * sizeof(lines[0])));
+                name = base + 3 * PLAYER_SIZE + 2;
+                if ((*d = *(u16 *)(col * 2 + (u32)name)) != 0) {
+                    col++;
+                    s--;
+                }
+            } else {
+                lines[row][col] = c;
+                col++;
+            }
+            s++;
+        } while (*s != TEXT_CTRL(0xFD));
+    }
+    lines[row][col] = TEXT_CTRL(0xFD);
+    mode = arg1 >> 16;
+    arg1 &= 0xFFFF;
+    a = 0;
+    b = 16;
+    while (--arg1 != -1) {
+        fade087A5C(1, 0x3F, 1, a, b, 0);
+        if (gUnk_03002344 & 0xF) {
+            if ((s16)++a > 15)
+                a = 16;
+            if ((s16)--b <= 0)
+                b = 0;
+        }
+        switch (mode) {
+        case 0:
+            text087A5C((u8 *)lines[0], (u16)(15 - (u32)sub_0801A638((u8 *)lines[0])), 12);
+            text087A5C((u8 *)lines[1], (u16)(15 - (u32)sub_0801A638((u8 *)lines[1])), 14);
+            text087A5C((u8 *)lines[2], (u16)(15 - (u32)sub_0801A638((u8 *)lines[2])), 16);
+            text087A5C((u8 *)lines[3], (u16)(15 - (u32)sub_0801A638((u8 *)lines[3])), 18);
+            break;
+        case 1:
+            text087A5C((u8 *)lines[0], (u16)(15 - (u32)sub_0801A638((u8 *)lines[0])), 16);
+            text087A5C((u8 *)lines[1], (u16)(15 - (u32)sub_0801A638((u8 *)lines[1])), 18);
+            break;
+        case 2:
+            for (row = 0; row <= 7; row++)
+                text087A5C((u8 *)lines[row], (u16)(15 - (u32)sub_0801A638((u8 *)lines[row])), (u16)(row * 2 + 2));
+            break;
+        }
+        if (sub_080021A8() != 0 || sub_0801AAF8() != 0)
+            break;
+        sub_080003F0();
+    }
+    close087A5C(0, 0x14);
+#elif defined(REGION_USA)
     TextChar lines[8][JP_VAL(32, 16)];
     u32 mode;
     s16 a;
