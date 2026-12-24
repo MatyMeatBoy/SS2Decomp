@@ -348,10 +348,10 @@ s32 nearest076398(u16 self,u16 excluded,s32 x,s32 y,s32 range)
         count=sub_08002164();
         index=0;
         if(index<count){
-        team=&players076398[0].team;
+        struct Player076398 *pl=players076398;
         do{
-            if(self!=index && players076398[self].team!=*team && *team!=0){
-                point=players076398[index].position;
+            if(self!=index && pl[self].team!=pl[index].team && pl[index].team!=0){
+                point=pl[index].position;
                 dx=(point->x>>4)-(x>>8);
                 dy=((u32)(point->y<<20)>>20)-(y>>8);
                 distance=Sqrt(dx*dx+dy*dy);
@@ -360,12 +360,11 @@ s32 nearest076398(u16 self,u16 excluded,s32 x,s32 y,s32 range)
                     nearest=index;
                 }
             }
-            team+=PLAYER_SIZE;
             index++;
         }while(index<count);
         }
         if(nearest!=-1U)
-            return players076398[nearest].id;
+            return F_076398(nearest*PLAYER_SIZE+(u8*)players076398,u16,0);
     }
     best=0xFFFF;
     nearest=-1;
@@ -386,7 +385,7 @@ s32 nearest076398(u16 self,u16 excluded,s32 x,s32 y,s32 range)
     {
         s32 result;
         if(nearest!=-1U)
-            result=F_076398(enemies076398+nearest*ENEMY_SIZE,u16,2);
+            {u8 **ep=&enemies076398; u32 off=nearest*ENEMY_SIZE; u8 *e=*ep; e+=off; result=F_076398(e,u16,2);}
         else
             result=0xFF;
         return result;
