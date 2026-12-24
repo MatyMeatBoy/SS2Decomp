@@ -1451,24 +1451,30 @@ void sub_0801A3D0(const TextChar *script, u16 x, u32 row)
 {
     register u32 column asm("sl") = x;
     u32 y = (u16)row;
-    u32 y1;
     u16 tile;
-    u8 *font;
-    u32 scratch, glyph;
     FlushRows16(y, 2);
     tile = (gUnk_03005C54 >> 5) + 0x180;
     while (*script != TEXT_CTRL(0xFD) && !(*script & 0x8000)) {
-        scratch = (u32)(*script - 1) << 16;
-        font = (u8 *)gUnk_03005CA0[scratch >> 24];
-        glyph = 0xFF0000;
+        u32 scratch = (u32)(*script - 1) << 16;
+        u32 page = scratch >> 24;
+        u8 *font = (u8 *)gUnk_03005CA0[page];
+        u32 glyph = 0xFF0000;
+        u32 c0, c1, y1;
         glyph &= scratch;
+        c0 = column * 2;
+        ((u16 *)gUnk_03005740)[(c0 + y * 64) / 2] = tile++ | 0xF000;
+        c1 = (column + 1) * 2;
+        ((u16 *)gUnk_03005740)[(c1 + y * 64) / 2] = tile++ | 0xF000;
         y1 = y + 1;
-        *(u16 *)(column * 2 + y * 64 + (u32)gUnk_03005740) = tile++ | 0xF000;
-        *(u16 *)((column + 1) * 2 + y * 64 + (u32)gUnk_03005740) = tile++ | 0xF000;
-        *(u16 *)(column * 2 + y1 * 64 + (u32)gUnk_03005740) = tile++ | 0xF000;
-        *(u16 *)((column + 1) * 2 + y1 * 64 + (u32)gUnk_03005740) = tile++ | 0xF000;
-        sub_08001348(font + (glyph >> 9), (void *)(0x0600B000 + gUnk_03005C54), 128);
-        gUnk_03005C54 += 128;
+        ((u16 *)gUnk_03005740)[(c0 + y1 * 64) / 2] = tile++ | 0xF000;
+        ((u16 *)gUnk_03005740)[(c1 + y1 * 64) / 2] = tile++ | 0xF000;
+        {
+            u8 *src = font + (glyph >> 9);
+            register u16 *cursor asm("r4") = &gUnk_03005C54;
+            asm("" : "+r"(cursor));
+            sub_08001348(src, (void *)(0x0600B000 + *cursor), 128);
+            *cursor += 128;
+        }
         column = (u16)(column + 2);
         script++;
     }
