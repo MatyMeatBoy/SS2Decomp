@@ -1963,6 +1963,77 @@ extern s32 hit1135(void *,void *) asm("sub_0801ED8C");
  * pause/lifecycle/serial gates; writes state 10 and marker, adds twice the hit helper result,
  * records/increments serial, applies outward direction with magnitude 0x400/counter 22 and plays sound 0xBB.
  * Returns one for application, otherwise zero. */
+#ifdef REGION_JP
+#define Y1135(k) (((s32 *)&players1135[k].unk8C)[1])
+s32 sub_080AC5B4(void) {
+    s32 result;
+    u16 dx;
+    s16 y;
+    u32 angle, angle3, direction;
+    s32 i, amount;
+    struct O1135 *obj;
+    result = 0;
+    dx = (u32)((obj1135->unk14 - players1135[sub_080020F4()].unk8C) << 8) >> 16;
+    y = ((obj1135->unk18 - Y1135(sub_080020F4())) >> 8) - 8;
+    if ((u16)Sqrt((s16)dx * (s16)dx + y * y) > 39) goto done;
+    if (sub_0800CDF8() != 0) goto done;
+    if (sub_0800CCCC() != 0) goto done;
+    if (sub_0800CD8C() != 0) goto done;
+    if (obj1135->unkC == 11) goto done;
+    if (players1135[sub_080020F4()].flags & 0x2000) goto done;
+    if (players1135[sub_080020F4()].unk68 == 0) goto done;
+    if (players1135[sub_080020F4()].unk20 == 14) goto done;
+    if (players1135[sub_080020F4()].unk20 == 11) goto done;
+    if (players1135[sub_080020F4()].unk20 == 12) goto done;
+    { s32 k = sub_080020F4(); struct O1135 *o = obj1135; if (players1135[k].unkE4[o->unk0] == o->unk50) goto done; }
+    players1135[sub_080020F4()].unk20 = 10;
+    players1135[sub_080020F4()].unkB0 = 0xFFFE;
+    i = sub_080020F4();
+    obj = obj1135;
+    amount = hit1135(obj, &players1135[sub_080020F4()]);
+    players1135[i].unk88 = amount * 2 + players1135[i].unk88;
+    { s32 k = sub_080020F4(); struct O1135 *o = obj1135; players1135[k].unkE4[o->unk0] = o->unk50++; }
+    result = 1;
+    dx = (u32)((players1135[sub_080020F4()].unk8C - obj1135->unk14) << 8) >> 16;
+    y = (s32)((Y1135(sub_080020F4()) - obj1135->unk18) << 8) >> 16;
+    {
+    register u32 ang asm("r0") = atan1135((s16)dx, y) << 16;
+    angle = ang;
+    }
+    angle3 = angle << 3;
+    direction = angle >> 29;
+    {
+    u32 half = 0x80000000;
+    if (angle3 > half) {
+        if (direction <= 6) direction++;
+        else direction = 0;
+    }
+    }
+    {
+        s16 *dst;
+        s32 v;
+        if (direction == 0) goto direction0;
+        if (direction == 1) goto direction1;
+        { s32 k = sub_080020F4(); struct P1135 *t = players1135; dst = (s16 *)(k * PLAYER_SIZE + (u32)t); v = direction - 2; dst = (s16 *)((u8 *)dst + PLAYER_FIELD(0xCA)); }
+        goto store;
+direction0:
+        { s32 k = sub_080020F4(); struct P1135 *t = players1135; dst = (s16 *)(k * PLAYER_SIZE + (u32)t); dst = (s16 *)((u8 *)dst + PLAYER_FIELD(0xCA)); }
+        v = 6;
+        goto store;
+direction1:
+        { s32 k = sub_080020F4(); struct P1135 *t = players1135; dst = (s16 *)(k * PLAYER_SIZE + (u32)t); dst = (s16 *)((u8 *)dst + PLAYER_FIELD(0xCA)); }
+        v = 7;
+store:
+        *dst = v;
+    }
+    players1135[sub_080020F4()].unkCC = 0x400;
+    players1135[sub_080020F4()].unkC8 = 0x16;
+    sub_0805865C(0xBB);
+done:
+    return result;
+}
+#undef Y1135
+#else
 s32 sub_080AC5B4(void) {
     volatile s32 sp0;
     struct P1135 *base;
@@ -2110,6 +2181,7 @@ storeDirection:
 done:
     return sp0;
 }
+#endif
 
 
 
