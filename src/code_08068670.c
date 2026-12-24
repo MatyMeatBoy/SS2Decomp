@@ -6738,7 +6738,7 @@ tracked:
             sy += gT6fSin[idx] * 3;
             timer = 0;
         } else if (timer++ > 0x78) {
-            { register u32 z asm("r3") = 0; asm("" : "+r"(z)); timer = z; }
+            { register u32 z asm(JP_ALT("r3", "r4")) = 0; asm("" : "+r"(z)); timer = z; }
             goto lost;
         }
         t6fCoords((s16)(sx >> 8), (s16)(sy >> 8), &x, &y, 0x30, 0);
