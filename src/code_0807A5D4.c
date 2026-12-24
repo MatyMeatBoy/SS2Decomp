@@ -10406,8 +10406,8 @@ void sub_080855D4_v(void)
 {
 #if defined(REGION_USA) || defined(REGION_JP)
     TextChar name[0x20];
-    TextChar desc[3][0x20];
-    u8 pad_c8[0x28];
+    TextChar desc[JP_VAL(3, 5)][JP_VAL(0x20, 15)];
+    u8 pad_c8[JP_VAL(0x28, 12)];
     struct Win855D4 winBuf;
     struct Sprite855D4 spriteB;
     u8 spriteA[0x34];
@@ -10823,7 +10823,7 @@ void sub_080855D4_v(void)
                 if (gSave855D4->counts[gTab855D4[gShop855D4->index][0]] != 0)
                     f855_1A3D0((u8 *)s, 0x12, 0xC);
             }
-            f855_1A3D0((u8 *)name, 0x10 - (f855_1A638((u8 *)name) >> 1), 1);
+            f855_1A3D0((u8 *)name, 0x10 - (f855_1A638((u8 *)name) >> JP_VAL(1, 0)), 1);
             f855_659BC(gShop855D4->sprite, 0xBC, 0x55, 0x25, 0, 1);
             if (gShop855D4->mode == 3) {
                 if (gShop855D4->grid == 0xD)
