@@ -274,8 +274,8 @@ extern s32 divFF63(s32 *, u32) asm("sub_08000498");
 void sub_0805FFBC(s32 x, s32 y, struct ItemName63 *item, s32 flags)
 {
 #if defined(REGION_USA) || defined(REGION_JP)
-    TextChar buf[30];
-    TextChar numeric[30];
+    TextChar buf[JP_VAL(30, 20)];
+    TextChar numeric[JP_VAL(30, 20)];
     s32 value;
     u8 *res;
     u8 *suffix;
@@ -380,13 +380,13 @@ void sub_0805FFBC(s32 x, s32 y, struct ItemName63 *item, s32 flags)
             k = 0;
             valuePtr = &value;
             for (; k <= 5; k++, div++) {
-                *out = divFF63(valuePtr, *div) + 0x41;
-                if (started != 0 || *out != 0x41) {
+                *out = divFF63(valuePtr, *div) + DIGIT_GLYPH;
+                if (started != 0 || *out != DIGIT_GLYPH) {
                     out++;
                     started = 1;
                 }
             }
-            out[0] = 7;
+            out[0] = JP_VAL(7, 0xB7);
             out[1] = 0;
             name = numeric;
         } else {
@@ -406,7 +406,7 @@ void sub_0805FFBC(s32 x, s32 y, struct ItemName63 *item, s32 flags)
     case 0:
         if (broken != 0) {
             TextChar *src, *dst;
-            buf[0] = 0x101;
+            buf[0] = JP_VAL(0x101, 0x401);
             n = 0;
             if (*name != 0) {
                 src = name;
@@ -422,15 +422,29 @@ void sub_0805FFBC(s32 x, s32 y, struct ItemName63 *item, s32 flags)
         if (grade != 0) {
             if (grade == 7)
                 grade = 6;
-            buf[0] = grade + 0x101;
+            buf[0] = grade + JP_VAL(0x101, 0x401);
             n = 1;
         } else {
             n = 0;
         }
         if (cursed != 0) {
-            buf[n] = 0x12D;
+            buf[n] = JP_VAL(0x12D, 0x42D);
             n++;
         }
+#ifdef REGION_JP
+        if (suffix != NULL) {
+            i = 0;
+            if (*(TextChar *)(suffix + ({ u32 o = ((gUnk_03003470 << 5) - gUnk_03003470) * 2; o; })) != 0) {
+                do {
+                    buf[i + n] = *(TextChar *)(suffix + ({ u32 o = ((gUnk_03003470 << 5) - gUnk_03003470) * 2; u32 c = i * 2; c += o; c; }));
+                    i++;
+                } while (*(TextChar *)(suffix + ({ u32 o = ((gUnk_03003470 << 5) - gUnk_03003470) * 2; u32 c = i * 2; c += o; c; })) != 0);
+            }
+            n += i;
+        }
+        for (i = 0; name[i] != 0 && i <= 0xF; i++)
+            buf[i + n] = name[i];
+#else
         for (i = 0; name[i] != 0 && i <= 0xF; i++)
             buf[i + n] = name[i];
         n += i;
@@ -445,19 +459,20 @@ void sub_0805FFBC(s32 x, s32 y, struct ItemName63 *item, s32 flags)
                 } while (*(TextChar *)(suffix + ({ u32 o = ((gUnk_03003470 << 5) - gUnk_03003470) * 2; u32 c = i * 2; c += o; c; })) != 0);
             }
         }
+#endif
         i = i + n;
         if (level != 0) {
             if (level <= 9) {
                 u32 tens;
-                buf[i++] = 0x4C;
+                buf[i++] = JP_VAL(0x4C, 0xA3);
                 tens = level / 10;
                 level = level % 10;
                 if (tens != 0)
-                    buf[i++] = tens + 0x41;
-                buf[i++] = level + 0x41;
+                    buf[i++] = tens + DIGIT_GLYPH;
+                buf[i++] = level + DIGIT_GLYPH;
             } else {
-                buf[i++] = 0x4C;
-                buf[i++] = level + 0x10C;
+                buf[i++] = JP_VAL(0x4C, 0xA3);
+                buf[i++] = level + JP_VAL(0x10C, 0x40C);
             }
             buf[i] = TEXT_CTRL(0xFD);
         }
@@ -466,7 +481,7 @@ void sub_0805FFBC(s32 x, s32 y, struct ItemName63 *item, s32 flags)
     case 1:
         i = 0;
         if (broken != 0) {
-            buf[0] = 0x101;
+            buf[0] = JP_VAL(0x101, 0xFE);
             i = 1;
         } else if (item->kind == 1) {
             if (*(u16 *)(res + 0x178) == 1) {
@@ -507,7 +522,7 @@ void sub_0805FFBC(s32 x, s32 y, struct ItemName63 *item, s32 flags)
     case 2:
         i = 0;
         if (broken != 0) {
-            buf[0] = 0x101;
+            buf[0] = JP_VAL(0x101, 0xFE);
             i = 1;
         } else {
             while (name[i] != TEXT_CTRL(0xFD)) {
@@ -520,7 +535,7 @@ void sub_0805FFBC(s32 x, s32 y, struct ItemName63 *item, s32 flags)
     }
     off = 0;
     if (flags < 0) {
-        n = widthFF63((u8 *)buf) >> 1;
+        n = widthFF63((u8 *)buf) >> JP_VAL(1, 0);
         off = -n;
     }
     textFF63((u8 *)buf, off + x, y);
