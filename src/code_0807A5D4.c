@@ -3211,6 +3211,13 @@ void sub_0807C29C(void) {
             gMgr82->cursor = 24;
             gMgr82->prev = 100;
             sub_0805865C(0x62);
+#ifdef REGION_JP
+        } else if (keys29_03001308 & 0x40) {
+            gMgr82->state = 16;
+            gMgr82->cursor = 1;
+            gMgr82->prev = 100;
+            sub_0805865C(0x62);
+#endif
         } else if (keys29_03001324 & 1) {
             u32 *p;
             struct Inv82 *inventoryBase082;
@@ -3387,7 +3394,9 @@ done82:
             case 11:
             case 13:
             case 16:
+#ifndef REGION_JP
                 gMgr82->f6A = -1;
+#endif
                 DROP82();
                 break;
             case 22:
@@ -3590,7 +3599,7 @@ done82:
         }
         if (gMgr82->cursor == gMgr82->f48 && gMgr82->cursor <= 4) {
             text = (u8 *)sub_08007290(0x140189) + TEXT_HEADER;
-            sub_0801A3D0(text, (u16)(15 - (u32)sub_0801A638(text) / 2), 0x12);
+            sub_0801A3D0(text, (u16)(15 - (u32)sub_0801A638(text) / JP_VAL(2, 1)), 0x12);
         }
         sub_0801A664(0xE, 3);
         sub_0801A664(0x12, 2);
@@ -3598,7 +3607,11 @@ done82:
     case 15:
         sub_0807C1D8();
         text = (u8 *)sub_08007290(0x14018A) + TEXT_HEADER;
+#ifdef REGION_JP
+        sub_0801A3D0(text, (u16)(16 - (u32)sub_0801A638(text)), 0x12);
+#else
         sub_0801A3D0(text, (u16)(15 - (u32)(sub_0801A638(text) + 1) / 2), 0x12);
+#endif
         break;
     case 16:
         if (gMgr82->cursor != gMgr82->prev) {
@@ -3629,7 +3642,11 @@ done82:
         }
         gMgr82->posY = gMgr82->f54 + 0x60;
         text = (u8 *)sub_08007290(0x140186) + TEXT_HEADER;
+#ifdef REGION_JP
+        sub_0801A3D0(text, (u16)(16 - (u32)sub_0801A638(text)), 0x12);
+#else
         sub_0801A3D0(text, (u16)(15 - (u32)(sub_0801A638(text) + 1) / 2), 0x12);
+#endif
         break;
     case 19:
         d = gMgr82->f54 - gMgr82->f58;
