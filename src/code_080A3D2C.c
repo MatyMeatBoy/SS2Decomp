@@ -794,6 +794,9 @@ void sub_080A4D08(struct Act4D08 *arg0) {
     u16 lastAnim;
     s32 flash;
     u16 hitTimer;
+#ifdef REGION_JP
+    u16 timer;
+#endif
     u16 shotTimer;
     s16 shake;
     s32 animLoop;
@@ -808,7 +811,9 @@ void sub_080A4D08(struct Act4D08 *arg0) {
     u16 *palIndex;
 #endif
     s16 i, j;
+#ifndef REGION_JP
     u16 timer;
+#endif
     u16 state;
     u8 mode;
     s32 zero;
