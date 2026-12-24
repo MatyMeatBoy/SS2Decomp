@@ -905,7 +905,7 @@ void sub_080A9950_v(struct Act9950 *a)
     sub_08067BF8();
     sub_08056E24();
 }
-struct P112A { u8 p0[PLAYER_FIELD(0x20)]; u16 state; u8 p22[PLAYER_FIELD(0x30) - PLAYER_FIELD(0x22)]; u32 flags; u8 p34[0x34]; u8 unk68; u8 p69[0x1f]; u16 unk88; u8 p8a[6]; s32 unk90; u8 p94[0x1c]; u16 unkB0; u8 pb2[0x16]; u16 unkC8,unkCA,unkCC; u8 pce[0x16]; u32 unkE4[0x1a]; };
+struct P112A { u8 p0[PLAYER_FIELD(0x20)]; u16 state; u8 p22[PLAYER_FIELD(0x30) - PLAYER_FIELD(0x22)]; u32 flags; u8 p34[0x34]; u8 unk68; u8 p69[0x1f]; u16 unk88; u8 p8a[2]; s32 unk8C; s32 unk90; u8 p94[0x1c]; u16 unkB0; u8 pb2[0x16]; u16 unkC8,unkCA,unkCC; u8 pce[0x16]; u32 unkE4[0x1a]; };
 struct O112A { u16 unk0; u8 p2[10]; u16 unkC; u8 pe[6]; s32 unk14,unk18; u8 p1c[0x34]; s32 unk50; };
 extern struct P112A players112A[] asm("gUnk_03003CE0");
 extern s32 x112A asm("gUnk_03003D6C");
@@ -914,6 +914,93 @@ extern s32 hit112A(void *,void *) asm("sub_0801ED8C");
 /* [ApplyOffsetContactKnockback] Tests the selected player strictly inside the low-halfword radius around
  * object pixel position plus signed x/y offsets; applies a serial-gated hit, records/increments serial and
  * outward magnitude 0x400/counter 16, returning one on application and zero otherwise. */
+#ifdef REGION_JP
+#define X112A(k) (players112A[k].unk8C)
+s32 sub_080AB054(struct O112A *arg0, s32 arg1, s32 arg2, u32 arg3) {
+    volatile s32 result;
+    s32 ay;
+    register s32 ax asm("r5");
+    register u32 radius asm("r8");
+    u16 dx;
+    s16 y;
+    u32 angle, direction;
+    s32 i, amount;
+    ay = arg2;
+    ax = arg1;
+    radius = arg3 << 16;
+    radius >>= 16;
+    {
+        register u32 zero asm("r1") = 0;
+        result = zero;
+    }
+    {
+        register s32 delta asm("r4");
+        s32 k = sub_080020F4();
+        delta = ax + (arg0->unk14 >> 8);
+        dx = delta - (X112A(k) >> 8);
+    }
+    {
+        s32 k = sub_080020F4();
+        register s32 t asm("r2") = ay + (arg0->unk18 >> 8);
+        y = t - (players112A[k].unk90 >> 8);
+    }
+    if ((u16)Sqrt((s16)dx * (s16)dx + y * y) >= radius) goto done;
+    if (sub_0800CDF8() != 0) goto done;
+    if (sub_0800CCCC() != 0) goto done;
+    if (sub_0800CD8C() != 0) goto done;
+    if (arg0->unkC == 11) goto done;
+    if (players112A[sub_080020F4()].flags & 0x2000) goto done;
+    if (players112A[sub_080020F4()].unk68 == 0) goto done;
+    if (players112A[sub_080020F4()].state == 14) goto done;
+    if (players112A[sub_080020F4()].state == 11) goto done;
+    if (players112A[sub_080020F4()].state == 12) goto done;
+    if (players112A[sub_080020F4()].unkE4[arg0->unk0] == arg0->unk50) goto done;
+    players112A[sub_080020F4()].state = 10;
+    players112A[sub_080020F4()].unkB0 = 0xFFFE;
+    i = sub_080020F4();
+    amount = hit112A(arg0, &players112A[sub_080020F4()]);
+    players112A[i].unk88 = amount + players112A[i].unk88;
+    players112A[sub_080020F4()].unkE4[arg0->unk0] = arg0->unk50++;
+    result = 1;
+    dx = (u32)((X112A(sub_080020F4()) - arg0->unk14) << 8) >> 16;
+    y = (s32)((players112A[sub_080020F4()].unk90 - arg0->unk18) << 8) >> 16;
+    {
+    register u32 ang asm("r0") = atan112A((s16)dx, y) << 16;
+    angle = ang;
+    }
+    direction = angle >> 29;
+    if (direction > 0x1000) {
+        if (direction <= 6) direction++;
+        else direction = 0;
+    }
+    {
+        s16 *dst;
+        s32 v;
+        if (direction == 0) goto direction0;
+        if (direction == 1) goto direction1;
+        { s32 k = sub_080020F4(); struct P112A *t = players112A; dst = (s16 *)(k * PLAYER_SIZE + (u32)t); v = direction - 2; dst = (s16 *)((u8 *)dst + PLAYER_FIELD(0xCA)); }
+        goto store;
+direction0:
+        { s32 k = sub_080020F4(); struct P112A *t = players112A; dst = (s16 *)(k * PLAYER_SIZE + (u32)t); dst = (s16 *)((u8 *)dst + PLAYER_FIELD(0xCA)); }
+        v = 6;
+        goto store;
+direction1:
+        { s32 k = sub_080020F4(); struct P112A *t = players112A; dst = (s16 *)(k * PLAYER_SIZE + (u32)t); dst = (s16 *)((u8 *)dst + PLAYER_FIELD(0xCA)); }
+        v = 7;
+store:
+        *dst = v;
+    }
+    {
+        s32 k = sub_080020F4();
+        struct P112A *t = players112A;
+        ((struct P112A *)(k * PLAYER_SIZE + (u32)t))->unkCC = 0x400;
+        ((struct P112A *)(sub_080020F4() * PLAYER_SIZE + (u32)t))->unkC8 = 0x10;
+    }
+done:
+    return result;
+}
+#undef X112A
+#else
 s32 sub_080AB054(struct O112A *arg0, s32 arg1, s32 arg2, u32 arg3) {
     volatile s32 sp0;
     register struct P112A *base asm("r10");
@@ -1115,6 +1202,7 @@ storeDirection:
 done:
     return sp0;
 }
+#endif
 
 /* [CleanupEnemyPaletteAndLink] Exact target body. */
 void sub_080AB2D8(void) {
