@@ -4903,7 +4903,7 @@ void sub_080435C4(void)
 loop:
     state = 0;
     position.x = 0x7800;
-    { s32 c = 0xF000; asm("" : "+r"(c)); pos->y = c; }
+    { s32 c = 0xF000; long long t; asm("" : "+r"(c)); t = c; pos->y = t; }
     {
         u32 value = config;
         register u32 tmp asm("r2");
