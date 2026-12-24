@@ -853,7 +853,7 @@ struct Save2B70 {
     u16 fC;
     u8 padE[2];
 #if defined(REGION_USA) || defined(REGION_JP)
-    NameChar name[10];
+    NameChar name[NAME_LENGTH];
 #else
     u8 name[0xC];
 #endif
@@ -1191,9 +1191,9 @@ void sub_08002B70_(void)
                 ty = pos2B70[slot].y;
             }
             if (saves[slot].used == 0)
-                text2B70(msg2B70(0x140449) + TEXT_HEADER, 1, 0x11);
+                text2B70(msg2B70(0x140449) + TEXT_HEADER, JP_VAL(1, 2), 0x11);
             else
-                text2B70(msgB2B70(0x14044A) + TEXT_HEADER, 1, 0x11);
+                text2B70(msgB2B70(0x14044A) + TEXT_HEADER, JP_VAL(1, 2), 0x11);
             break;
         case 2:
             if (rep2B70 & 0x20) {
@@ -1340,7 +1340,14 @@ void sub_08002B70_(void)
                 
                 x = *(s32 *)address;
                 tableY = (u32)posY2B70;
+#ifdef REGION_JP
+                {
+                    register u32 addressY asm("r1") = off + tableY;
+                    y = *(s32 *)addressY;
+                }
+#else
                 y = *(s32 *)(off + tableY);
+#endif
                 obj2B70(x, y, anim[i], frame[i], 0, &chars[i].id, chars[i].f8, chars[i].f0);
             }
         }
