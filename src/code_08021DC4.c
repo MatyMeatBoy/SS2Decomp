@@ -5139,10 +5139,10 @@ check_loop_85:
     sub_0806617C();
     sub_08067D74();
 #ifdef REGION_JP
-    { u32 jpN;
-    for (jpN = 0; jpN < sub_08002164(); jpN++) {
-        if (!(((u32) (M2C_FIELD(t025Players270[jpN].unk148, u8 *, 4) << 0x1A) >> 0x1A) & 0x20))
-            sub_08065838(t025Players270[jpN].unk0, 0x78);
+    {
+    for (waitCount = 0; waitCount < sub_08002164(); waitCount++) {
+        if (!(((u32) (M2C_FIELD(t025Players270[waitCount].unk148, u8 *, 4) << 0x1A) >> 0x1A) & 0x20))
+            sub_08065838(t025Players270[waitCount].unk0, 0x78);
     } }
 #else
     playerCount = 0;
