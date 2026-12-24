@@ -3960,7 +3960,7 @@ void sub_0808CB58(void) {
     u16 temp_r5;
     u32 temp_r0_3;
     u32 var_r2;
-    register u32 var_r4 asm("r4");
+    register u32 var_r4 JP_NOASM("r4");
     u32 var_r5_3;
     u32 var_r6_3;
     u32 var_sl;
@@ -4004,8 +4004,8 @@ void sub_0808CB58(void) {
     var_r5 = players + PLAYER_FIELD(0x68);
     while ((var_r4 < sub_08002164()) && (sub_080020F4() != var_r4)) {
         {
-            u32 off = stride * sub_080020F4();
-            asm("" : "+r"(off));
+            u32 off = JP_ALT(stride, PLAYER_SIZE) * sub_080020F4();
+            JP_ALT(asm("" : "+r"(off));,)
             if (*((u8 *)(off + (u32)players) + PLAYER_FIELD(0x68)) == *var_r5) {
                 var_r6 += 1;
             }
@@ -4072,8 +4072,13 @@ void sub_0808CB58(void) {
     {
         u8 *base = (u8 *)gUnk_03003CE0;
         
+#ifdef REGION_JP
+        var_r5_2 = base + PLAYER_FIELD(0x68);
+        var_r6_2 = sp5C;
+#else
         var_r6_2 = sp5C;
         var_r5_2 = base + PLAYER_FIELD(0x68);
+#endif
     }
     while (var_r4 < sub_08002164()) {
         *var_r6_2 = (s32) *var_r5_2;
@@ -4202,6 +4207,20 @@ stable:
             }
         while (sub_0805EF90() != 0) sub_080003F0();
         if (var_r6_3 <= 1U) {
+#ifdef REGION_JP
+            for (var_r4 = 0; var_r4 < sub_08002164(); var_r4++) {
+                u8 *base = (u8 *)gUnk_03003CE0;
+                register u8 *ptr asm("r0");
+                asm volatile("" : "+r"(base));
+                ptr = base;
+                ptr += PLAYER_FIELD(0x30);
+                ptr = (u8 *)(PLAYER_SIZE * var_r4 + (u32)ptr);
+                if (*(u32 *)ptr & 0x2000) continue;
+                ptr = (u8 *)(PLAYER_SIZE * var_r4 + (u32)base);
+                ptr += PLAYER_FIELD(0x68);
+                if (*ptr != 0) break;
+            }
+#else
             var_r4 = 0;
             goto check_player;
 next_player:
@@ -4227,6 +4246,7 @@ check_player:
                 ptr += PLAYER_FIELD(0x68);
                 if (*ptr == 0) goto next_player;
             }
+#endif
 found_player:
             switch (var_r4) {
             case 0: var_sl = sub_0805DF38(1, 0xE, 0x19, 2, -1, 0x1401FB); break;
@@ -4273,7 +4293,7 @@ found_player:
         {
             u32 index = sub_080020F4();
             u8 *base;
-            register u32 offset asm("r2");
+            register u32 offset asm(JP_ALT("r2", "r1"));
             s32 *target;
             
             base = (u8 *)gUnk_03003CE0;
