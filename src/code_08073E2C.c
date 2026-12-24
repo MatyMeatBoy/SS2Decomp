@@ -1292,9 +1292,18 @@ void sub_08075778(struct Arg5778 *arg)
                     ang = sb - 0x100;
             }
         }
+#ifdef REGION_JP
+        goto angDone5778;
+    exit5778:
+        m5778[who] &= ~(1 << slot);
+        return;
+#endif
     } else {
         ang = dir5778[((u8 *)p->entity)[3] >> 4];
     }
+#ifdef REGION_JP
+angDone5778:
+#endif
     {
         /* FAKE: an empty value held in r4 across the target check keeps r4 out of the reload
            rotation there (the ROM reloads target into r6 and arg into r0). */
@@ -1312,7 +1321,7 @@ void sub_08075778(struct Arg5778 *arg)
     x += move5778(sin5778[(s16)ang + 0x40] * 2, spd);
     y += move5778(sin5778[(s16)ang] * 2, spd);
     if (wait5778(p, 1))
-        JP_ALT(goto end;, { m5778[who] &= ~(1 << slot); return; })
+        JP_ALT(goto end;, goto exit5778;)
     if (p->state != 13 && !sub_0800CCCC() && !sub_0800CD34())
         sub_0805865C(0x17);
     if (who == local)
