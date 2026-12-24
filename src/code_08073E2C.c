@@ -152,7 +152,7 @@ u16 sub_08073EE8(u16 width, s32 range)
     }
 #if defined(REGION_USA) || defined(REGION_JP)
     {
-        register u32 reset asm("r3") = 0xFFFF;
+        register u32 reset JP_NOASM("r3") = 0xFFFF;
         register u32 none asm("r0");
         asm("" : "+r"(reset));
         best = reset;
