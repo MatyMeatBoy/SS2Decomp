@@ -4412,7 +4412,11 @@ block_29:
         goto scan_check;
 scan_body:
         {
+#ifdef REGION_JP
+            asm("" : "+r"(var_r4)); temp_r2_2 = t24_players08026858[var_r4].net;
+#else
             temp_r2_2 = t24_players08026858[var_r4].net;
+#endif
 
             x = (s16) ((u16) temp_r2_2->unk0 >> 4);
             temp_r1_2 = (u32) (temp_r2_2->unk2 << 0x14) >> 0x14;
