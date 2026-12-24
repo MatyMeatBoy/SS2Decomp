@@ -385,7 +385,7 @@ s32 nearest076398(u16 self,u16 excluded,s32 x,s32 y,s32 range)
     {
         s32 result;
         if(nearest!=-1U)
-            {u8 **ep=&enemies076398; u32 off=nearest*ENEMY_SIZE; u8 *e=*ep; e+=off; result=F_076398(e,u16,2);}
+            {u8 **ep=&enemies076398; u32 off=nearest*ENEMY_SIZE; u8 *e=*ep; e+=off; enemy=e; result=F_076398(enemy,u16,2);}
         else
             result=0xFF;
         return result;
