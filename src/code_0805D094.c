@@ -1002,10 +1002,10 @@ void e0c4Impl(struct Task0C4 *task) asm("sub_0805E0C4");
  * role is independently anchored by original ASM. */
 void e0c4Impl(struct Task0C4 *task)
 {
-    u16 lines[2][30];
+    u16 lines[2][JP_VAL(30, 18)];
     struct Asset0C4 asset;
     u16 numBuf[10];
-    u16 nameBuf[14];
+    u16 nameBuf[JP_VAL(14, 12)];
     s32 value;
     u32 skip;
     u16 scroll;
@@ -1110,7 +1110,7 @@ void e0c4Impl(struct Task0C4 *task)
         if (numBuf[i] == 0 && numIdx == 0) {
             numBuf[i] = 0xFF;
         } else {
-            numBuf[i] += 0x41;
+            numBuf[i] += DIGIT_GLYPH;
             if (numIdx == 0)
                 first = i;
             numIdx = 1;
@@ -1127,7 +1127,7 @@ void e0c4Impl(struct Task0C4 *task)
 
     playerName = party0C4[sub_080020F4()].name;
     n0 = party0C4[0].name;
-    for (i = 0; i <= 9; i++) {
+    for (i = 0; i <= JP_VAL(9, 7); i++) {
         nameBuf[i] = n0[i];
         if (nameBuf[i] == 0xFFFD)
             break;
@@ -1135,7 +1135,7 @@ void e0c4Impl(struct Task0C4 *task)
     if (sub_08002204() == 0) {
         u16 *p, *t;
         p = (u16 *)sub_08007290(0x1404DF);
-        for (j = 0; i <= 12; i++, j++) {
+        for (j = 0; i <= JP_VAL(12, 10); i++, j++) {
             t = nameBuf;
             k = j + 2;
             if ((t[i] = p[k]) & 0x8000) {
@@ -1543,10 +1543,17 @@ done:
         }
         }
         if (sub_0800CC98() == 0 && drawFlag != 0) {
+#ifdef REGION_JP
+            if (blink != 0)
+                text0C4(gUnk_084EBD48, 0x1B, 0x11);
+            for (i = 0; i <= line; i++)
+                text0C4((u8 *)lines[i], task->x | attr, (u16)(scroll + task->y + i * 2));
+#else
             for (i = 0; i <= line; i++)
                 text0C4((u8 *)lines[i], task->x | attr, (u16)(scroll + task->y + i * 2));
             if (blink != 0)
                 text0C4(gUnk_084EBD48, 0x1C, 0x11);
+#endif
             if (portrait != 0xFFFF) {
                 sub_08000AF0(0x1F, asset.unkC + portrait * 32, 1);
                 asset.remap[portrait] = 0xF;
