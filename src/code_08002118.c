@@ -3876,7 +3876,7 @@ void menu5B(struct Menu5B *) asm("sub_08005B88");
 void menu5B(struct Menu5B *arg) {
     u16 sp4[2], sp8[2];
     u8 spC[0x34], sp40[0x34], sp74[4];
-    TextChar sp78[33];
+    TextChar sp78[JP_VAL(33, 17)];
     s32 sel, prev;
     u32 timer;
     s32 scroll;
@@ -4024,7 +4024,7 @@ void menu5B(struct Menu5B *arg) {
             gUnk_03003474 = 0;
             d = buf;
             { u32 fill = TEXT_CTRL(0xFD);
-            for (n = 0; n <= 0x1F; n++)
+            for (n = 0; n <= JP_VAL(0x1F, 15); n++)
                 d[n] = fill; }
             p = (TextChar *)resource5B((sel + 0x451) | 0x140000);
             p = (TextChar *)((u8 *)p + TEXT_HEADER);
@@ -4041,15 +4041,15 @@ void menu5B(struct Menu5B *arg) {
                 p += 2;
             }
             { register TextChar *q asm("r0") = &buf[pos]; *q = *p++; }
-            if (++pos > 0x1F) {
+            if (++pos > JP_VAL(0x1F, 15)) {
                 pos = 0;
-                sp78[32] = TEXT_CTRL(0xFD);
+                JP_ALT(sp78[32], buf[16]) = TEXT_CTRL(0xFD);
                 scroll = 1;
             }
         }
         if (scroll != 0) {
             gUnk_03003474++;
-            if (++count > 7) {
+            if (++count > JP_VAL(7, 15)) {
                 count = 0;
                 timer = 10;
             } else {
@@ -4350,7 +4350,7 @@ void menu6C(struct Menu6C *) asm("sub_0800608C");
 void menu6C(struct Menu6C *arg) {
     u16 sp4[2], sp8[2];
     u8 spC[0x34], sp40[0x34], sp74[4];
-    TextChar sp78[33];
+    TextChar sp78[JP_VAL(33, 17)];
     s32 sel, prev;
     u32 timer;
     s32 scroll;
@@ -4489,7 +4489,7 @@ void menu6C(struct Menu6C *arg) {
             gUnk_03003474 = 0;
             d = buf;
             { u32 fill = TEXT_CTRL(0xFD);
-            for (n = 0; n <= 0x1F; n++)
+            for (n = 0; n <= JP_VAL(0x1F, 15); n++)
                 d[n] = fill; }
             p = (TextChar *)resource6C(0x140453);
             p = (TextChar *)((u8 *)p + TEXT_HEADER);
@@ -4506,15 +4506,15 @@ void menu6C(struct Menu6C *arg) {
                 p = (TextChar *)((u8 *)p + TEXT_HEADER);
             }
             { register TextChar *q asm("r0") = &buf[pos]; *q = *p++; }
-            if (++pos > 0x1F) {
+            if (++pos > JP_VAL(0x1F, 15)) {
                 pos = 0;
-                sp78[32] = TEXT_CTRL(0xFD);
+                JP_ALT(sp78[32], buf[16]) = TEXT_CTRL(0xFD);
                 scroll = 1;
             }
         }
         if (scroll != 0) {
             gUnk_03003474++;
-            if (++count > 7) {
+            if (++count > JP_VAL(7, 15)) {
                 count = 0;
                 timer = 10;
             } else {
