@@ -128,9 +128,21 @@ u16 sub_08073EE8(u16 width, s32 range)
                     if (d > (s32)w)
                         continue;
                 }
+#ifdef REGION_JP
+                {
+                    /* JP reloads the spilled range itself; the Sqrt result stays in r0. */
+                    register u32 dd asm("r0") = (u16)Sqrt(dx * dx + dy * dy);
+                    if ((u32)range <= dd)
+                        continue;
+                    if (best > dd) {
+                        best = dd;
+                        nearest = i;
+                    }
+                }
+#else
                 dist = Sqrt(dx * dx + dy * dy);
                 {
-#if defined(REGION_USA) || defined(REGION_JP)
+#if defined(REGION_USA)
                     register u32 rg asm("r1") = range;
 #else
                     register u32 rg asm("r3") = range;
@@ -143,6 +155,7 @@ u16 sub_08073EE8(u16 width, s32 range)
                     best = dist;
                     nearest = i;
                 }
+#endif
             }
         }
         if (nearest != -1) {
