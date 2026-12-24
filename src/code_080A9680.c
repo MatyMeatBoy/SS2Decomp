@@ -2060,16 +2060,18 @@ s32 sub_080AC5B4(void) {
     u32 angle, angle3, direction;
     s32 i, amount;
     struct O1135 *obj;
+    int zero;
     result = 0;
     dx = (u32)((obj1135->unk14 - players1135[sub_080020F4()].unk8C) << 8) >> 16;
     y = ((obj1135->unk18 - Y1135(sub_080020F4())) >> 8) - 8;
     if ((u16)Sqrt((s16)dx * (s16)dx + y * y) > 39) goto done;
     if (sub_0800CDF8() != 0) goto done;
-    if (sub_0800CCCC() != 0) goto done;
-    if (sub_0800CD8C() != 0) goto done;
+    zero = 0;
+    if (sub_0800CCCC() != zero) goto done;
+    if (sub_0800CD8C() != zero) goto done;
     if (obj1135->unkC == 11) goto done;
     if (players1135[sub_080020F4()].flags & 0x2000) goto done;
-    if (players1135[sub_080020F4()].unk68 == 0) goto done;
+    if (players1135[sub_080020F4()].unk68 == zero) goto done;
     if (players1135[sub_080020F4()].unk20 == 14) goto done;
     if (players1135[sub_080020F4()].unk20 == 11) goto done;
     if (players1135[sub_080020F4()].unk20 == 12) goto done;
@@ -2094,13 +2096,13 @@ s32 sub_080AC5B4(void) {
     u32 half = 0x80000000;
     if (angle3 > half) {
         if (direction <= 6) direction++;
-        else direction = 0;
+        else direction = zero;
     }
     }
     {
         s16 *dst;
         s32 v;
-        if (direction == 0) goto direction0;
+        if (direction == zero) goto direction0;
         if (direction == 1) goto direction1;
         { s32 k = sub_080020F4(); struct P1135 *t = players1135; dst = (s16 *)(k * PLAYER_SIZE + (u32)t); v = direction - 2; dst = (s16 *)((u8 *)dst + PLAYER_FIELD(0xCA)); }
         goto store;
