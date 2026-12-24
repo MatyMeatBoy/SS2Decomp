@@ -1449,6 +1449,7 @@ static inline void FlushRows16(u32 index, u32 count)
 #ifdef REGION_JP
 void sub_0801A3D0(const TextChar *script, u16 x, u32 row)
 {
+    s32 off1;
     register u32 column asm("sl") = x;
     u32 y = (u16)row;
     u16 tile;
@@ -1464,7 +1465,8 @@ void sub_0801A3D0(const TextChar *script, u16 x, u32 row)
         c0 = column * 2;
         ((u16 *)gUnk_03005740)[(c0 + y * 64) / 2] = tile++ | 0xF000;
         c1 = (column + 1) * 2;
-        ((u16 *)gUnk_03005740)[(c1 + y * 64) / 2] = tile++ | 0xF000;
+        off1 = c1 + y * 64;
+        ((u16 *)gUnk_03005740)[off1 / 2] = tile++ | 0xF000;
         y1 = y + 1;
         ((u16 *)gUnk_03005740)[(c0 + y1 * 64) / 2] = tile++ | 0xF000;
         ((u16 *)gUnk_03005740)[(c1 + y1 * 64) / 2] = tile++ | 0xF000;
