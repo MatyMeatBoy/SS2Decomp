@@ -3659,6 +3659,9 @@ void sub_0806D7EC(struct T072Args *arg) {
 #ifdef REGION_JP
 #define j i
 #endif
+#ifdef REGION_JP
+    found = 0;
+#endif
     local = sub_080020F4();
     player = arg->player;
     bit = arg->bit;
@@ -3709,7 +3712,9 @@ void sub_0806D7EC(struct T072Args *arg) {
         e = p->effects;
         j = 0;
         start = e;
+#ifndef REGION_JP
         found = 0;
+#endif
         for (; j < 8; j++, e++) {
             if (e->timer > 0 && e->owner <= 3 && t072Players[e->owner].mode == 4 && e->kind == 5) {
                 if (e->level <= level) {
