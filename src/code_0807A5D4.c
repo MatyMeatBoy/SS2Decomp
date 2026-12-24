@@ -515,7 +515,7 @@ void sub_0807A5D4_v(void)
                 }
                 text = (u8 *)sub_08007290((mgrA5D4->cursor + 1000) | 0x140000);
                 p = text + TEXT_HEADER;
-                sub_0801A3D0(p, (u16)(15 - ((u32)sub_0801A638(p) >> 1)), 0x11);
+                sub_0801A3D0(p, (u16)(15 - ((u32)sub_0801A638(p) >> JP_VAL(1, 0))), 0x11);
                 dirty = 1;
                 break;
             case 3: {
@@ -548,7 +548,7 @@ void sub_0807A5D4_v(void)
                 }
                 p = text + TEXT_HEADER;
 #if defined(REGION_USA) || defined(REGION_JP)
-                sub_0801A3D0(p, (u16)(15 - ((u32)sub_0801A638(p) >> 1)), 0x11);
+                sub_0801A3D0(p, (u16)(15 - ((u32)sub_0801A638(p) >> JP_VAL(1, 0))), 0x11);
                 sub_080659BC(mgrA5D4->sprite, 0x70, anim, 0x16, 1, 2);
 #else
                 { u16 x; w = sub_0801A638_s16(p); x = -(w / 2 + (w & ({ one = 1; one; }))); sub_0801A3D0(p, (u16)(x + 15), 0x11); }
