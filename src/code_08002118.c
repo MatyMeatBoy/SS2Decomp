@@ -1996,7 +1996,7 @@ loop_107:
                 do {
                     buffer[var_r6] = 0xFFFD;
                     var_r6 += 1;
-                } while ((u32) var_r6 <= 0x1FU);
+                } while ((u32) var_r6 <= JP_VAL(0x1FU, 0xFU));
                 text = ((u16 *(*)(s32))sub_08007290)((temp_r4_11 + 0x430) | 0x140000);
                 text += 2;
                 selection = state;
@@ -2023,9 +2023,9 @@ loop_107:
                 text = temp_r6_3 + 1;
                 temp_r4_13 = temp_r4_12 + 1;
                 oldCount = temp_r4_13;
-                if (temp_r4_13 > 0x1FU) {
+                if (temp_r4_13 > JP_VAL(0x1FU, 0xFU)) {
                     oldCount = 0;
-                    buffer[0x20] = 0xFFFD;
+                    buffer[JP_VAL(0x20, 0x10)] = 0xFFFD;
                     phase = 1;
                 }
             }
@@ -2033,7 +2033,7 @@ loop_107:
                 gUnk_03003474 += 1;
                 temp_r0_7 = count + 1;
                 count = temp_r0_7;
-                if (temp_r0_7 > 7U) {
+                if (temp_r0_7 > JP_VAL(7U, 0xFU)) {
                     count = 0;
                     status = 0xA;
                 } else {
