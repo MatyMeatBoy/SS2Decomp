@@ -2283,9 +2283,6 @@ void sub_080A0B44(void)
 #if !defined(REGION_USA) && !defined(REGION_JP)
             palette = &sub->paletteOffset;
 #endif
-#ifdef REGION_JP
-do {
-#endif
             if (state == 0 || state == 1) {
 #if defined(REGION_USA) || defined(REGION_JP)
                 sub_08000AF0(variantA0B44 + 16, sprite1.palette + (sub->paletteOffset << 5), 1);
@@ -2325,9 +2322,6 @@ do {
                     pos.y = a->y - 0x3000;
                 }
             }
-#ifdef REGION_JP
-} while (0);
-#endif
 #if defined(REGION_USA) || defined(REGION_JP)
             sub_08000AF0(variantA0B44 + 16, sprite2.palette + (sub->paletteOffset << 5), 1);
 #else
@@ -2374,13 +2368,7 @@ do {
         playersA0B44[sub_080020F4()].motion = 0xFFFE;
         player = sub_080020F4();
         actor = actorA0B44;
-#ifdef REGION_JP
-do {
-#endif
         playersA0B44[player].seen[actor->id] = actor->serial++;
-#ifdef REGION_JP
-} while (0);
-#endif
 #else
         {
             u32 motionPlayer = sub_080020F4();
