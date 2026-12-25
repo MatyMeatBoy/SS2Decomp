@@ -2501,7 +2501,13 @@ while (1) {
             pc[0]->sel = sel;
         }
         animBEC0(&sprA, p->fB0, &p->fB2, &p->fB4, 1);
+#ifdef REGION_JP
+do {
+#endif
         pairs[i].id = i;
+#ifdef REGION_JP
+} while (0);
+#endif
         pairs[i].key = pc[1]->y;
     }
     for (i = 0; i < n; i++) {
