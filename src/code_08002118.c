@@ -2156,26 +2156,26 @@ block_175:
                     var_r7 += 2;
                     textWidth3984 = sub_0801A638((u8 *)var_r7);
         ((void (*)(const u8 *, s32, s32))sub_0801A764)((u8 *)(var_r7), menuPos3984[state][0] - textWidth3984 * 4, menuPos3984[state][1] - 0x28);
-        sub_08065230(&cursor, menuPos3984[state][0] - (drawOffset3984 = cursorX + 35), menuPos3984[state][1] - 0x20, 3U, 2);
-        sub_08065230(&cursor, (drawOffset3984 = cursorY + 29) + menuPos3984[state][0], menuPos3984[state][1] - 0x20, 3U, 1);
+        sub_08065230(&cursor, menuPos3984[state][0] - (drawOffset3984 = cursorX + JP_VAL(35, 23)), menuPos3984[state][1] - 0x20, 3U, 2);
+        sub_08065230(&cursor, (drawOffset3984 = cursorY + JP_VAL(29, 17)) + menuPos3984[state][0], menuPos3984[state][1] - 0x20, 3U, 1);
                 } else {
                     var_r7 += 2;
                     textWidth3984 = sub_0801A638((u8 *)var_r7);
         ((void (*)(const u8 *, s32, s32))sub_0801A764)((u8 *)(var_r7), menuPos3984[state][0] - textWidth3984 * 4, menuPos3984[state][1] - 0x28);
-        sub_08065230(&cursor, menuPos3984[state][0] - (drawOffset3984 = cursorX + 40), menuPos3984[state][1] - 0x20, 3U, 2);
-        sub_08065230(&cursor, (drawOffset3984 = cursorY + 34) + menuPos3984[state][0], menuPos3984[state][1] - 0x20, 3U, 1);
+        sub_08065230(&cursor, menuPos3984[state][0] - (drawOffset3984 = cursorX + JP_VAL(40, 27)), menuPos3984[state][1] - 0x20, 3U, 2);
+        sub_08065230(&cursor, (drawOffset3984 = cursorY + JP_VAL(34, 21)) + menuPos3984[state][0], menuPos3984[state][1] - 0x20, 3U, 1);
                 }
             } else {
                 if ((u32) M2C_FIELD(arg0, u8 *, 2) <= 8U) {
                     textWidth3984 = sub_0801A638((u8 *)(var_r7 + 2));
-        ((void (*)(const u8 *, s32, s32))sub_0801A764)((u8 *)(var_r7 + 2), menuPos3984[2][0] - (drawOffset3984 = textWidth3984 * 4 - 19), menuPos3984[2][1] - 0x28);
-        sub_08065230(&cursor, menuPos3984[2][0] - (drawOffset3984 = cursorX + 16), menuPos3984[2][1] - 0x20, 3U, 2);
-        sub_08065230(&cursor, (drawOffset3984 = cursorY + 48) + menuPos3984[2][0], menuPos3984[2][1] - 0x20, 3U, 1);
+        ((void (*)(const u8 *, s32, s32))sub_0801A764)((u8 *)(var_r7 + 2), menuPos3984[2][0] - (drawOffset3984 = textWidth3984 * 4 - JP_VAL(19, 8)), menuPos3984[2][1] - 0x28);
+        sub_08065230(&cursor, menuPos3984[2][0] - (drawOffset3984 = cursorX + JP_VAL(16, 15)), menuPos3984[2][1] - 0x20, 3U, 2);
+        sub_08065230(&cursor, (drawOffset3984 = cursorY + JP_VAL(48, 25)) + menuPos3984[2][0], menuPos3984[2][1] - 0x20, 3U, 1);
                 } else {
                     textWidth3984 = sub_0801A638((u8 *)(var_r7 + 2));
-        ((void (*)(const u8 *, s32, s32))sub_0801A764)((u8 *)(var_r7 + 2), menuPos3984[2][0] - (drawOffset3984 = textWidth3984 * 4 - 24), menuPos3984[2][1] - 0x28);
-        sub_08065230(&cursor, menuPos3984[2][0] - (drawOffset3984 = cursorX + 16), menuPos3984[2][1] - 0x20, 3U, 2);
-        sub_08065230(&cursor, (drawOffset3984 = cursorY + 56) + menuPos3984[2][0], menuPos3984[2][1] - 0x20, 3U, 1);
+        ((void (*)(const u8 *, s32, s32))sub_0801A764)((u8 *)(var_r7 + 2), menuPos3984[2][0] - (drawOffset3984 = textWidth3984 * 4 - JP_VAL(24, 8)), menuPos3984[2][1] - 0x28);
+        sub_08065230(&cursor, menuPos3984[2][0] - (drawOffset3984 = cursorX + JP_VAL(16, 19)), menuPos3984[2][1] - 0x20, 3U, 2);
+        sub_08065230(&cursor, (drawOffset3984 = cursorY + JP_VAL(56, 29)) + menuPos3984[2][0], menuPos3984[2][1] - 0x20, 3U, 1);
                 }
             }
             if (!(gUnk_03002344 & 3)) {
@@ -2489,7 +2489,7 @@ block_206:
                     newY = ((u32) (((u32) current / 14U) << 0x10) >> 0xC) + 0x30;
             break;
         }
-        ((void (*)(const u8 *, s32, s32))sub_0801A764)((u8 *)((struct NameRec3984 *)arg0)->name, 0x58U, 0x10U);
+        ((void (*)(const u8 *, s32, s32))sub_0801A764)((u8 *)((struct NameRec3984 *)arg0)->name, JP_VAL(0x58U, 0x60U), 0x10U);
         sub_08065370(&cursor, 5U, (s32) &lastWidth, (s32) &lastHeight, 1);
         sub_080659BC(&cursor, (var_r9 * 8) + 0x58, 0x18, 5U, (s32) lastWidth, 1);
         targetX += (newX - targetX) / 2;
