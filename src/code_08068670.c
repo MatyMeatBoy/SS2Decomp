@@ -3925,6 +3925,9 @@ found2:
     e->strength = level * 20;
     goto finish;
 other_:
+#ifdef REGION_JP
+do {
+#endif
         for (i = 0; i < count && range != 0; i++) {
             if (list[i] == local) {
                 JP_ALT(other, p) = &t072DBPlayers[local];
@@ -3954,6 +3957,9 @@ other_:
                 goto finish;
             }
         }
+#ifdef REGION_JP
+} while (0);
+#endif
 finish:
     ((u32 *)t072DBFlags)[player] &= ~(1 << bit);
 }
