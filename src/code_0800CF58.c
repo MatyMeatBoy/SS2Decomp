@@ -3756,6 +3756,9 @@ retry63_1_done:
                 if (temp_r0_105 > 7U) {
 
                 } else {
+#ifdef REGION_JP
+do {
+#endif
                     switch (temp_r0_105) {          /* switch 18 */
                     case 0:                         /* switch 18 */
                         ((union RecordD368 *)((struct PlayerD368 *)arg0)->f144)->w1_b14_n3.value = ((struct PlayerD368 *)arg0)->f26;
@@ -3846,6 +3849,9 @@ retry63_1_done:
                         ((union RecordD368 *)temp_r4_27)->w1_b0_n6.value = temp_r0_100;
                         break;
                     }
+#ifdef REGION_JP
+} while (0);
+#endif
                 }
                 break;
             case 8:                                 /* switch 16 */
