@@ -2448,8 +2448,13 @@ block_206:
                     }
                     if (({ register u32 flagC11 asm("r3") = var_r3_3; asm("" : "=r"(flagC11) : "0"(flagC11)); flagC11; }) != 0) {
                         sub_08000C08(0x10, 8);
+#ifdef REGION_JP
+                        current = 0;
+                        timer = 4;
+#else
                         timer = 4;
                         current = 0;
+#endif
                         sub_0805865C(0xDC);
                     } else {
                         sub_0805865C(0x61);
@@ -2469,8 +2474,13 @@ block_206:
         }
         switch (language) {                                /* switch 8; irregular */
         case 0:                                     /* switch 8 */
+#ifdef REGION_JP
+            reg3984.v1 = language;
+            reg3984.h1 = language;
+#else
             reg3984.h1 = language;
             reg3984.v1 = language;
+#endif
             break;
         case 1:                                     /* switch 8 */
             reg3984.h1 = 0x100;
