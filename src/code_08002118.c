@@ -1483,9 +1483,7 @@ void sub_08003984(u8 *arg0, s32 arg1) {
 #endif
     u32 gridResultC5;
     u32 gridResult2C5;
-#ifdef REGION_JP
-    u16 language;
-#else
+#ifndef REGION_JP
     s32 language = 2;
 #endif
     s32 setupZero3984;
@@ -1511,9 +1509,16 @@ void sub_08003984(u8 *arg0, s32 arg1) {
     u16 lastWidth;
     u16 lastHeight;
     union Bg3984 bg;
+#ifdef REGION_JP
+    u16 selection;
+    u16 state;
+    u16 language;
+    u16 current;
+#else
     u16 state;
     u16 selection;
     u16 current;
+#endif
     u16 next;
     u16 index;
     u16 substate;
