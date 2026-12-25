@@ -108,6 +108,16 @@ typedef u8 EquipLevel;
 #define JP_NOASM(reg) asm(reg)
 #endif
 
+// JP_LOOP_PAD8: eight empty asm statements, only in the JP build. They emit no code, but each one is
+// an insn in the RTL that loop.c counts, so a loop body looks bigger and fewer invariants pass the
+// hoisting threshold (threshold * savings * lifetime >= insn_count). Some JP loops keep constants
+// and addresses inside the loop where the shared C would otherwise hoist them.
+#ifdef REGION_JP
+#define JP_LOOP_PAD8 do { asm(""); asm(""); asm(""); asm(""); asm(""); asm(""); asm(""); asm(""); } while (0)
+#else
+#define JP_LOOP_PAD8 do { } while (0)
+#endif
+
 // Glyph of the digit 0 in encoded text (EU/USA 0x41, JP 0xEF).
 #define DIGIT_GLYPH JP_VAL(0x41, 0xEF)
 /* JP form of "store a halfword to a field of the local player" (index multiply, then an aliased pointer). */

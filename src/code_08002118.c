@@ -2560,6 +2560,10 @@ block_374:
 #ifdef REGION_JP
         one = 1;
 #endif
+        JP_LOOP_PAD8;
+        JP_LOOP_PAD8;
+        JP_LOOP_PAD8;
+        JP_LOOP_PAD8;
         if ((u32) (u16) (timer - 4) > 2U) {
 #ifdef REGION_JP
 do {
