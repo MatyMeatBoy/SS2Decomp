@@ -2374,7 +2374,13 @@ do {
         playersA0B44[sub_080020F4()].motion = 0xFFFE;
         player = sub_080020F4();
         actor = actorA0B44;
+#ifdef REGION_JP
+do {
+#endif
         playersA0B44[player].seen[actor->id] = actor->serial++;
+#ifdef REGION_JP
+} while (0);
+#endif
 #else
         {
             u32 motionPlayer = sub_080020F4();
