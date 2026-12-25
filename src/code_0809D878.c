@@ -2194,7 +2194,8 @@ void sub_080A0B44(void)
     u8 tick;
     u32 animArg;
     u8 timer, steps;
-    JP_ALT(u32, s16) running, hit;
+    u32 running;
+    JP_ALT(u32, s16) hit;
     u32 lastRunning;
     s32 state;
     u8 anim;
@@ -2399,10 +2400,11 @@ void sub_080A0B44(void)
 #endif
     next:
         sub_080003F0();
+#ifndef REGION_JP
         lastRunning = running;
-        
-    } while (lastRunning != 0);
-    *(u32 *)((u8 *)sub_0800048C() + 8) = lastRunning;
+#endif
+    } while (JP_ALT(lastRunning, running) != 0);
+    *(u32 *)((u8 *)sub_0800048C() + 8) = JP_ALT(lastRunning, running);
     sub_080003F0();
 }
 
