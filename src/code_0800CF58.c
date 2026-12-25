@@ -3563,7 +3563,13 @@ do {
                         break;
                     }
                 } else if (8 & ((struct PlayerD368 *)arg0)->f14) {
+#ifdef REGION_JP
+do {
+#endif
                     ((union RecordD368 *)((struct PlayerD368 *)arg0)->f144)->w1_b19_n5.value = 4;
+#ifdef REGION_JP
+} while (0);
+#endif
                     break;
                 } else {
                     ((union RecordD368 *)((struct PlayerD368 *)arg0)->f144)->w1_b19_n5.value = ((u32) (0)) >> 3;
@@ -3583,7 +3589,13 @@ do {
                 ((union RecordD368 *)((struct PlayerD368 *)arg0)->f144)->w1_b10_n1.value = ((struct PlayerD368 *)arg0)->f134;
                 ((union RecordD368 *)((struct PlayerD368 *)arg0)->f144)->w1_b11_n8.value = ((struct PlayerD368 *)arg0)->f48;
                 if ((d368_sub_0801DF8C() == 0) && (d368_sub_0800CD34() == 0) && !(((struct PlayerD368 *)arg0)->f30 & 0x80002)) {
+#ifdef REGION_JP
+do {
+#endif
                     ((union RecordD368 *)((struct PlayerD368 *)arg0)->f144)->w1_b19_n5.value = ((u32) (0)) >> 3;
+#ifdef REGION_JP
+} while (0);
+#endif
                     if ((s32) (s16) ((struct PlayerD368 *)arg0)->fC2 < (s32) (s16) ((s16) ((struct PlayerD368 *)arg0)->f60 / 10)) {
                         ((union RecordD368 *)((struct PlayerD368 *)arg0)->f144)->w1_b19_n5.value = ((u32) (0x18)) >> 3;
                     }
@@ -3669,7 +3681,13 @@ do {
                         if (((struct PlayerD368 *)arg0)->f30 & 0x200000) {
                             ((union RecordD368 *)((struct PlayerD368 *)arg0)->f144)->w1_b20_n5.value = ((struct PlayerD368 *)arg0)->f28;
                         } else {
+#ifdef REGION_JP
+do {
+#endif
                             ((union RecordD368 *)((struct PlayerD368 *)arg0)->f144)->w1_b20_n5.value = ((u32) (0)) >> 4;
+#ifdef REGION_JP
+} while (0);
+#endif
                         }
                         var_r5_10 = arg0 + PLAYER_FIELD(0x144);
                         ((union RecordD368 *)((struct PlayerD368 *)arg0)->f144)->w1_b14_n3.value = ((u32) (0)) >> 14;
@@ -3735,7 +3753,13 @@ do {
                             if (((struct PlayerD368 *)arg0)->f30 & 0x200000) {
                                 ((union RecordD368 *)((struct PlayerD368 *)arg0)->f144)->w1_b20_n5.value = ((struct PlayerD368 *)arg0)->f28;
                             } else {
+#ifdef REGION_JP
+do {
+#endif
                                 ((union RecordD368 *)((struct PlayerD368 *)arg0)->f144)->w1_b20_n5.value = ((u32) (0)) >> 4;
+#ifdef REGION_JP
+} while (0);
+#endif
                             }
                             ((union RecordD368 *)((struct PlayerD368 *)arg0)->f144)->w1_b14_n3.value = ((u32) (0)) >> 14;
                             temp_r5_10 = ((struct PlayerD368 *)arg0)->f144;
@@ -3955,7 +3979,13 @@ do {
                                                         ((union RecordD368 *)((struct PlayerD368 *)arg0)->f144)->w0_b28_n4.value = (s16) ((struct PlayerD368 *)arg0)->f1C;
                                                     }
                                                 } else {
+#ifdef REGION_JP
+do {
+#endif
                                                     ((union RecordD368 *)((struct PlayerD368 *)arg0)->f144)->w1_b6_n1.value = ((u32) (0)) >> 6;
+#ifdef REGION_JP
+} while (0);
+#endif
                                                 }
                                                 var_r1_14 = arg0 + PLAYER_FIELD(0x110);
                                                 goto block_1293;
@@ -4060,7 +4090,13 @@ do {
                                                     ((struct PlayerD368 *)arg0)->f1C = (s16) temp_r1_47;
                                                     ((union RecordD368 *)temp_r3_45)->w0_b28_n4.value = temp_r1_47;
                                                 } else {
+#ifdef REGION_JP
+do {
+#endif
                                                     ((union RecordD368 *)((struct PlayerD368 *)arg0)->f144)->w1_b6_n1.value = ((u32) (0)) >> 6;
+#ifdef REGION_JP
+} while (0);
+#endif
                                                 }
                                                 var_r1_14 = arg0 + PLAYER_FIELD(0x110);
                     block_1293:
@@ -4078,7 +4114,13 @@ do {
                 temp_r4_42 = ((struct PlayerD368 *)arg0)->f144;
                 temp_r0_116 = d368_sub_0800CCCC();
                 ((union RecordD368 *)temp_r4_42)->w1_b0_n6.value = ((s32) ((0U - (u32) temp_r0_116) | (u32) temp_r0_116) >> 0x1F) & 0x20;
+#ifdef REGION_JP
+do {
+#endif
                 ((union RecordD368 *)((struct PlayerD368 *)arg0)->f144)->w1_b6_n4.value = ((u32) (0)) >> 6;
+#ifdef REGION_JP
+} while (0);
+#endif
                 break;
             case 12:                                /* switch 16 */
                 ((union RecordD368 *)((struct PlayerD368 *)arg0)->f144)->w0_b0_n4.value = temp_r3_8;
