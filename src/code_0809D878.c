@@ -2183,7 +2183,7 @@ void sub_080A0B44(void)
     u16 frame1, tick1, frame2, tick2;
     s16 screenX, screenY;
     s32 velocity[2];
-#if !defined(REGION_USA) && !defined(REGION_JP)
+#if !defined(REGION_USA)
     register struct ActorA0B44 **ref asm("sl");
 #endif
     struct SubA0B44 *sub;
@@ -2209,11 +2209,14 @@ void sub_080A0B44(void)
     struct SpriteA0B44 *s2;
 #endif
 
-#if defined(REGION_USA) || defined(REGION_JP)
+#if defined(REGION_USA)
     sub = &actorA0B44->sub;
 #else
     ref = &actorA0B44;
     sub = &(*ref)->sub;
+#ifdef REGION_JP
+    asm("" :: "r"(ref));
+#endif
 #endif
     initA0B44(&sprite1, 0x5000A, variantA0B44, -1, 1);
     initA0B44(&sprite2, 0x5000A, variantA0B44, -1, 1);
@@ -2230,10 +2233,7 @@ void sub_080A0B44(void)
     tick = 0;
     state = 0;
     running = 1;
-#ifdef REGION_JP
-    s2 = &sprite2;
-#define sprite2 (*s2)
-#endif
+
     do {
         switch (state) {
         case 0:
@@ -2398,9 +2398,7 @@ void sub_080A0B44(void)
     *(u32 *)((u8 *)sub_0800048C() + 8) = lastRunning;
     sub_080003F0();
 }
-#ifdef REGION_JP
-#undef sprite2
-#endif
+
 /* [CleanupImpactHomingActor] Actor +0x5C nonzero releases impact task, auxiliary task, homing task and scale
  * task; always clears peer rings, mask and palette. */
 void sub_080A0F64(void) {
