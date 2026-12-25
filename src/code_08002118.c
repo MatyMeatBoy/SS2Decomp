@@ -2357,8 +2357,13 @@ block_206:
             sub_0805865C(0x10);
             if (var_r9 == next) {
                 
+#ifdef REGION_JP
+                ((struct NameRec3984 *)arg0)->name[var_r9 + 1] = 0;
+                ((struct NameRec3984 *)arg0)->name[var_r9] = 0xFFFD;
+#else
                 ((struct NameRec3984 *)arg0)->name[var_r9] = 0xFFFD;
                 ((struct NameRec3984 *)arg0)->name[var_r9 + 1] = 0;
+#endif
                 var_r9--;
                 deleteMaskC6 = var_r9 & 0x8000;
                 
