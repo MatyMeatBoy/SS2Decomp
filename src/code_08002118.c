@@ -2380,8 +2380,12 @@ block_206:
             } else {
                 
 #ifdef REGION_JP
-                u16 *b = ((struct NameRec3984 *)arg0)->name;
-                u16 *n = b + var_r9;
+                u32 o;
+                u16 *b;
+                u16 *n;
+                o = var_r9 * 2;
+                b = ((struct NameRec3984 *)arg0)->name;
+                n = (u16 *)((u8 *)b + o);
                 if (*n == 0xFF) {
                     var_r9--;
                     if (var_r9 & 0x8000)
