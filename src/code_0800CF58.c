@@ -1640,12 +1640,18 @@ block_197:
                             break;
                         case 6:
                         case 8:
+#ifdef REGION_JP
+do {
+#endif
                             if (var_r6->f4 == 4 && (d368_sub_0800CCCC() != 0 || d368_sub_0801DF8C() != 0 || d368_sub_08056E90() != 0)) {
                                 d368_sub_0805AD78(M2C_FIELD(d368_gUnk_030034E0, u16 *, SAVE_FIELD(0x68)));
                                 var_r6->f0 = 0;
                                 ((struct PlayerD368 *)arg0)->f64 = (u16) ((struct PlayerD368 *)arg0)->fC;
                                 d368_sub_0806617C();
                             }
+#ifdef REGION_JP
+} while (0);
+#endif
                             break;
                         case 5:
                             if (var_r6->f4 != 7) break;
