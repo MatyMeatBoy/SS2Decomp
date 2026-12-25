@@ -1588,6 +1588,7 @@ block_197:
                     if ((s32) temp_r1_9 < 0 && temp_r1_9 != -2) {
                     } else if (var_r6->f2 <= 3U) {
                         switch (effectOwnerTableD368[temp_r0_17 = var_r6->f2].fC) {
+#ifndef REGION_JP
                         case 2:
                             if (var_r6->f4 != 7) break;
                             if (effectOwnerTableD368[temp_r0_17].f30 & 0x2000) continue;
@@ -1608,6 +1609,7 @@ block_197:
                             }
                             } while (0);
                             break;
+#endif
                         case 3:
                             if (var_r6->f4 != 6) break;
                             if (effectOwnerTableD368[temp_r0_17].f30 & 0x2000) continue;
@@ -1658,6 +1660,9 @@ do {
 } while (0);
 #endif
                             break;
+#ifdef REGION_JP
+                        case 2:
+#endif
                         case 5:
                             if (var_r6->f4 != 7) break;
                             if (effectOwnerTableD368[temp_r0_17].f30 & 0x2000) continue;
