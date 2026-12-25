@@ -2370,6 +2370,12 @@ do {
             effectA0B44(5, 60, 7);
         else
             effectA0B44(5, 15, 5);
+#ifdef REGION_JP
+        playersA0B44[sub_080020F4()].motion = 0xFFFE;
+        player = sub_080020F4();
+        actor = actorA0B44;
+        playersA0B44[player].seen[actor->id] = actor->serial++;
+#else
         {
             u32 motionPlayer = sub_080020F4();
             u8 *playerBase = (u8 *)playersA0B44;
@@ -2387,6 +2393,7 @@ do {
             playerBase += PLAYER_FIELD(0xE4);
             *(u32 *)(seenByteOffset + (u32)playerBase) = actor->serial++;
         }
+#endif
 #if defined(REGION_USA) || defined(REGION_JP)
         hit = 1;
 #else
