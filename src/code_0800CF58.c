@@ -1570,8 +1570,14 @@ block_197:
                 temp_r0_15 = sp198;
                 sp198 = (u32) temp_r0_15 + 1;
                 if (var_r2_3 < temp_r0_15) {
+#ifdef REGION_JP
+do {
+#endif
                     sp198 = 0;
                     temp_r0_16 = ((struct PlayerD368 *)arg0)->fC2 + 0xA;
+#ifdef REGION_JP
+} while (0);
+#endif
                     ((struct PlayerD368 *)arg0)->fC2 = temp_r0_16;
                     if ((s32) (s16) temp_r0_16 > (s32) (s16) ((struct PlayerD368 *)arg0)->f60) {
                         ((struct PlayerD368 *)arg0)->fC2 = ((struct PlayerD368 *)arg0)->f60;
@@ -3529,7 +3535,13 @@ retry63_1_done:
                 if (((struct PlayerD368 *)arg0)->f20 == 0) {
                     ((union RecordD368 *)((struct PlayerD368 *)arg0)->f144)->w1_b28_n1.value = ((u32) ((struct PlayerD368 *)arg0)->f30 >> 0xA) & 1 & 1;
                 } else {
+#ifdef REGION_JP
+do {
+#endif
                     ((union RecordD368 *)((struct PlayerD368 *)arg0)->f144)->w1_b28_n1.value = ((u32) (0)) >> 4;
+#ifdef REGION_JP
+} while (0);
+#endif
                 }
                 if (d368_sub_0800CD34() != 0) {
 
@@ -3585,7 +3597,13 @@ retry63_1_done:
 
                 } else {
                     if (8 & ((struct PlayerD368 *)arg0)->f14) {
+#ifdef REGION_JP
+do {
+#endif
                         var_r0_28 = 7 & M2C_FIELD(((struct PlayerD368 *)arg0)->f144, u8 *, 6);
+#ifdef REGION_JP
+} while (0);
+#endif
                         var_r1_10 = 0x20;
                         M2C_FIELD(((struct PlayerD368 *)arg0)->f144, s8 *, 6) = (s8) (var_r0_28 | var_r1_10);
                         break;
@@ -3876,7 +3894,13 @@ do {
                     void *p7D368 = *var_r5_10;
                     { u32 sh7D368 = sp170 << 1; M2C_FIELD(p7D368, s8 *, 7) = (M2C_FIELD(p7D368, s8 *, 7) & ~0xE) | sh7D368; }
                 } else {
+#ifdef REGION_JP
+do {
+#endif
                     ((union RecordD368 *)*var_r5_10)->w1_b25_n3.value = 0;
+#ifdef REGION_JP
+} while (0);
+#endif
                 }
                 var_r5_10 = arg0 + PLAYER_FIELD(0x144);
                 ((union RecordD368 *)((struct PlayerD368 *)arg0)->f144)->w1_b14_n3.value = ((struct PlayerD368 *)arg0)->f26;
@@ -4089,7 +4113,13 @@ do {
                 temp_r0_120 = (void *) d368_sub_08007290(M2C_FIELD(d368_gUnk_030034E0, u16 *, SAVE_FIELD(0x132)) | 0x110000);
                 asm("" : "+r"(temp_r0_120));
                 { u8 *stD368 = temp_r0_120;
+#ifdef REGION_JP
+do {
+#endif
                 ((union RecordD368 *)((struct PlayerD368 *)arg0)->f144)->w1_b11_n8.value = M2C_FIELD(stD368, u32 *, ITEM_FIELD(0xA4)) & 0xF;
+#ifdef REGION_JP
+} while (0);
+#endif
                 ((union RecordD368 *)((struct PlayerD368 *)arg0)->f144)->w1_b19_n5.value = (u32) M2C_FIELD(stD368, u32 *, ITEM_FIELD(0xA4)) >> 4; }
                 break;
             }
