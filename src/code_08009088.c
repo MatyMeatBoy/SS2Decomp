@@ -2269,7 +2269,7 @@ void sub_0800BEC0(void)
     u32 n;
     s32 posX, posY;
     s32 speed;
-    s16 phase;
+    JP_ALT(s16, u16) phase;
     s32 inRange;
     s32 flagA, flagB;
     s32 handle;
