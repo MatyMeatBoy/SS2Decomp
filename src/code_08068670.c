@@ -3746,10 +3746,10 @@ JP_ALT(,localDone:)
             if (list[i] == local) {
                 p = &t072Players[local];
 #ifdef REGION_JP
-                { register struct T072Player *pl asm("ip") = t072Players;
+                { register struct T072Player *pl asm("ip"); register struct T072Player *base asm("r0") = t072Players;
                 e2 = p->effects;
                 i = 0;
-                asm("" : "+r"(pl)); /* JP keeps the player base in ip */
+                asm("mov %0, %1" : "=r"(pl) : "r"(base)); /* JP copies the player base into ip after i = 0 */
                 for (; i < 8; i++, e2++) {
 #else
 #define pl t072Players
