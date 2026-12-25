@@ -1772,6 +1772,11 @@ void sub_08016F28(struct Obj16F28 *self)
     u8 act;
     s32 dist;
     u32 active;
+#ifdef REGION_JP
+    struct Plr16F28 *pl2; /* JP reads the player row through a second name */
+#else
+#define pl2 pl
+#endif
     u32 dir;
     struct Obj16F28 *e;
     u32 tx, ty;
@@ -1957,9 +1962,12 @@ void sub_08016F28(struct Obj16F28 *self)
                         u32 prod = self->thi * sizeof(struct Plr16F28);
                         pl = players16F28;
                         pl = (struct Plr16F28 *)((u8 *)pl + prod);
+#ifdef REGION_JP
+                        pl2 = pl;
+#endif
                         if ((s32)(*((u8 *)pl->pos + 4) << 26) < 0)
                             self->flags |= 1;
-                        dir = dir16F28(self, pl->pos->x, pl->pos->y);
+                        dir = dir16F28(self, pl2->pos->x, pl2->pos->y);
                         self->dir = dir;
                     }
                     {
@@ -1999,11 +2007,14 @@ void sub_08016F28(struct Obj16F28 *self)
         u32 prod = self->thi * sizeof(struct Plr16F28);
         pl = players16F28;
         pl = (struct Plr16F28 *)((u8 *)pl + prod);
+#ifdef REGION_JP
+        pl2 = pl;
+#endif
         if ((s32)(*((u8 *)pl->pos + 4) << 26) < 0)
             self->flags |= 1;
         do { dir = dir16F28(self, pl->pos->x, pl->pos->y); } while (0);
-        tx = pl->pos->x;
-        ty = pl->pos->y;
+        tx = pl2->pos->x;
+        ty = pl2->pos->y;
     }
     switch (self->action) {
     case 1:
@@ -2148,6 +2159,7 @@ void sub_08016F28(struct Obj16F28 *self)
             self->flags |= 1;
         break;
     }
+#undef pl2
 #else
     u8 act;
     s32 dist;
