@@ -1575,14 +1575,8 @@ block_197:
 #endif
                 sp198 = (u32) temp_r0_15 + 1;
                 if (var_r2_3 < temp_r0_15) {
-#ifdef REGION_JP
-do {
-#endif
                     sp198 = 0;
                     temp_r0_16 = ((struct PlayerD368 *)arg0)->fC2 + 0xA;
-#ifdef REGION_JP
-} while (0);
-#endif
                     ((struct PlayerD368 *)arg0)->fC2 = temp_r0_16;
                     if ((s32) (s16) temp_r0_16 > (s32) (s16) ((struct PlayerD368 *)arg0)->f60) {
                         ((struct PlayerD368 *)arg0)->fC2 = ((struct PlayerD368 *)arg0)->f60;
