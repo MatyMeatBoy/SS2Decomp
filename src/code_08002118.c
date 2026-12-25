@@ -2550,10 +2550,10 @@ finish3984:
     ((void (*)(unsigned long long))sub_08000420)(0x25A112EBFULL);
     goto epilogue3984;
 block_374:
+        for (var_r6 = 0; var_r6 <= 7; var_r6++) {
 #ifdef REGION_JP
         one = 1;
 #endif
-        for (var_r6 = 0; var_r6 <= 7; var_r6++) {
         if ((u32) (u16) (timer - 4) > 2U) {
             if (state == var_r6) {
                 x[var_r6] = one;
