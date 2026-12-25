@@ -2194,7 +2194,7 @@ void sub_080A0B44(void)
     u8 tick;
     u32 animArg;
     u8 timer, steps;
-    u32 running, hit;
+    JP_ALT(u32, s16) running, hit;
     u32 lastRunning;
     s32 state;
     u8 anim;
