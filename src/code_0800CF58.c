@@ -4852,7 +4852,13 @@ animationClassDoneD368:
                     var_r4_11 = 0;
                     for (sp128 = 0; sp128 < d368_sub_08002164(); sp128++) {
                         u8 *plD = (u8 *)&d368_gUnk_03003CE0; temp_r1_56 = PLAYER_SIZE * sp128;
+#ifdef REGION_JP
+do {
+#endif
                         temp_r2_63 = *(void **)(temp_r1_56 + ((u8 *)&d368_gUnk_03003CE0 + PLAYER_FIELD(0x148)));
+#ifdef REGION_JP
+} while (0);
+#endif
                         if ((((u32) ((u32) M2C_FIELD(temp_r2_63, u8 *, 0) << 0x1C) >> 0x1C) == 0xE) && (*(u16 *)(temp_r1_56 + plD + PLAYER_FIELD(0xB6)) != 0)) {
                             if (((u8) M2C_FIELD(temp_r2_63, u8 *, 6) >> 3) == 6) {
                                 var_r4_11 += 1;
