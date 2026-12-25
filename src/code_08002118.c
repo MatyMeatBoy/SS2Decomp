@@ -1476,11 +1476,7 @@ extern struct Resource3984 resource3984[] asm("gUnk_08479140");
 struct NameRec3984 { u8 pad[0x10]; u16 name[12]; };
 extern u16 menuPos3984[][2] asm("gUnk_08366E0C");
 void sub_08003984(u8 *arg0, s32 arg1) {
-#ifdef REGION_JP
-    register u32 one asm("sl"); /* JP keeps the constant 1 of the final draw loop in sl */
-#else
 #define one 1
-#endif
     u32 gridResultC5;
     u32 gridResult2C5;
 #ifndef REGION_JP
@@ -1512,7 +1508,7 @@ void sub_08003984(u8 *arg0, s32 arg1) {
 #ifdef REGION_JP
     u16 state;
     u16 selection;
-    s32 language;
+    u16 language;
     u16 current;
 #else
     u16 state;
@@ -2446,7 +2442,11 @@ block_206:
                                 var_r3_3++;
                         }
                     }
+#ifdef REGION_JP
+                    if (var_r3_3 != 0) {
+#else
                     if (({ register u32 flagC11 asm("r3") = var_r3_3; asm("" : "=r"(flagC11) : "0"(flagC11)); flagC11; }) != 0) {
+#endif
                         sub_08000C08(0x10, 8);
                         timer = 4;
                         current = 0;
@@ -2556,17 +2556,7 @@ finish3984:
     goto epilogue3984;
 block_374:
         for (var_r6 = 0; var_r6 <= 7; var_r6++) {
-#ifdef REGION_JP
-        one = 1;
-#endif
-        JP_LOOP_PAD8;
-        JP_LOOP_PAD8;
-        JP_LOOP_PAD8;
-        JP_LOOP_PAD8;
         if ((u32) (u16) (timer - 4) > 2U) {
-#ifdef REGION_JP
-do {
-#endif
             if (state == var_r6) {
                 x[var_r6] = one;
                 sub_08000AF0(var_r6 + 0x10, labels[var_r6].data + (M2C_FIELD(arg0, u8 *, 2) << 5), 1U);
@@ -2576,24 +2566,15 @@ do {
                 sub_08000AF0(var_r6 + 0x10, labels[var_r6].data, 1U);
                 sub_08065370((u8 *)&icons[var_r6], x[var_r6], (s32) &widths[var_r6], (s32) &heights[var_r6], one);
             }
-#ifdef REGION_JP
-} while (0);
-#endif
         }
         sub_080659BC((u8 *)&icons[var_r6], menuPos3984[var_r6][0], menuPos3984[var_r6][1], x[var_r6], widths[var_r6], one);
         }
         if (arg1 != 0) {
         if ((u32) (u16) (timer - 4) > 2U) {
             if (state == var_r6) {
-#ifdef REGION_JP
-do {
-#endif
                 x[var_r6] = 1;
                 sub_08000AF0(var_r6 + 0x10, labels[var_r6].data + (M2C_FIELD(arg0, u8 *, 2) << 5), 1U);
                 sub_08065370((u8 *)&icons[var_r6], x[var_r6], (s32) &widths[var_r6], (s32) &heights[var_r6], 0);
-#ifdef REGION_JP
-} while (0);
-#endif
             } else {
                 x[var_r6] = 0;
                 sub_08000AF0(var_r6 + 0x10, labels[var_r6].data, 1U);
