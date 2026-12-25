@@ -1512,7 +1512,7 @@ void sub_08003984(u8 *arg0, s32 arg1) {
 #ifdef REGION_JP
     u16 state;
     u16 selection;
-    u16 language;
+    s32 language;
     u16 current;
 #else
     u16 state;
