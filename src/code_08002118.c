@@ -1507,7 +1507,7 @@ void sub_08003984(u8 *arg0, s32 arg1) {
     u16 widths[10], heights[10], x[10], y[4];
     struct Sprite3984 icons[9], labels[9];
     struct Sprite3984 cursor;
-    u8 panel[0x34]; u16 pair[2], buffer[JP_VAL(0x21, 0x13)];
+    u8 panel[0x34]; u16 pair[2], buffer[JP_VAL(0x21, 0x11)];
     u16 lastWidth;
     u16 lastHeight;
     union Bg3984 bg;
