@@ -2576,9 +2576,15 @@ do {
         if (arg1 != 0) {
         if ((u32) (u16) (timer - 4) > 2U) {
             if (state == var_r6) {
+#ifdef REGION_JP
+do {
+#endif
                 x[var_r6] = 1;
                 sub_08000AF0(var_r6 + 0x10, labels[var_r6].data + (M2C_FIELD(arg0, u8 *, 2) << 5), 1U);
                 sub_08065370((u8 *)&icons[var_r6], x[var_r6], (s32) &widths[var_r6], (s32) &heights[var_r6], 0);
+#ifdef REGION_JP
+} while (0);
+#endif
             } else {
                 x[var_r6] = 0;
                 sub_08000AF0(var_r6 + 0x10, labels[var_r6].data, 1U);
