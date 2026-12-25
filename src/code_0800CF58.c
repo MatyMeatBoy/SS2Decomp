@@ -3501,6 +3501,9 @@ retry63_1_done:
             }
         }
         temp_r3_8 = ((struct PlayerD368 *)arg0)->f20;
+#ifdef REGION_JP
+        do {
+#endif
         if ((u32) temp_r3_8 > 0xEU) {
 
         } else {
@@ -4079,6 +4082,9 @@ retry63_1_done:
                 break;
             }
         }
+#ifdef REGION_JP
+        } while (0);
+#endif
         if (((struct PlayerD368 *)arg0)->f20 != 0xD) {
             ((union RecordD368 *)((struct PlayerD368 *)arg0)->f144)->w1_b0_n6.value |= gUnk_03003170.f90;
             if (d368_sub_0800CFF0() == 0) {
