@@ -3813,13 +3813,18 @@ void sub_0806DB1C(struct T072DBArgs *arg) {
     u8 list[4];
     s16 distances[6];
     u16 range;
+#ifndef REGION_JP
     u32 x, y;
+#endif
     u32 player;
     u32 bit;
     u32 offset;
     u16 level, count, i;
     u32 initialPlayer;
     s32 local;
+#ifdef REGION_JP
+    u32 x, y;
+#endif
     struct T072DBPlayer *p, *other, *costPlayer; u16 *wait, *ready;
     struct T072DBEffect *e, *start;
     u16 *sprite;
