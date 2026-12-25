@@ -3951,7 +3951,13 @@ do {
                 temp_r4_36 = ((struct PlayerD368 *)arg0)->f144;
                 temp_r0_110 = d368_sub_0800CCCC();
                 ((union RecordD368 *)temp_r4_36)->w1_b0_n6.value = ((s32) ((0U - (u32) temp_r0_110) | (u32) temp_r0_110) >> 0x1F) & 0x20;
+#ifdef REGION_JP
+do {
+#endif
                 ((union RecordD368 *)((struct PlayerD368 *)arg0)->f144)->w1_b6_n1.value = ((u32) (0)) >> 6;
+#ifdef REGION_JP
+} while (0);
+#endif
                 temp_r0_111 = d368_sub_0801DE60();
                 switch (temp_r0_111) {
                 case 3:
