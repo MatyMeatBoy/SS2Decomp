@@ -2474,13 +2474,8 @@ block_206:
         }
         switch (language) {                                /* switch 8; irregular */
         case 0:                                     /* switch 8 */
-#ifdef REGION_JP
-            reg3984.v1 = language;
-            reg3984.h1 = language;
-#else
             reg3984.h1 = language;
             reg3984.v1 = language;
-#endif
             break;
         case 1:                                     /* switch 8 */
             reg3984.h1 = 0x100;
