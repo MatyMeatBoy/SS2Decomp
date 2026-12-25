@@ -1510,8 +1510,8 @@ void sub_08003984(u8 *arg0, s32 arg1) {
     u16 lastHeight;
     union Bg3984 bg;
 #ifdef REGION_JP
-    u16 selection;
     u16 state;
+    u16 selection;
     u16 language;
     u16 current;
 #else
@@ -1901,7 +1901,7 @@ void sub_08003984(u8 *arg0, s32 arg1) {
 loop_107:
                 ((struct NameRec3984 *)arg0)->name[var_r6] = *(var_r7 + var_r6);
                 var_r6 += 1;
-                if ((u32) var_r6 <= 8U) {
+                if ((u32) var_r6 <= JP_VAL(8U, 6U)) {
                     if (*(var_r7 + var_r6) == 0xFFFF) {
                         ((struct NameRec3984 *)arg0)->name[var_r6] = 0xFFFD;
                     } else {
@@ -1968,7 +1968,7 @@ loop_107:
             asm("" : : "r"(temp_r4_11));
             var_r7 = ((u16 *(*)(s32))sub_08007290)((temp_r4_11 + 0x42F) | 0x140000);
             var_r7 += 2;
-            sub_0801A3D0((u8 *)var_r7, (u16) (0xF - ((u32) sub_0801A638((u8 *)var_r7) >> 1)), 1U);
+            sub_0801A3D0((u8 *)var_r7, (u16) (0xF - JP_ALT((u32) sub_0801A638((u8 *)var_r7) >> 1, (u32) sub_0801A638((u8 *)var_r7))), 1U);
             temp_r1_3 = substate;
             substate = (u32) (u16) (temp_r1_3 + 1);
             if ((u32) prev <= temp_r1_3) {
@@ -2229,7 +2229,12 @@ block_206:
             sub_08065264(&panel[0], 0xC2, 0x8E, 4, y[0]);
         }
         sub_0801A3D0((u8 *)(((u16 *(*)(s32))sub_08007290)(0x140443) + 2), 2U, 0x12U);
+#ifdef REGION_JP
+        { u8 *nameC4 = arg0 + 0x10; /* JP centres the name */
+        ((void (*)(const u8 *, s32, s32))sub_0801A764)(nameC4, 0x78 - sub_0801A638(nameC4) * 4, 0x10U); }
+#else
         ((void (*)(const u8 *, s32, s32))sub_0801A764)(arg0 + 0x10, 0x58U, 0x10U);
+#endif
         goto block_374;
     case 5:                                         /* switch 2 */
         sub_08000C08(8, 2);
@@ -2498,6 +2503,7 @@ block_206:
         sub_08065230(&cursor, targetX, targetY, 0x10U, 0);
         goto block_374;
     case 6:                                         /* switch 2 */
+#ifndef REGION_JP /* JP keeps the trailing spaces: no terminator cleanup */
         var_r3_4 = 0;
         var_r6 = 8;
         nm = (void *)(arg0 + 0x10);
@@ -2523,6 +2529,7 @@ block_368:
                 goto loop_363;
             }
         }
+#endif
         sub_0801ABE8(6);
         sub_080003F0();
         sub_080003F0();
