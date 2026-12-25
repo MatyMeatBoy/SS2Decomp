@@ -1476,9 +1476,18 @@ extern struct Resource3984 resource3984[] asm("gUnk_08479140");
 struct NameRec3984 { u8 pad[0x10]; u16 name[12]; };
 extern u16 menuPos3984[][2] asm("gUnk_08366E0C");
 void sub_08003984(u8 *arg0, s32 arg1) {
+#ifdef REGION_JP
+    register u32 one asm("sl"); /* JP keeps the constant 1 of the final draw loop in sl */
+#else
+#define one 1
+#endif
     u32 gridResultC5;
     u32 gridResult2C5;
+#ifdef REGION_JP
+    u16 language;
+#else
     s32 language = 2;
+#endif
     s32 setupZero3984;
     u32 vramBase3984;
     s32 nextChar03984, nextChar13984, nextChar23984, nextChar33984, nextChar43984;
@@ -1498,7 +1507,7 @@ void sub_08003984(u8 *arg0, s32 arg1) {
     u16 widths[10], heights[10], x[10], y[4];
     struct Sprite3984 icons[9], labels[9];
     struct Sprite3984 cursor;
-    u8 panel[0x34]; u16 pair[2], buffer[JP_VAL(0x21, 0x11)];
+    u8 panel[0x34]; u16 pair[2], buffer[JP_VAL(0x21, 0x13)];
     u16 lastWidth;
     u16 lastHeight;
     union Bg3984 bg;
@@ -1677,6 +1686,9 @@ void sub_08003984(u8 *arg0, s32 arg1) {
     M2C_FIELD(temp_r5_2, u16 *, 0) = (u16) state;
     M2C_FIELD(temp_r3, u16 *, 2) = (u16) state;
     M2C_FIELD(temp_r5_2, u16 *, 2) = (u16) state;
+#ifdef REGION_JP
+    language = 0;
+#endif
     current = 0;
     cursorX = 0;
     cursorY = 0;
@@ -2099,6 +2111,19 @@ loop_107:
             sub_0805865C(0xF);
             sub_0801A664(0, 2);
             reg3984.h0 = temp_r4_14;
+#ifdef REGION_JP
+            var_r9 = (u16) sub_0801A638(arg0 + 0x10);
+            if (var_r9 > 5)
+                var_r9 = 5;
+            next = var_r9;
+            current = 0;
+            bg.half = 0xD800;
+            sub_08000AA8(1U, &bg.half);
+            sub_080009C0(0x200, 0, 1);
+            sub_0800903C(0xC, 0x28, 1, 8, 6, current);
+            sub_08006550(0x10, 9, 0x32);
+            timer = 5;
+#else
             asm("" : "=r"(var_r9) : "0"(0));
             temp_r0_12 = (u16) sub_0801A638(arg0 + 0x10);
             next = (u32) temp_r0_12;
@@ -2112,6 +2137,7 @@ loop_107:
             sub_08006550(0x10, 9, 0x32);
             timer = 5;
             current = var_r9;
+#endif
         } else {
             if (keys3984 == 2) {
                 sub_0805865C(0x10);
@@ -2204,10 +2230,10 @@ block_206:
         sub_08000C08(8, 2);
         if (keys3984 & 0x100) {
             
-            if (var_r9 <= 6) {
+            if (var_r9 <= JP_VAL(6, 4)) {
                 /* Keep the test and store addresses separate through GCSE. */
                 if (next == var_r9 || ((struct NameRec3984 *)arg0)->name[var_r9] == 0xFFFD) {
-                    ((struct NameRec3984 *)arg0)->name[var_r9] = 0x51;
+                    ((struct NameRec3984 *)arg0)->name[var_r9] = JP_VAL(0x51, 0xFF);
                     ((struct NameRec3984 *)arg0)->name[var_r9 + 1] = 0xFFFD;
                     var_r9++;
                     next = var_r9;
@@ -2308,7 +2334,7 @@ block_206:
                 break;
             }
             
-            if (var_r9 <= 6) {
+            if (var_r9 <= JP_VAL(6, 4)) {
                 var_r9++;
                 if (var_r9 > next) {
                     ((struct NameRec3984 *)arg0)->name[var_r9] = 0xFFFD;
@@ -2343,9 +2369,19 @@ block_206:
                 next = var_r9;
             } else {
                 
+#ifdef REGION_JP
+                u16 *n = &((struct NameRec3984 *)arg0)->name[var_r9];
+                if (*n == 0xFF) {
+                    var_r9--;
+                    if (var_r9 & 0x8000)
+                        var_r9 = 0;
+                } else {
+                    *n = 0xFF;
+                }
+#else
                 u16 c = ((struct NameRec3984 *)arg0)->name[var_r9];
                 
-                if (c == 0x51) {
+                if (c == JP_VAL(0x51, 0xFF)) {
                     var_r9--;
                     if (var_r9 & 0x8000) {
                         timer = 3;
@@ -2360,7 +2396,7 @@ block_206:
                         var_r9 = 0;
                     }
                 } else {
-                    ((struct NameRec3984 *)arg0)->name[var_r9] = 0x51;
+                    ((struct NameRec3984 *)arg0)->name[var_r9] = JP_VAL(0x51, 0xFF);
                     if (var_r9 == 0) {
                         timer = 3;
                         sub_080009F8(0x200, 0, 1);
@@ -2373,6 +2409,7 @@ block_206:
                         }
                     }
                 }
+#endif
             }
         } else {
             
@@ -2380,7 +2417,7 @@ block_206:
                 if (sub_0801A638((u8 *)((struct NameRec3984 *)arg0)->name) != 0) {
                     var_r3_3 = 0;
                     var_r6 = 0;
-                    if (((struct NameRec3984 *)arg0)->name[0] != 0x51) {
+                    if (((struct NameRec3984 *)arg0)->name[0] != JP_VAL(0x51, 0xFF)) {
                         var_r3_3 = ((struct NameRec3984 *)arg0)->name[0] != 0xFFFD;
                     } else {
                     loop8_3984:
@@ -2388,7 +2425,7 @@ block_206:
                         if (var_r6 <= 7) {
                             
                             temp_r0_17 = ((struct NameRec3984 *)arg0)->name[var_r6];
-                            if (temp_r0_17 == 0x51)
+                            if (temp_r0_17 == JP_VAL(0x51, 0xFF))
                                 goto loop8_3984;
                             if (temp_r0_17 != 0xFFFD)
                                 var_r3_3++;
@@ -2406,6 +2443,14 @@ block_206:
                     sub_0805865C(0x61);
                 }
             }
+#ifdef REGION_JP
+            else if (keys3984 == 4) {
+                language++;
+                if (language > 2)
+                    language = 0;
+                current = 0;
+            }
+#endif
         }
         switch (language) {                                /* switch 8; irregular */
         case 0:                                     /* switch 8 */
@@ -2461,7 +2506,7 @@ loop_363:
             goto block_368;
         }
         if (var_r3_4 == 1) {
-            if (nm->n[var_r6] == 0x51) {
+            if (nm->n[var_r6] == JP_VAL(0x51, 0xFF)) {
                 nm->n[var_r6] = cleanupEnd3984;
                 nm->n[var_r6 + 1] = cleanupZero3984;
                 goto block_368;
@@ -2493,19 +2538,22 @@ finish3984:
     ((void (*)(unsigned long long))sub_08000420)(0x25A112EBFULL);
     goto epilogue3984;
 block_374:
+#ifdef REGION_JP
+        one = 1;
+#endif
         for (var_r6 = 0; var_r6 <= 7; var_r6++) {
         if ((u32) (u16) (timer - 4) > 2U) {
             if (state == var_r6) {
-                x[var_r6] = 1;
+                x[var_r6] = one;
                 sub_08000AF0(var_r6 + 0x10, labels[var_r6].data + (M2C_FIELD(arg0, u8 *, 2) << 5), 1U);
                 sub_08065370((u8 *)&icons[var_r6], x[var_r6], (s32) &widths[var_r6], (s32) &heights[var_r6], 0);
             } else {
                 x[var_r6] = 0;
                 sub_08000AF0(var_r6 + 0x10, labels[var_r6].data, 1U);
-                sub_08065370((u8 *)&icons[var_r6], x[var_r6], (s32) &widths[var_r6], (s32) &heights[var_r6], 1);
+                sub_08065370((u8 *)&icons[var_r6], x[var_r6], (s32) &widths[var_r6], (s32) &heights[var_r6], one);
             }
         }
-        sub_080659BC((u8 *)&icons[var_r6], menuPos3984[var_r6][0], menuPos3984[var_r6][1], x[var_r6], widths[var_r6], 1);
+        sub_080659BC((u8 *)&icons[var_r6], menuPos3984[var_r6][0], menuPos3984[var_r6][1], x[var_r6], widths[var_r6], one);
         }
         if (arg1 != 0) {
         if ((u32) (u16) (timer - 4) > 2U) {
@@ -2528,6 +2576,7 @@ block_374:
 epilogue3984:
     return;
 }
+#undef one
 #else
 void sub_08003984(u8 *arg0, s32 arg1) {
     u32 gridResultC5;
