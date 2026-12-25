@@ -2444,13 +2444,8 @@ block_206:
                     }
                     if (({ register u32 flagC11 asm("r3") = var_r3_3; asm("" : "=r"(flagC11) : "0"(flagC11)); flagC11; }) != 0) {
                         sub_08000C08(0x10, 8);
-#ifdef REGION_JP
-                        current = 0;
-                        timer = 4;
-#else
                         timer = 4;
                         current = 0;
-#endif
                         sub_0805865C(0xDC);
                     } else {
                         sub_0805865C(0x61);
@@ -2497,7 +2492,7 @@ block_206:
         }
         ((void (*)(const u8 *, s32, s32))sub_0801A764)((u8 *)((struct NameRec3984 *)arg0)->name, JP_VAL(0x58U, 0x60U), 0x10U);
         sub_08065370(&cursor, 5U, (s32) &lastWidth, (s32) &lastHeight, 1);
-        sub_080659BC(&cursor, (var_r9 * 8) + 0x58, 0x18, 5U, (s32) lastWidth, 1);
+        sub_080659BC(&cursor, (var_r9 * 8) + JP_VAL(0x58, 0x60), 0x18, 5U, (s32) lastWidth, 1);
         targetX += (newX - targetX) / 2;
         targetY += (newY - targetY) / 2;
         if (__builtin_abs(newX - targetX) <= 1) {
