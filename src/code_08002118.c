@@ -2555,6 +2555,9 @@ block_374:
         one = 1;
 #endif
         if ((u32) (u16) (timer - 4) > 2U) {
+#ifdef REGION_JP
+do {
+#endif
             if (state == var_r6) {
                 x[var_r6] = one;
                 sub_08000AF0(var_r6 + 0x10, labels[var_r6].data + (M2C_FIELD(arg0, u8 *, 2) << 5), 1U);
@@ -2564,6 +2567,9 @@ block_374:
                 sub_08000AF0(var_r6 + 0x10, labels[var_r6].data, 1U);
                 sub_08065370((u8 *)&icons[var_r6], x[var_r6], (s32) &widths[var_r6], (s32) &heights[var_r6], one);
             }
+#ifdef REGION_JP
+} while (0);
+#endif
         }
         sub_080659BC((u8 *)&icons[var_r6], menuPos3984[var_r6][0], menuPos3984[var_r6][1], x[var_r6], widths[var_r6], one);
         }
