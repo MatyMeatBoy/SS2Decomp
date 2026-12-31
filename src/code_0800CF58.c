@@ -4077,11 +4077,11 @@ do {
 
                         }
                     } else {
-                        temp_r4_37 = d368_sub_080008C8() % 100U;
+                        JP_ALT(temp_r4_37, var_r6_8) = d368_sub_080008C8() % 100U;
 #ifdef REGION_JP
 do {
 #endif
-                        if (temp_r4_37 >= (u32) (d368_sub_0801E0AC(d368_gUnk_030034E0 + SAVE_FIELD(0x30), 4) * 7)) {
+                        if (JP_ALT(temp_r4_37, var_r6_8) >= (u32) (d368_sub_0801E0AC(d368_gUnk_030034E0 + SAVE_FIELD(0x30), 4) * 7)) {
 
                         } else if (((s32) ((s16) ((struct PlayerD368 *)arg0)->fC4 - M2C_FIELD(&((struct PlayerD368 *)arg0)->f88, u16 *, 0)) > 0) && (temp_r0_113 = ((struct PlayerD368 *)arg0)->f110, (temp_r0_113 != 0))) {
                             sp19C = 1;
