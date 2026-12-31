@@ -1613,7 +1613,7 @@ block_197:
 #endif
                         case 3:
                             if (var_r6->f4 != 6) break;
-                            if (effectOwnerTableD368[temp_r0_17].f30 & 0x2000) continue;
+                            if (effectOwnerTableD368[JP_ALT(temp_r0_17, var_r6->f2)].f30 & 0x2000) continue;
                             if (d368_sub_0800CF80() == 0) {
                                 var_r5 = 0;
                                 do {
@@ -1623,24 +1623,17 @@ block_197:
                                     propagationMaskD368 &= propagationBitD368;
                                     if (propagationMaskD368) {
                                         struct EffectD368 *q = peersD368[var_r5].effects;
-                                        JP_ALT(, u32 found;)
-                                        JP_ALT(var_r4_11, found) = 0;
+                                        JP_ALT(var_r4_11, temp_r3_56) = 0;
                                         /* extra refs: global alloc must give found (r4) priority over var_r5 (r5) */
                                         
                                         for (sp128 = 0; sp128 <= 7; sp128++, q++) {
                                             if (q->f0 == -2 && q->f4 == 6 && q->f2 == ((struct PlayerD368 *)arg0)->f0) {
-                                                JP_ALT(var_r4_11, found) = 1;
+                                                JP_ALT(var_r4_11, temp_r3_56) = 1;
                                                 break;
                                             }
                                         }
-                                        if (JP_ALT(var_r4_11, found) == 0) {
-#ifdef REGION_JP
-do {
-#endif
+                                        if (JP_ALT(var_r4_11, temp_r3_56) == 0) {
                                             q = peersD368[var_r5].effects;
-#ifdef REGION_JP
-} while (0);
-#endif
                                             for (sp128 = 0; sp128 <= 7; sp128++, q++) {
                                                 if (q->f0 == -1) {
                                                     *q = *var_r6;
@@ -1673,7 +1666,7 @@ do {
 #endif
                         case 5:
                             if (var_r6->f4 != 7) break;
-                            if (effectOwnerTableD368[temp_r0_17].f30 & 0x2000) continue;
+                            if (effectOwnerTableD368[JP_ALT(temp_r0_17, var_r6->f2)].f30 & 0x2000) continue;
                             do {
                             if (d368_sub_0801DF8C() != 0) {
                             } else if (JP_ALT(((struct PlayerD368 *)arg0)->f68 != effectOwnerTableD368[var_r6->f2].f68, 0)) {
@@ -4889,7 +4882,7 @@ animationClassDoneD368:
                         var_r5 = 0;
                         var_r6_8 = (u32) (M2C_FIELD(temp_r1_55, s32 *, 4) << 0xD) >> 0x18;
                     }
-                    var_r4_11 = 0;
+                    JP_ALT(var_r4_11, temp_r3_56) = 0;
                     for (sp128 = 0; sp128 < d368_sub_08002164(); sp128++) {
                         u8 *plD = (u8 *)&d368_gUnk_03003CE0; temp_r1_56 = PLAYER_SIZE * sp128;
 #ifdef REGION_JP
@@ -4901,17 +4894,17 @@ do {
 #endif
                         if ((((u32) ((u32) M2C_FIELD(temp_r2_63, u8 *, 0) << 0x1C) >> 0x1C) == 0xE) && (*(u16 *)(temp_r1_56 + plD + PLAYER_FIELD(0xB6)) != 0)) {
                             if (((u8) M2C_FIELD(temp_r2_63, u8 *, 6) >> 3) == 6) {
-                                var_r4_11 += 1;
+                                JP_ALT(var_r4_11, temp_r3_56) += 1;
                                 if (var_r5 != 0) {
                                     var_r6_8 += (u32) (M2C_FIELD(temp_r2_63, s32 *, 4) << 0xD) >> 0x18;
                                 }
                             } else {
-                                var_r4_11 += 1;
+                                JP_ALT(var_r4_11, temp_r3_56) += 1;
                             }
                         }
                     }
-                    if (var_r4_11 == d368_sub_0800CBCC()) {
-                        d368_sub_08067F94((u32) M2C_FIELD(lookupStats, u32 *, ITEM_FIELD(0xA4)) >> 4, var_r6_8, var_r4_11);
+                    if (JP_ALT(var_r4_11, temp_r3_56) == d368_sub_0800CBCC()) {
+                        d368_sub_08067F94((u32) M2C_FIELD(lookupStats, u32 *, ITEM_FIELD(0xA4)) >> 4, var_r6_8, JP_ALT(var_r4_11, temp_r3_56));
                         d368_sub_0800CBEC();
                     }
                 }
