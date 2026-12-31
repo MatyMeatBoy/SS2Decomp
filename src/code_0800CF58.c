@@ -906,7 +906,11 @@ void sub_0800D368(void *arg0) {
     s32 var_r3_9;
     void **var_r5_10;
     void **var_r5_9;
+#ifdef REGION_JP
+    register void *temp_r0_120 asm("r4");
+#else
     register void *temp_r0_120 asm("r8");
+#endif
     void *temp_r0_158;
     void *temp_r0_159;
     void *temp_r0_22;
