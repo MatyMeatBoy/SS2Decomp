@@ -4077,11 +4077,11 @@ do {
 
                         }
                     } else {
-                        JP_ALT(temp_r4_37, var_r6_8) = d368_sub_080008C8() % 100U;
+                        JP_ALT(temp_r4_37, localDamageD368) = d368_sub_080008C8() % 100U;
 #ifdef REGION_JP
 do {
 #endif
-                        if (JP_ALT(temp_r4_37, var_r6_8) >= (u32) (d368_sub_0801E0AC(d368_gUnk_030034E0 + SAVE_FIELD(0x30), 4) * 7)) {
+                        if (JP_ALT(temp_r4_37, localDamageD368) >= (u32) (d368_sub_0801E0AC(d368_gUnk_030034E0 + SAVE_FIELD(0x30), 4) * 7)) {
 
                         } else if (((s32) ((s16) ((struct PlayerD368 *)arg0)->fC4 - M2C_FIELD(&((struct PlayerD368 *)arg0)->f88, u16 *, 0)) > 0) && (temp_r0_113 = ((struct PlayerD368 *)arg0)->f110, (temp_r0_113 != 0))) {
                             sp19C = 1;
@@ -4867,7 +4867,10 @@ animationClassDoneD368:
                 } else if (d368_sub_0800CD8C() != 0) {
 
                 } else if (sp15C == 1) {
-                    lookupStats = (void *) d368_sub_08007290(M2C_FIELD(d368_gUnk_030034E0, u16 *, SAVE_FIELD(0x132)) | 0x110000);
+#ifdef REGION_JP
+register void *lsD asm("r4");
+#endif
+                    JP_ALT(lookupStats, lsD) = (void *) d368_sub_08007290(M2C_FIELD(d368_gUnk_030034E0, u16 *, SAVE_FIELD(0x132)) | 0x110000);
                     temp_r1_55 = ((struct PlayerD368 *)arg0)->f148;
                     if (((u8) M2C_FIELD(temp_r1_55, u8 *, 6) >> 3) == 6) {
                         var_r5 = 1;
@@ -4878,6 +4881,10 @@ animationClassDoneD368:
                     }
                     JP_ALT(var_r4_11, temp_r3_56) = 0;
                     for (sp128 = 0; sp128 < d368_sub_08002164(); sp128++) {
+#ifdef REGION_JP
+                        u8 *plD = (u8 *)&d368_gUnk_03003CE0; temp_r1_56 = PLAYER_SIZE * sp128;
+                        temp_r2_63 = *(void **)(temp_r1_56 + ((u8 *)&d368_gUnk_03003CE0 + PLAYER_FIELD(0x148)));
+#else
                         u8 *plD = (u8 *)&d368_gUnk_03003CE0; temp_r1_56 = PLAYER_SIZE * sp128;
 #ifdef REGION_JP
 do {
@@ -4885,6 +4892,7 @@ do {
                         temp_r2_63 = *(void **)(temp_r1_56 + ((u8 *)&d368_gUnk_03003CE0 + PLAYER_FIELD(0x148)));
 #ifdef REGION_JP
 } while (0);
+#endif
 #endif
                         if ((((u32) ((u32) M2C_FIELD(temp_r2_63, u8 *, 0) << 0x1C) >> 0x1C) == 0xE) && (*(u16 *)(temp_r1_56 + plD + PLAYER_FIELD(0xB6)) != 0)) {
                             if (((u8) M2C_FIELD(temp_r2_63, u8 *, 6) >> 3) == 6) {
@@ -4898,7 +4906,10 @@ do {
                         }
                     }
                     if (JP_ALT(var_r4_11, temp_r3_56) == d368_sub_0800CBCC()) {
-                        d368_sub_08067F94((u32) M2C_FIELD(lookupStats, u32 *, ITEM_FIELD(0xA4)) >> 4, var_r6_8, JP_ALT(var_r4_11, temp_r3_56));
+                        d368_sub_08067F94((u32) M2C_FIELD(JP_ALT(lookupStats, lsD), u32 *, ITEM_FIELD(0xA4)) >> 4, var_r6_8, JP_ALT(var_r4_11, temp_r3_56));
+#ifdef REGION_JP
+                        asm("" :: "r"(lsD));
+#endif
                         d368_sub_0800CBEC();
                     }
                 }
