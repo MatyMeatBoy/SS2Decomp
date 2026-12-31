@@ -4225,13 +4225,8 @@ do {
                 temp_r2_12 = d368_sub_08002164();
                 /* extra refs: the limit is allocated before var_r3_8 (limit r2, var_r3_8 r3) */
                 
-#ifdef REGION_JP
-                var_r3_8 = ((struct PlayerD368 *)arg0)->f0;
-                var_ip = 0;
-#else
                 var_ip = 0;
                 var_r3_8 = ((struct PlayerD368 *)arg0)->f0;
-#endif
                 var_r5 = 0;
                 for (sp128 = 0; sp128 < temp_r2_12; sp128++) {
                     if (((struct PlayerD368 *)arg0)->f68 == effectOwnerTableD368[sp128].f68) {
