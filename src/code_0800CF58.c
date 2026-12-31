@@ -3206,12 +3206,12 @@ retry63_0_done:
                         ((struct PlayerD368 *)arg0)->f114 = 0x14U;
                         var_r4_11 = d368_sub_0801DE60();
                         if ((var_r4_11 == 5) && !(((struct PlayerD368 *)arg0)->f30 & 0x20000) && (d368_sub_0801E0AC(d368_gUnk_030034E0 + SAVE_FIELD(0x30), 5) != 0) && ((resourceLimitWord319D368 = (u32) ((struct PlayerD368 *)arg0)->f62 << 0x10, (s32) (s16) ((struct PlayerD368 *)arg0)->fC4 < ((s32) resourceLimitWord319D368 >> 0x11)))) {
-                            var_r6_8 = d368_sub_0801E164(arg0, 5);
-                            if (var_r6_8 != 0) {
-                                M2C_FIELD(var_r6_8, u16 *, 2) = (u16) ((struct PlayerD368 *)arg0)->f0;
-                                M2C_FIELD(var_r6_8, s16 *, 4) = (s16) var_r4_11;
-                                M2C_FIELD(var_r6_8, u16 *, 6) = d368_sub_0801E0AC(d368_gUnk_030034E0 + SAVE_FIELD(0x30), 5);
-                                ((struct EffectD368 *)var_r6_8)->f0 = 0x708;
+                            JP_ALT(var_r6_8, temp_r5_10) = d368_sub_0801E164(arg0, 5);
+                            if (JP_ALT(var_r6_8, temp_r5_10) != 0) {
+                                M2C_FIELD(JP_ALT(var_r6_8, temp_r5_10), u16 *, 2) = (u16) ((struct PlayerD368 *)arg0)->f0;
+                                M2C_FIELD(JP_ALT(var_r6_8, temp_r5_10), s16 *, 4) = (s16) var_r4_11;
+                                M2C_FIELD(JP_ALT(var_r6_8, temp_r5_10), u16 *, 6) = d368_sub_0801E0AC(d368_gUnk_030034E0 + SAVE_FIELD(0x30), 5);
+                                ((struct EffectD368 *)JP_ALT(var_r6_8, temp_r5_10))->f0 = 0x708;
                                 ((struct PlayerD368 *)arg0)->f30 = (u32) (((struct PlayerD368 *)arg0)->f30 | 0x20000);
                                 d368_sub_0805867C(0x16F);
                             }
@@ -3771,13 +3771,8 @@ do {
 #endif
                             }
                             ((union RecordD368 *)((struct PlayerD368 *)arg0)->f144)->w1_b14_n3.value = ((u32) (0)) >> 14;
-#ifdef REGION_JP
-                            temp_r0_104 = d368_sub_0800CCCC();
-                            temp_r5_10 = ((struct PlayerD368 *)arg0)->f144;
-#else
                             temp_r5_10 = ((struct PlayerD368 *)arg0)->f144;
                             temp_r0_104 = d368_sub_0800CCCC();
-#endif
                             ((union RecordD368 *)temp_r5_10)->w1_b0_n6.value = ((s32) ((0U - (u32) temp_r0_104) | (u32) temp_r0_104) >> 0x1F) & 0x20;
                             {
                                 u32 lookupResult126; /* full return register; the u16 truncation happens at the store, after the record load */
