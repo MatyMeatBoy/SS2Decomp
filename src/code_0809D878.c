@@ -2183,7 +2183,9 @@ void sub_080A0B44(void)
     u16 frame1, tick1, frame2, tick2;
     s16 screenX, screenY;
     s32 velocity[2];
-#if !defined(REGION_USA)
+#if defined(REGION_JP)
+    struct ActorA0B44 **ref;
+#elif !defined(REGION_USA)
     register struct ActorA0B44 **ref asm("sl");
 #endif
     struct SubA0B44 *sub;
@@ -2215,9 +2217,6 @@ void sub_080A0B44(void)
 #else
     ref = &actorA0B44;
     sub = &(*ref)->sub;
-#ifdef REGION_JP
-    asm("" :: "r"(ref));
-#endif
 #endif
     initA0B44(&sprite1, 0x5000A, variantA0B44, -1, 1);
     initA0B44(&sprite2, 0x5000A, variantA0B44, -1, 1);
@@ -2323,7 +2322,10 @@ void sub_080A0B44(void)
                     pos.y = a->y - 0x3000;
                 }
             }
-#if defined(REGION_USA) || defined(REGION_JP)
+#if defined(REGION_JP)
+            s2 = &sprite2;
+            sub_08000AF0(variantA0B44 + 16, s2->palette + (sub->paletteOffset << 5), 1);
+#elif defined(REGION_USA)
             sub_08000AF0(variantA0B44 + 16, sprite2.palette + (sub->paletteOffset << 5), 1);
 #else
             sub_08000AF0(variantA0B44 + 16, sprite2.palette + (*palette << 5), 1);
