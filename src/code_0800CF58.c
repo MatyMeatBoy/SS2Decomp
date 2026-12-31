@@ -3581,7 +3581,12 @@ do {
 #endif
                     break;
                 } else {
+#ifdef REGION_JP
+                    lookupStats = ((struct PlayerD368 *)arg0)->f144;
+                    ((union RecordD368 *)lookupStats)->w1_b19_n5.value = ((u32) (0)) >> 3;
+#else
                     ((union RecordD368 *)((struct PlayerD368 *)arg0)->f144)->w1_b19_n5.value = ((u32) (0)) >> 3;
+#endif
                     break;
                 }
                 break;
@@ -3601,7 +3606,12 @@ do {
 #ifdef REGION_JP
 do {
 #endif
+#ifdef REGION_JP
+                    lookupStats = ((struct PlayerD368 *)arg0)->f144;
+                    ((union RecordD368 *)lookupStats)->w1_b19_n5.value = ((u32) (0)) >> 3;
+#else
                     ((union RecordD368 *)((struct PlayerD368 *)arg0)->f144)->w1_b19_n5.value = ((u32) (0)) >> 3;
+#endif
 #ifdef REGION_JP
 } while (0);
 #endif
@@ -3629,7 +3639,12 @@ do {
                         M2C_FIELD(((struct PlayerD368 *)arg0)->f144, s8 *, 6) = (s8) (var_r0_28 | var_r1_10);
                         break;
                     }
+#ifdef REGION_JP
+                    lookupStats = ((struct PlayerD368 *)arg0)->f144;
+                    ((union RecordD368 *)lookupStats)->w1_b19_n5.value = ((u32) (0)) >> 3;
+#else
                     ((union RecordD368 *)((struct PlayerD368 *)arg0)->f144)->w1_b19_n5.value = ((u32) (0)) >> 3;
+#endif
                     break;
                 }
                 break;
