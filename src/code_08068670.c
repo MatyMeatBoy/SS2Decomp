@@ -3817,13 +3817,16 @@ void sub_0806DB1C(struct T072DBArgs *arg) {
     u32 x, y;
 #endif
     u32 player;
+#ifndef REGION_JP
     u32 bit;
+#endif
     u32 offset;
     u16 level, count, i;
     u32 initialPlayer;
     s32 local;
 #ifdef REGION_JP
     u32 x, y;
+    u32 bit;
 #endif
     struct T072DBPlayer *p, *other, *costPlayer; u16 *wait, *ready;
     struct T072DBEffect *e, *start;
@@ -3833,9 +3836,6 @@ void sub_0806DB1C(struct T072DBArgs *arg) {
     s32 duration, amount;
     u32 found2;
     u16 j;
-#ifdef REGION_JP
-    found2 = 0;
-#endif
     local = sub_080020F4();
     player = arg->player;
     bit = arg->bit;
@@ -3857,6 +3857,9 @@ void sub_0806DB1C(struct T072DBArgs *arg) {
     count = 0;
     for (i = 0; i < sub_08002164(); i++) {
         other = &t072DBPlayers[i];
+#ifdef REGION_JP
+        asm("" :: "r"(p));
+#endif
         sprite = other->sprite;
         if ((s32)((u32)((u8 *)sprite)[4] << 26) < 0) continue;
         if (other->team != p->team || other->team == 0) continue;
@@ -3874,15 +3877,16 @@ void sub_0806DB1C(struct T072DBArgs *arg) {
         }
         distances[count] = Sqrt((s16)dx * (s16)dx + (s16)dy * (s16)dy);
         list[count++] = i;
+#ifdef REGION_JP
+        asm("" :: "r"(p));
+#endif
     }
     for (i = 0; i < count; i++) sub_08074DE8(list[i], 9);
     while (p->ready == 0) sub_080003F0();
     if ((local == player || player > 3) && sub_0800CCCC() == 0 && sub_0800CD34() == 0) sub_0805865C(0x167);
     if (local != player) goto other_;
     {
-#ifndef REGION_JP
         found2 = 0;
-#endif
         e = p->effects;
         i = 0;
         start = e;
@@ -3890,8 +3894,8 @@ void sub_0806DB1C(struct T072DBArgs *arg) {
 
 
         for (; i <= 7; i++, e++) {
-            if (e->timer > 0 && t072DBPlayers[local].mode == 4 && e->kind == 3 && e->owner <= 99) {
-                if (e->level < JP_ALT(level, range)) {
+            if (e->timer > 0 && t072DBPlayers[JP_ALT(local, player)].mode == 4 && e->kind == 3 && e->owner <= 99) {
+                if (e->level < level) {
                     e->level = level;
                     e->timer = (level * 10 + 40) * 60;
                     e->strength = level * 20;
@@ -3930,16 +3934,13 @@ found2:
     e->strength = level * 20;
     goto finish;
 other_:
-#ifdef REGION_JP
-do {
-#endif
         for (i = 0; i < count && range != 0; i++) {
             if (list[i] == local) {
-                JP_ALT(other, p) = &t072DBPlayers[local];
+                other = &t072DBPlayers[local];
 #ifndef REGION_JP
                 found2 = 0;
 #endif
-                e = JP_ALT(other, p)->effects;
+                e = other->effects;
 
 
 
@@ -3954,7 +3955,7 @@ do {
                     }
                 }
                 if (found2 == 0) {
-                    e = JP_ALT(other, p)->effects;
+                    e = other->effects;
                     for (i = 0; i <= 7; i++, e++) {
                         if (e->timer == -1) goto found2;
                     }
@@ -3962,9 +3963,6 @@ do {
                 goto finish;
             }
         }
-#ifdef REGION_JP
-} while (0);
-#endif
 finish:
     ((u32 *)t072DBFlags)[player] &= ~(1 << bit);
 }
