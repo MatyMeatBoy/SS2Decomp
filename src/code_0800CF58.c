@@ -4104,7 +4104,11 @@ do {
 #ifdef REGION_JP
 do {
 #endif
+#ifdef REGION_JP
+                            { u8 *pp = ((struct PlayerD368 *)arg0)->f144; u8 t = pp[4]; asm("" : "+r"(t)); pp[4] = t | 0x40; }
+#else
                             M2C_FIELD(((struct PlayerD368 *)arg0)->f144, u8 *, 4) = (s8) ((u8) M2C_FIELD(((struct PlayerD368 *)arg0)->f144, u8 *, 4) | 0x40);
+#endif
 #ifdef REGION_JP
 } while (0);
 #endif
