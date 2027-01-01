@@ -1619,6 +1619,9 @@ block_197:
                             if (var_r6->f4 != 6) break;
                             if (effectOwnerTableD368[JP_ALT(temp_r0_17, var_r6->f2)].f30 & 0x2000) continue;
                             if (d368_sub_0800CF80() == 0) {
+#ifdef REGION_JP
+                                asm volatile ("" : "=l"(var_r6_8));
+#endif
                                 var_r5 = 0;
                                 do {
                                     propagationBitD368 = 1;
