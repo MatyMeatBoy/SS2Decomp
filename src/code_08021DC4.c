@@ -630,10 +630,482 @@ extern u16 t22_variant226A4(u16) asm("sub_0805A4A0");
  * loops active0x124-byte map event records until global scene stop. IDs1/7 dispatch variant-specific
  * callbacks; it also probes current player terrain and submits damage through29A7C/29CEC for hazardous tile
  * classes, yielding each loop. Name identifies observed controller role, not all callback semantics. */
+#ifdef REGION_JP
+void sub_080226A4(void)
+{
+  u16 x;
+  u16 y;
+  void *ctx;
+
+
+
+
+    register s32 player asm("r9");
+  u32 i;
+  u32 off;
+  u32 nv;
+  s32 result;
+  s32 px;
+  s32 py;
+  u16 mask;
+  u32 n;
+  struct T22Item226A4 *item;
+  u8 *p;
+  u8 *q;
+  u8 *r;
+  struct T22Player226A4 *pl;
+  struct T22Rec226A4 *rec;
+  s32 (*fn)(struct T22Rec226A4 *);
+  ctx = sub_080653CC();
+  player = sub_080020F4();
+  t22_gs->f0 = 0;
+  t22_gs->f2 = 0;
+  t22_gs->f8 = 9;
+  t22_gs->f38 = 0;
+  t22_gs->f48 = 0;
+  t22_gs->f4C = 0x100001;
+  t22_gs->f36 = 0;
+  t22_gs->f4 = 1;
+  t22_gs->f44 = 0;
+  t22_gs->f54 = 0;
+  t22_gs->f6C = 0;
+  gUnk_03005CF8 = 0;
+  y = 0;
+  x = 0;
+  i = 0;
+  do
+  {
+    t22_gs->slots[i].f0 = 0;
+    i++;
+  }
+  while (i <= 14);
+  {
+    struct T22TaskRec *t;
+
+
+
+ register u32 zero asm("r1");
+    i = 0;
+    zero = 0;
+    t = t22_tasks;
+    do
+    {
+      t->c = zero;
+      t->b = zero;
+      t->a = zero;
+      t++;
+      i++;
+    }
+    while (i <= 2);
+  }
+  while (sub_08067C18() == 0)
+  {
+    sub_080003F0();
+  }
+
+  while (sub_08067C08() == 0)
+  {
+    if (sub_0800CB9C() != 0)
+    {
+      sub_08065370(ctx, 33, (s32) (&x), (s32) (&y), 1);
+      sub_08065230(ctx, 120, 100, 33, x);
+    }
+    sub_080003F0();
+  }
+
+  sub_08067BF8();
+  if (sub_08002204() != 0)
+  {
+    sub_08066624();
+  }
+  sub_08057624(5);
+  while (sub_08067C18() == 0)
+  {
+    sub_080003F0();
+  }
+
+  while (sub_08067C08() == 0)
+  {
+    sub_080003F0();
+  }
+
+  sub_08067BF8();
+  if (sub_0800CB9C() != 0)
+  {
+    if (sub_08057AE8(7) != 0)
+    {
+      sub_08057A5C(21);
+    }
+    sub_0805C7B8(sub_08057AE8(21));
+    i = 0;
+    do
+    {
+      t22_save226A4->items[i].fA = 0;
+      t22_save226A4->items[i].fC = 0;
+      i++;
+    }
+    while (i <= 15);
+  }
+  else
+  {
+    memcpy(((u8 *) t22_gs) + 0x70, t22_save226A4, 0x51C);
+  }
+  t22_gs->f14A = t22_save226A4->fDA;
+  switch (t22_gs->f70)
+  {
+    case 0:
+
+    case 2:
+      sub_08057170();
+      sub_080572A4();
+      if ((sub_0800CE30() != 0) && (sub_08057AE8(39) == 0))
+    {
+      sub_080579D8(39);
+      sub_0805C7B8(0);
+    }
+      t22_23274(0, 4, 1);
+      t22_gs->f36 = 0;
+      sub_0800CCDC();
+      t22_gs->f50 = sub_08057C0C();
+      i = 0;
+      do
+    {
+      t22_items226A4[i] = t22_save226A4->items[i];
+      item = (struct T22Item226A4 *) ((i << 5) + ((u32) t22_items226A4));
+      mask = item->f8 & 32;
+      if (mask == 0)
+      {
+        item->fA = mask;
+      }
+      i++;
+    }
+    while (i <= 15);
+    {
+
+
+
+ register u16 *seqPtr asm("r4");
+      u32 next;
+      t22_seq = 1;
+      i = 0;
+      seqPtr = &t22_seq;
+      do
+      {
+        t22_items226A4[i] = t22_save226A4->items[i];
+        item = (struct T22Item226A4 *) ((i << 5) + ((u32) t22_items226A4));
+        if (item->fA & 1)
+        {
+          n = item->fC;
+          if (n > t22_seq)
+          {
+            *seqPtr = n;
+          }
+        }
+        i++;
+      }
+      while (i <= 15);
+      next = (*seqPtr) + 1;
+      *seqPtr = next;
+      next <<= 16;
+      if (next > 0xFFFE0000U)
+      {
+        *seqPtr = 1;
+      }
+    }
+      break;
+
+    case 1:
+      sub_08057170();
+      sub_080572A4();
+      t22_22E60(12, 1);
+      if (sub_0800CE30() != 0)
+    {
+      if (sub_08057AE8(39) == 0)
+      {
+        sub_080579D8(39);
+        sub_0805C7B8(0);
+      }
+    }
+    else
+    {
+      sub_0805C7B8(0);
+    }
+      t22_gs->f36 = 1;
+      t22_gs->f70 = 0;
+      t22_gs->f50 = sub_08057C0C();
+      t22_gs->f8E = 0xFFFF;
+      break;
+
+    case 3:
+    {
+      s32 selected;
+      t22_23274(0, 4, 1);
+      t22_gs->f36 = 0;
+asm("" : : "r"(t22_players));
+      selected = player;
+      t22_players[selected].fA4 = t22_gs->fA0;
+      pl = &t22_players[selected];
+      pl->f2E = t22_gs->f8C;
+      pl->f2C = t22_gs->f8E;
+      pl->fC4 = t22_gs->f90;
+      pl->fC2 = t22_gs->f92;
+      pl->fC6 = t22_gs->f94;
+      i = 0;
+      do
+      {
+        t22_players[selected].f34[i] = t22_gs->inv[i];
+        i++;
+      }
+      while (i <= 7);
+      {
+
+
+
+ register u16 *seqPtr asm("r4");
+        u32 next;
+        t22_seq = 1;
+        i = 0;
+        {
+
+
+
+ register struct T22Save226A4 **cache asm("r0")=&t22_save226A4;
+asm("" : : "r"(cache));
+          {
+
+
+
+ register struct T22Save226A4 **c2 asm("ip")=cache;
+asm("" : : "r"(c2));
+          }
+        }
+        seqPtr = &t22_seq;
+        do
+        {
+          t22_items226A4[i] = t22_save226A4->items[i];
+          item = (struct T22Item226A4 *) ((i << 5) + ((u32) t22_items226A4));
+          if (item->fA & 1)
+          {
+            n = item->fC;
+            if (n > t22_seq)
+            {
+              *seqPtr = n;
+            }
+          }
+          i++;
+        }
+        while (i <= 15);
+        next = (*seqPtr) + 1;
+        *seqPtr = next;
+        next <<= 16;
+        if (next > 0xFFFE0000U)
+        {
+          *seqPtr = 1;
+        }
+      }
+      i = 0;
+      do
+      {
+        t22_gs->variants22[i] = t22_save226A4->variants[i];
+        i++;
+      }
+      while (i <= 9);
+      gUnk_03003478 = t22_gs->f9C;
+      t22_gs->f4 = 1 | t22_gs->f148;
+      t22_gs->f38 = t22_gs->f98;
+      t22_gs->f50 = sub_08057C0C();
+      sub_0800CDE4();
+      sub_0800CE54();
+      if (sub_08057314() != 0)
+      {
+        sub_080267DC();
+        sub_0800CEFC();
+      }
+      else
+      {
+        sub_080657C4(player, 1);
+      }
+      sub_0800CCCC();
+      break;
+    }
+
+    case 4:
+      sub_0802A228(t22_gs->f8C, t22_gs->f8E);
+      gUnk_03003478 = t22_gs->f9C;
+    {
+
+
+
+ register u16 *seqPtr asm("r4");
+      u32 next;
+      t22_seq = 1;
+      i = 0;
+      do
+      {
+        t22_items226A4[i] = t22_save226A4->items[i];
+        item = (struct T22Item226A4 *) ((i << 5) + ((u32) t22_items226A4));
+        mask = item->fA & 1;
+        seqPtr = &t22_seq;
+        if (mask)
+        {
+          n = item->fC;
+          {
+            u32 read = *seqPtr;
+asm("" : "+r"(read));
+            if (n > read)
+            {
+              *seqPtr = n;
+            }
+          }
+        }
+        i++;
+      }
+      while (i <= 15);
+      next = (*seqPtr) + 1;
+      *seqPtr = next;
+      next <<= 16;
+      if (next > 0xFFFE0000U)
+      {
+        *seqPtr = 1;
+      }
+    }
+      i = 0;
+      do
+    {
+      t22_gs->variants22[i] = t22_save226A4->variants[i];
+      i++;
+    }
+    while (i <= 9);
+      i = 0;
+      do
+    {
+      t22_gs->bytes22C[i] = t22_save226A4->bytes[i];
+      i++;
+    }
+    while (i <= 9);
+      break;
+
+  }
+
+  while (sub_0800CB78() == 0)
+  {
+    rec = (struct T22Rec226A4 *) t22_gs->f71C;
+    while (rec->id != 0)
+    {
+      switch (rec->id)
+      {
+        case 2:
+          break;
+
+        case 7:
+
+        case 1:
+          if (sub_0800CCCC() == 0)
+        {
+          fn = rec->cb[t22_variant226A4(rec->id)].fn;
+          result = fn(rec);
+        }
+        else
+        {
+          fn = rec->cb[t22_gs->f36].fn;
+          if ((sub_08056E90() != 0) && (t22_gs->f40 != 0x92BC))
+          {
+            sub_080277E0(rec);
+          }
+          else
+          {
+            result = fn(rec);
+          }
+          if (result != 0)
+          {
+            sub_080570DC(0);
+          }
+        }
+          break;
+
+      }
+
+      {
+        u32 step = 0x124;
+        rec = (struct T22Rec226A4 *) (((u8 *) rec) + step);
+asm("" : "+r"(step));
+      }
+    }
+
+    if ((sub_0800BA6C() != 0) && (!((sub_0800CDC0() != 0) && (gUnk_030056FC == 0))))
+    {
+      s32 current = player;
+      px = t22_players[current].f8C;
+      py = t22_players[current].f90;
+      switch (((u8) sub_0800BCA0(px, py, sub_0800CCCC())) - 2U)
+      {
+        case 0:
+          if (sub_08000440(0x514C8) != 0)
+        {
+          sub_0800A03C();
+        }
+          if ((t22_tiles[0x50] == 2) && (t22_tiles[0x54] == 0))
+        {
+          t22_29A7C(0, 60, 0);
+        }
+          break;
+
+        case 1:
+          if (sub_08000440(0x514C8) != 0)
+        {
+          sub_0800A03C();
+        }
+          if ((t22_tiles[0x50] == 2) && (t22_tiles[0x54] == 0))
+        {
+          t22_29A7C(6, 45, 0);
+        }
+          break;
+
+        case 2:
+          if (sub_08000440(0x514C8) != 0)
+        {
+          sub_0800A03C();
+        }
+          if (((t22_tiles[0x50] == 0) || (t22_tiles[0x50] == 2)) && (t22_tiles[0x54] == 0))
+        {
+          t22_29CEC(1, 10, 0);
+        }
+          break;
+
+        case 3:
+          if (sub_08000440(0x514C8) != 0)
+        {
+          sub_0800A03C();
+        }
+          if ((t22_tiles[0x50] == 0) && (t22_tiles[0x54] == 0))
+        {
+          t22_29CEC(1, 8, 0);
+        }
+          break;
+
+        case 4:
+          if (sub_08000440(0x514C8) != 0)
+        {
+          sub_0800A03C();
+        }
+          if ((t22_tiles[0x50] == 2) && (t22_tiles[0x54] == 0))
+        {
+          t22_29CEC(1, 6, 0);
+        }
+          break;
+
+      }
+
+    }
+    sub_080003F0();
+  }
+
+}
+#else
 void sub_080226A4(void) {
     u16 x,y;
     void *ctx;
-    register s32 player asm("sl");
+    register s32 player asm(JP_ALT("sl", "r9"));
     u32 i, off, nv;
     s32 result;
     s32 px,py;
@@ -730,7 +1202,7 @@ void sub_080226A4(void) {
         t22_gs->f36=0;
         asm("" : : "r"(t22_players));
         selected=player;
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
         t22_players[selected].fA4=t22_gs->fA0;
         pl=&t22_players[selected];
 #else
@@ -745,8 +1217,8 @@ void sub_080226A4(void) {
         i=0;
         do { t22_players[selected].f34[i]=t22_gs->inv[i]; i++; } while(i<=7);
         { register u16 *seqPtr asm("r4"); u32 next;
-#ifdef REGION_USA
-        t22_seq=1; i=0; { register struct T22Save226A4 **cache asm("r5")=&t22_save226A4; asm("" : : "r"(cache)); { register struct T22Save226A4 **c2 asm("ip")=cache; asm("" : : "r"(c2)); } } seqPtr=&t22_seq;
+#if defined(REGION_USA) || defined(REGION_JP)
+        t22_seq=1; i=0; { register struct T22Save226A4 **cache asm(JP_ALT("r5", "r0"))=&t22_save226A4; asm("" : : "r"(cache)); { register struct T22Save226A4 **c2 asm("ip")=cache; asm("" : : "r"(c2)); } } seqPtr=&t22_seq;
 #else
         t22_seq=1; i=0; { register struct T22Save226A4 **savedAddr asm("r7")=&t22_save226A4;  { register struct T22Save226A4 **cache asm("ip")=&t22_save226A4; asm("" : : "r"(cache)); } } seqPtr=&t22_seq; 
 #endif
@@ -806,7 +1278,11 @@ void sub_080226A4(void) {
                     fn=rec->cb[t22_gs->f36].fn;
                     if(sub_08056E90()!=0 && t22_gs->f40!=0x92BC) sub_080277E0(rec);
                     else result=fn(rec);
+#ifdef REGION_JP
+                    if(result!=0) sub_080570DC(0);
+#else
                     { register s32 test asm("r7")=result;  if(test!=0) sub_080570DC(0); }
+#endif
                 }
                 break;
             }
@@ -842,6 +1318,7 @@ void sub_080226A4(void) {
         sub_080003F0();
     }
 }
+#endif
 
 
 struct T22S22E60 { u16 f0,f2; u8 pad4[4]; u16 f8; u8 padA[4]; u16 fE[10]; u16 f22[10]; u16 f36; u8 pad38[8]; s32 f40; u8 pad44[0x6D8]; void *f71C; };
@@ -2459,7 +2936,7 @@ block_39:
                             }
                             if (local245CC_sub_0805F184() == 0) {
                                 temp_r4 = sp88 + TEXT_HEADER;
-                                local245CC_sub_0801A3D0(temp_r4, (u16) (0xF - (local245CC_sub_0801A638(temp_r4) >> 1)), 0x12);
+                                local245CC_sub_0801A3D0(temp_r4, (u16) (0xF - (local245CC_sub_0801A638(temp_r4) >> JP_VAL(1, 0))), 0x12);
                             }
                             if (1 & temp_r8->w14) {
                                 temp_r1_2 = temp_r8->flags | 0x403;
@@ -2882,7 +3359,7 @@ block_276:
                             }
                             if (local245CC_sub_0805F184() == 0) {
                                 temp_r4_2 = sp88 + TEXT_HEADER;
-                                local245CC_sub_0801A3D0(temp_r4_2, (u16) (0xF - (local245CC_sub_0801A638(temp_r4_2) >> 1)), 0x12);
+                                local245CC_sub_0801A3D0(temp_r4_2, (u16) (0xF - (local245CC_sub_0801A638(temp_r4_2) >> JP_VAL(1, 0))), 0x12);
                             }
                             if (1 & temp_r8->w14) {
                                 temp_r8->flags |= 0x403;
@@ -3093,8 +3570,16 @@ struct T24Player25890 { u8 pad0[PLAYER_FIELD(0x14)]; u16 unk14; u8 pad16[PLAYER_
 struct T24Sprite25890 { u32 f0,f4,f8,fC; u8 pad10[12]; u8 payload[5]; u8 byte21,byte22,byte23; u8 pad24[16]; };
 struct T24State25890 { u16 unk0,pad2,unk4; u8 pad6[0x3A]; u32 unk40; u8 pad44[0x184]; u8 grid[20][5]; u8 pad22C[0x4F0]; u32 unk71C; };
 extern struct T24Player25890 t24_players25890[] asm("gUnk_03003CE0");
+#ifdef REGION_JP
+extern struct { u8 pre[PLAYER_FIELD(0x30)]; u32 flags; u8 pad[PLAYER_SIZE - PLAYER_FIELD(0x30) - 4]; } t24_playerFlags25890[] asm("gUnk_03003CE0");
+#else
 extern struct { u32 flags; u8 pad[PLAYER_SIZE - 4]; } t24_playerFlags25890[] asm("gUnk_03003D10");
+#endif
+#ifdef REGION_JP
+extern struct { u8 pre[PLAYER_FIELD(0x148)]; struct T24Net25890 *net; u8 pad[PLAYER_SIZE - PLAYER_FIELD(0x148) - 4]; } t24_playerNets25890[] asm("gUnk_03003CE0");
+#else
 extern struct { struct T24Net25890 *net; u8 pad[PLAYER_SIZE - 4]; } t24_playerNets25890[] asm("gUnk_03003E28");
+#endif
 extern struct T24State25890 *t24_state25890 asm("gUnk_03005CF4");
 extern struct { u8 pad[0x8C]; u16 curLevel; } t24_scene25890 asm("gUnk_03003170");
 extern u16 t24_keys25890 asm("gUnk_03001324");
@@ -3132,7 +3617,7 @@ void t24_gate25890(u16 *arg0) {
     s16 color;
     u32 count;
     u32 timer;
-    s16 active;
+    JP_ALT(s16, u8) active;
     u32 ready;
     u32 i;
 
@@ -3253,7 +3738,7 @@ void t24_gate25890(u16 *arg0) {
 
                         player->flags = flags | 0x800000;
                         s = text + TEXT_HEADER;
-                        sub_0801A3D0(s, (u16)(0xF - (t24_width25890(s) >> 1)), 0x12);
+                        sub_0801A3D0(s, (u16)(0xF - (t24_width25890(s) >> JP_VAL(1, 0))), 0x12);
                         if (player->unk14 & 1) {
                             player->flags = (player->flags | 0x403) & 0xFF7FFFFF;
                             sub_08067D74();
@@ -3513,9 +3998,13 @@ void sub_080263B4(void) {
     text = t24_call08007290_080263B4(0x1403D3);
     {
         u32 index = sub_080020F4();
+#ifdef REGION_JP
+        u32 stride = index * PLAYER_SIZE;
+#else
         u32 stride = PLAYER_SIZE;
         
         stride *= index;
+#endif
         {
             u8 *base = (u8 *)t24_players080263B4;
             
@@ -3552,7 +4041,7 @@ loop_2:
                     if ((sub_0800CCCC() != 0) && (t24_scene080263B4.scene == 0)) {
                         temp_r6->flags |= 0x800000;
                         temp_r4 = text + TEXT_HEADER;
-                        sub_0801A3D0(temp_r4, (u16) (0xF - ((u32) t24_call0801A638_080263B4(temp_r4) >> 1)), 0x12);
+                        sub_0801A3D0(temp_r4, (u16) (0xF - ((u32) t24_call0801A638_080263B4(temp_r4) >> JP_VAL(1, 0))), 0x12);
                         temp_r2 = temp_r6->flags;
                         temp_r4_2 = 0x400 & temp_r2;
                         if (temp_r4_2 == 0) {
@@ -3768,7 +4257,7 @@ void sub_08026858(void) {
     s32 var_r0_3;
     s32 var_r0_4;
     s32 var_r5;
-    s32 var_sl;
+    JP_ALT(s32 var_sl;, register s32 var_sl asm("sl");)
     struct T24Player08026858 *temp_r6;
     u32 temp_r0;
     u32 temp_r0_4;
@@ -3787,6 +4276,9 @@ void sub_08026858(void) {
     var_sl = 0;
 
     text = t24_call08007290_08026858(0x1403D4);
+#ifdef REGION_JP
+    temp_r6 = (struct T24Player08026858 *)(sub_080020F4() * PLAYER_SIZE + (u32)t24_players08026858);
+#else
     {
         u32 index = sub_080020F4();
         u32 stride = PLAYER_SIZE;
@@ -3798,6 +4290,7 @@ void sub_08026858(void) {
             temp_r6 = (struct T24Player08026858 *)(stride + (u32)base);
         }
     }
+#endif
 
     sub_08065158(&sprite, RES_ID(0x5000D), 0xE, -1, var_sl);
     sub_08000AF0(0x1EU, sprite.fC + 0x1E0, 1U);
@@ -3865,7 +4358,7 @@ poll_input:
             if (var_r0_2 <= 0xF) {
                 if ((sub_0800CCCC() != 0) && (t24_scene08026858.scene == 0x13)) {
                     temp_r4 = text + TEXT_HEADER;
-                    sub_0801A3D0(temp_r4, (u16) (0xF - ((u32) t24_call0801A638_08026858(temp_r4) >> 1)), 0x12);
+                    sub_0801A3D0(temp_r4, (u16) (0xF - ((u32) t24_call0801A638_08026858(temp_r4) >> JP_VAL(1, 0))), 0x12);
                     temp_r2 = temp_r6->flags;
                     temp_r4_2 = 0x400 & temp_r2;
                     if (temp_r4_2 == 0) {
@@ -3919,7 +4412,11 @@ block_29:
         goto scan_check;
 scan_body:
         {
+#ifdef REGION_JP
+            asm("" : "+r"(var_r4)); temp_r2_2 = t24_players08026858[var_r4].net;
+#else
             temp_r2_2 = t24_players08026858[var_r4].net;
+#endif
 
             x = (s16) ((u16) temp_r2_2->unk0 >> 4);
             temp_r1_2 = (u32) (temp_r2_2->unk2 << 0x14) >> 0x14;
@@ -4390,10 +4887,19 @@ check_loop_11:
         }
         sub_08022E60(t025State270->f0, 0);
     }
+#ifdef REGION_JP
+    {
+        s32 jpF40 = t025State270->f40;
+        if (jpF40 == 0) {
+            t025State270->f44 = jpF40;
+        }
+    }
+#else
     temp_r0 = t025State270->f40;
     if (temp_r0 == 0) {
         t025State270->f44 = temp_r0;
     }
+#endif
     temp_r2 = t025State270->f44;
     if (temp_r2 != 0) {
         t025State270->f22[*arg0] = (s16) temp_r2;
@@ -4409,7 +4915,7 @@ check_loop_11:
         if (temp_r1 == 4) {
             t025State270->f38 = (s32) t025State270->f98;
             t025State270->f3C = (s32) t025State270->f98;
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
             t025Players270[sub_080020F4()].posA4 = M2C_FIELD(t025State270, struct V2W12 *, 0xA0);
 #else
             restoreId = sub_080020F4();
@@ -4495,12 +5001,16 @@ check_loop_33:
         t025Players270[sub_080020F4()].unk22 = 2;
         sub_080570DC(0);
     }
+#ifdef REGION_JP
+    { u32 jpI = sub_080020F4(); u8 *jpB = (u8 *)t025Players270; jpI *= PLAYER_SIZE; jpB += PLAYER_FIELD(0x30); flagTarget = (s32 *)(jpI + (u32)jpB); }
+#else
     flagIndex = sub_080020F4();
     flagBase = (u8 *)t025Players270;
     flagOffset = PLAYER_SIZE;
     flagOffset *= flagIndex;
     flagBase += PLAYER_FIELD(0x30);
     flagTarget = (s32 *)(flagOffset + (u32)flagBase);
+#endif
     *flagTarget &= 0xFFFFFBFF;
     sub_0800BB40();
     if (((sub_0800CF10() == 0) && (temp_r0_12 = t025State270->f0, (temp_r0_12 != 0xB)) && (temp_r0_12 != 0xC)) || (t025State270->f70 == 3)) {
@@ -4609,11 +5119,15 @@ check_loop_85:
     sub_0800D108();
     t025State270->f10 = 1;
     t025State270->f2 = (s16) t025State270->f40;
+#ifdef REGION_JP
+    { u32 jpI = sub_080020F4(); endBase = t025Players270; jpI *= PLAYER_SIZE; endFlags = (s32 *)&endBase->flags; temp_r1_9 = (s32 *)(jpI + (u32)endFlags); }
+#else
     temp_r0 = sub_080020F4();
     endBase = t025Players270;
     temp_r1 = temp_r0 * PLAYER_SIZE;
     endFlags = (s32 *)&endBase->flags;
     temp_r1_9 = (s32 *)(temp_r1 + (u32)endFlags);
+#endif
     temp_r0 = *temp_r1_9;
     endMask = 0x2000;
     *temp_r1_9 = temp_r0 & endMask;
@@ -4624,6 +5138,13 @@ check_loop_85:
     sub_08015C38();
     sub_0806617C();
     sub_08067D74();
+#ifdef REGION_JP
+    {
+    for (waitCount = 0; waitCount < sub_08002164(); waitCount++) {
+        if (!(((u32) (M2C_FIELD(t025Players270[waitCount].unk148, u8 *, 4) << 0x1A) >> 0x1A) & 0x20))
+            sub_08065838(t025Players270[waitCount].unk0, 0x78);
+    } }
+#else
     playerCount = 0;
     goto check_loop_115;
 loop_115:
@@ -4636,6 +5157,7 @@ loop_115:
     }
 check_loop_115:
     if (playerCount < sub_08002164()) goto loop_115;
+#endif
     if (sub_0800CB9C() != 0) {
         sub_08002298(0x50);
     }
@@ -4903,12 +5425,22 @@ s32 sub_08027B50(s32 arg0) {
         }
         sub_08057CAC(level);
 skip:
+#ifdef REGION_JP
+        {register u32 idx asm("r1"); register u8 *pp asm("r0");
+        idx = sub_080020F4();
+        base = gUnk_03003CE0;
+        idx *= PLAYER_SIZE;
+        pp = (u8 *)&base->flags;
+        idx += (u32)pp;
+        *(s32 *)idx &= ~2;}
+#else
         level = sub_080020F4();
         base = gUnk_03003CE0;
         offset = PLAYER_SIZE * level;
         flags = (s32 *)&base->flags;
         p = (s32 *)(offset + (u32)flags);
         *p &= ~2;
+#endif
         base[sub_080020F4()].state = 0;
         t025State->f10 = 0;
         t025State->f30 = 1;
@@ -4918,7 +5450,7 @@ skip:
 }
 struct T025Packet27C { u16 f0, f2; u32 rest[3]; };
 struct T025Resource27C {
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
     u8 names[0x174];
 #endif
     u16 f0; u8 p2[4]; u8 f6, f7; u16 f8; u8 pA[6]; u16 f10; u8 p12[14]; };
@@ -5021,7 +5553,7 @@ void t025Effects27C(u16 *arg0)
                 } else {
                     eff->pos = t025World27C->pos160[i];
                 }
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
                 eff->res = &t025Resources27C[entry->kind];
                 eff->f10 = eff->res->f0 * 3;
 #else
@@ -5030,7 +5562,7 @@ void t025Effects27C(u16 *arg0)
                 eff->f10 = res->f0 * 3;
 #endif
                 eff->f16 = entry->spawn;
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
                 if (eff->res->f8 > 1)
                     t025Init27C(&sprites[i], t025Configs27C[eff->res->f8].f0, 0xD, 1, 0);
 #else
@@ -5038,7 +5570,7 @@ void t025Effects27C(u16 *arg0)
                     t025Init27C(&sprites[i], t025Configs27C[res->f8].f0, 0xD, 1, 0);
 #endif
                 else
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
                     t025Init27C(&sprites[i], t025Configs27C[eff->res->f8].f0, 0xD, -1, 0);
 #else
                     t025Init27C(&sprites[i], t025Configs27C[res->f8].f0, 0xD, -1, 0);
@@ -5082,7 +5614,7 @@ void t025Effects27C(u16 *arg0)
                 } else {
                     eff->pos = t025World27C->pos160[i];
                 }
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
                 eff->res = &t025Resources27C[entry->kind];
                 eff->f10 = eff->res->f0 * 3;
 #else
@@ -5091,7 +5623,7 @@ void t025Effects27C(u16 *arg0)
                 eff->f10 = res->f0 * 3;
 #endif
                 eff->f16 = entry->spawn;
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
                 if (eff->res->f8 > 1)
                     t025Init27C(&sprites[i], t025Configs27C[eff->res->f8].f0, 0xD, 1, 0);
 #else
@@ -5099,14 +5631,14 @@ void t025Effects27C(u16 *arg0)
                     t025Init27C(&sprites[i], t025Configs27C[res->f8].f0, 0xD, 1, 0);
 #endif
                 else
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
                     t025Init27C(&sprites[i], t025Configs27C[eff->res->f8].f0, 0xD, -1, 0);
 #else
                     t025Init27C(&sprites[i], t025Configs27C[res->f8].f0, 0xD, -1, 0);
 #endif
                 eff->f14 = t025World27C->active22C[i];
                 eff->f8 = t025Configs27C[eff->res->f8].f4;
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
                 eff->fA = 0;
                 eff->fC = 0;
                 eff->fE = 0;
@@ -5248,7 +5780,7 @@ void t025Effects27C(u16 *arg0)
                 if (z != 0) {
                     eff->f8 = t025Configs27C[res->f8].f4 + 2;
                 } else {
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
                     t025Init27C(&sprites[g], RES_ID(0x50053), 0xD, -1, z);
 #else
                     t025Init27C(&sprites[g], 0x50053, 0xD, -1, z);

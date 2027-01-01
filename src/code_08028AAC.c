@@ -105,7 +105,7 @@ void sub_08028AAC_v(u32 who, s32 ax, s32 ay, s32 af)
         if (frames != 0) {
             t = 0;
             step = 0x400 / frames;
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
             (&enemies028AAC[who])->target.x = x << 8;
             (&enemies028AAC[who])->target.y = y << 8;
 #else
@@ -351,8 +351,15 @@ matched:
     } else {
         playerIndex=sub_080020F4()*PLAYER_SIZE;
         playerBase=players026E4;
+#ifdef REGION_JP
+        {
+            u32 base=(u32)playerBase;
+            ((struct Player026E4 *)(playerIndex+base))->value=savedValue;
+        }
+#else
         
         ((struct Player026E4 *)(playerIndex+(u32)playerBase))->value=savedValue;
+#endif
     }
 done:
     return;
@@ -806,7 +813,11 @@ void sub_08029788_v(u32 target)
 }
 struct P96C { u16 id; u8 pad2[PLAYER_FIELD(0x30) - 2]; u32 flags; u8 pad34[0x2C]; u16 f60; u16 f62; u8 pad64[4]; u8 f68; u8 pad69[0x59]; u16 fC2; u16 fC4; u8 tail[PLAYER_SIZE - PLAYER_FIELD(0xC6)]; };
 extern struct P96C players96C[] asm("gUnk_03003CE0");
+#ifdef REGION_JP
+#define DRAIN_96C(n) do { h=(void*)sub_0801E1D8(&players96C[index],n,100); if(h) {sub_0801DB94(players96C[index].id,h,0); asm("":"+r"(h));} } while(h)
+#else
 #define DRAIN_96C(n) p=&players96C[index]; do { h=(void*)sub_0801E1D8(p,n,100); if(h) {sub_0801DB94(p->id,h,0); asm("":"+r"(h));} } while(h)
+#endif
 /* [RestoreLocalPlayerVitals] Copies local player maximum fields+0x62 and+0x60 to current HP+0xC4 and MP+0xC2,
  * marks active byte+0x68=1, clears flags0x2002, then repeatedly finds and reinitializes status records for
  * types6,7,5,4,2 using lookup key100. Does not claim every status type is cleared or active buffs preserved.
@@ -1061,8 +1072,14 @@ void sub_0802A01C(void)
   while (i <= 4);
 }
 struct PackedA080 {u16 low:4;u16 x:12;u16 y:12;u16 high:4;u8 flags:6;u8 unused:2;};
+#ifdef REGION_JP
+/* JP walks the player records from their base; the position pointer is at PLAYER_FIELD(0x148). */
+struct RefA080 {u8 head[PLAYER_FIELD(0x148)];struct PackedA080 *position;u8 padding[PLAYER_SIZE-PLAYER_FIELD(0x148)-4];};
+extern struct RefA080 refsA080[] asm("gUnk_03003CE0");
+#else
 struct RefA080 {struct PackedA080 *position;u8 padding[0x148];};
 extern struct RefA080 refsA080[] asm("gUnk_03003E28");
+#endif
 extern s32 overlapA080(struct V2W12 *,struct V2W12 *,u32 *,u32 *) asm("sub_08021FE0");
 /* [WaitForAnyPlayerInRectangle] Decodes each player replicated 12-bit XY coordinate into 24.8 values, rejects
  * flag 0x20, tests sub_08021FE0 against center and supplied width/height with zero player extents, and yields
@@ -1405,10 +1422,10 @@ extern void drawA644(u8*,s32,u32) asm("sub_0801A3D0");
  * zero-terminated substitution bytes at 03003CE2. OriginalA67E..684 preincrementvalue>5
  * meansoneencodedbyte/actionevery7outeriterations;FE180-yieldpause021A8can
  * shorten;postFDunconditional180-yieldholdthen clear(15,4),oneyield. */
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
 void sub_0802A644(s32 id)
 {
- TextChar text[4][0x20]; TextChar *stream,*line; u32 row,column,tick,i,y;  u16 wait; u16 nameIndex; NameChar *names;
+ TextChar text[4][JP_VAL(0x20, 0x10)]; TextChar *stream,*line; u32 row,column,tick,i,y;  u16 wait; u16 nameIndex; NameChar *names;
  stream=(TextChar *)((u8*)sub_08007290(0x140000|id)+TEXT_HEADER);
  row=0;column=0;tick=0;nameIndex=0;text[0][0]=TEXT_CTRL(0xFD);names=(NameChar *)nameA644;text[1][0]=TEXT_CTRL(0xFD);
  while(*stream!=TEXT_CTRL(0xFD)){
@@ -1435,7 +1452,7 @@ void sub_0802A644(s32 id)
  }
  tick=179;
  do{
-  i=0;if(i<row){y=0xF0000;line=text[0];do{drawA644((u8 *)line,1,y>>16);y+=0x20000;line+=0x20;i++;}while(i<row);} 
+  i=0;if(i<row){y=0xF0000;line=text[0];do{drawA644((u8 *)line,1,y>>16);y+=0x20000;line+=JP_VAL(0x20, 0x10);i++;}while(i<row);} 
   sub_080003F0();
  }while(--tick!=-1);
  clearA644(15,4);sub_080003F0();
@@ -1590,7 +1607,7 @@ void sub_0802A7DC(void)
  * contain byte 0xFD at exactly that length. Returns the first matched resource index 0..12, or -1. Does not
  * hash/randomize a name, change stats itself, enforce a maximum name length or validate resource
  * pointers/terminators. */
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
 s32 sub_0802A9B0(void) {
     u32 var_r5 = 0x533;
     register TextChar **seqAddr asm("r6");
@@ -3156,6 +3173,9 @@ inventoryDone028:;
     selected028 &= one028;
     if (!selected028) goto normalMode028b;
     }
+#ifdef REGION_JP
+        ((struct Player *)(u8 *)gUnk_03003CE0)[sub_080020F4()].flags |= 1;
+#else
         {
         u32 playerOffset028;
         u32 stride028;
@@ -3168,6 +3188,7 @@ inventoryDone028:;
         temp_r2_2=(void *)(playerOffset028+(u32)gUnk_03003CE0);
         *(u32 *)((u8 *)temp_r2_2+SAVE_FIELD(0x30)) |= 1;
         }
+#endif
         sub_0800D0F4();
         temp_r7 = sub_080289C0(0x31, 0xF0, 0x190);
         temp_r0_7 = sub_080020F4();
@@ -3349,12 +3370,18 @@ void sub_0802C144(void) {
     u32 i, free, index;
     void (*callback)(void);
     struct Player *player;
-    register u32 offset asm("r2");
-    offset = PLAYER_SIZE * sub_080020F4();
+    register u32 offset JP_NOASM("r2");
+    
+#ifdef REGION_JP
+((struct Player *)(u8 *)gUnk_03003CE0)[sub_080020F4()].flags |= 1;
+#else
+offset = PLAYER_SIZE * sub_080020F4();
     
     player = (struct Player *)(offset + (u32)gUnk_03003CE0);
     
     player->flags |= 1;
+#endif
+
     sub_0800D0F4();
     while (sub_0805F184() != 0) sub_080003F0();
     result = sub_0805DF38(1,15,2,0,-2,0x1404E3);
@@ -6908,10 +6935,16 @@ void sub_0802F578(void)
     register u32 raw asm("r1");
     u32 dialog;
     u32 value;
-    offset = sub_080020F4();
+    
+#ifdef REGION_JP
+((struct Player *)(u8 *)gUnk_03003CE0)[sub_080020F4()].flags |= 1;
+#else
+offset = sub_080020F4();
     offset *= PLAYER_SIZE;
     p = (struct Player *)((u8 *)gUnk_03003CE0 + offset);
     p->flags |= 1;
+#endif
+
     sub_0800D0F4();
     if (sub_0800CE30()) field = *(u32 *)(gState2F578 + 0x7C);
     else field = *(u32 *)(gState2F578 + 0x74);
@@ -7029,10 +7062,16 @@ void sub_0802F578(void)
             sub_080003F0();
         }
     }
-    offset = sub_080020F4();
+    
+#ifdef REGION_JP
+((struct Player *)(u8 *)gUnk_03003CE0)[sub_080020F4()].flags &= ~1;
+#else
+offset = sub_080020F4();
     offset *= PLAYER_SIZE;
     p = (struct Player *)((u8 *)gUnk_03003CE0 + offset);
     p->flags &= ~1;
+#endif
+
     sub_0800D108();
 }
 
@@ -7056,10 +7095,16 @@ void sub_0802FA80(void)
     u32 field;
     u32 dialog;
     u32 value;
-    offset = sub_080020F4();
+    
+#ifdef REGION_JP
+((struct Player *)(u8 *)gUnk_03003CE0)[sub_080020F4()].flags |= 1;
+#else
+offset = sub_080020F4();
     offset *= PLAYER_SIZE;
     p = (struct Player *)((u8 *)gUnk_03003CE0 + offset);
     p->flags |= 1;
+#endif
+
     sub_0800D0F4();
     if (sub_0800CE30()) field = *(u32 *)(gState2FA80 + 0x7C);
     else field = *(u32 *)(gState2FA80 + 0x74);
@@ -7153,9 +7198,15 @@ void sub_0802FA80(void)
             sub_080003F0();
         }
     }
-    offset = sub_080020F4();
+    
+#ifdef REGION_JP
+((struct Player *)(u8 *)gUnk_03003CE0)[sub_080020F4()].flags &= ~1;
+#else
+offset = sub_080020F4();
     offset *= PLAYER_SIZE;
     p = (struct Player *)((u8 *)gUnk_03003CE0 + offset);
     p->flags &= ~1;
+#endif
+
     sub_0800D108();
 }

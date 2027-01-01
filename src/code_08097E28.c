@@ -1391,7 +1391,11 @@ u8 sub_0809A5E0(void)
     u16 a, lo;
     s32 id;
 
+#ifdef REGION_JP
+    dx = (entity102A5->x - players102A5[sub_080020F4()].x) >> 8;
+#else
     { s32 k; struct Entity102A5 *e; k=sub_080020F4(); e=entity102A5;  asm("" : : "r"(players102A5)); dx=(e->x-x102A5[k*(PLAYER_SIZE / 4)])>>8; }
+#endif
     dy = (entity102A5->y - players102A5[sub_080020F4()].y) >> 8;
     if (Sqrt(dx * dx + dy * dy) <= 0x2F && sub_0800CDF8() == 0 && sub_0800CCCC() == 0 && sub_0800CD8C() == 0
         && entity102A5->state != 0xB && !(players102A5[sub_080020F4()].flags & 0x2000)
@@ -1403,7 +1407,7 @@ u8 sub_0809A5E0(void)
         id = sub_080020F4();
         players102A5[id].angle += delta102A5(entity102A5, &players102A5[sub_080020F4()]);
         { s32 i; u32 index; u32 *dest; u32 n; struct Entity102A5 *e; i=sub_080020F4(); e=entity102A5; index=e->index; index<<=2;  index+=i*PLAYER_SIZE;  dest=(u32 *)((u8 *)players102A5+PLAYER_FIELD(0xe4)+index); n=e->counter;  *dest=n; e->counter=n+1; }
-        dx = (x102A5[sub_080020F4()*(PLAYER_SIZE / 4)] - entity102A5->x) >> 8;
+        dx = (JP_ALT(x102A5[sub_080020F4()*(PLAYER_SIZE / 4)], players102A5[sub_080020F4()].x) - entity102A5->x) >> 8;
         dy = (players102A5[sub_080020F4()].y - entity102A5->y) >> 8;
         a = ArcTan2(dx, dy);
         lo = a << 3;
@@ -1581,8 +1585,15 @@ void task834(u32 who)
                     sub_08029A7C(0, 0xA0, 1);
                 else
                     sub_08029A7C(0, 0x28, 1);
+#ifdef REGION_JP
+                { s32 k = sub_080020F4();
+                players834[k].motion = 0xFFFE;
+                { s32 k2 = sub_080020F4();
+                ((u32 *)((u8 *)players834 + PLAYER_FIELD(0xE4)))[k2 * (PLAYER_SIZE / 4) + entity834->index] = entity834->counter++; } }
+#else
                 players834[sub_080020F4()].motion = 0xFFFE;
                 players834[sub_080020F4()].seen[entity834->index] = entity834->counter++;
+#endif
             }
             running = 0;
         }
@@ -2302,7 +2313,11 @@ void sub_0809C1B4(u16 arg0)
             y += baseY;
             radius += 0x200;
             if (sub_0800CE30() == 1 && (arg0 & 1))
+#ifdef REGION_JP
+                { do { ang--; } while (0); }
+#else
                 ang--;
+#endif
             else
                 ang++;
         }
@@ -2359,8 +2374,11 @@ extern void moveC4E8(s32, struct XYC4E8 *, u8) asm("sub_08097BA4");
  * 120 iterations at object position, then repeatedly aims and moves toward that player's current or packed
  * position; conditionally renders and permits one distance-15 serial-gated queued damage request across 361
  * iterations. Invalid unavailable-player paths also clear task control+8. */
-void sub_0809C4E8(u16 which)
+void sub_0809C4E8(u16 JP_ALT(which, whichArg))
 {
+#ifdef REGION_JP
+    register u32 which asm("sl") = whichArg;
+#endif
     register struct PlayerC4E8 *pl asm("r9");
     struct SprC1B4 spr;
     s16 sx, sy;
@@ -2373,6 +2391,9 @@ void sub_0809C4E8(u16 which)
     struct XYC4E8 t;
     u16 dx, dy;
     u16 d;
+#ifdef REGION_JP
+    s32 *yBaseJP;
+#endif
 
     initC1B4(&spr, 0x50005, 0, -1, 1);
     spr.f1C[0] = palC1B4;
@@ -2512,6 +2533,9 @@ void sub_0809C4E8(u16 which)
             target_ready:;
             }
         }
+#ifdef REGION_JP
+        yBaseJP = (s32 *)playersYC4E8;
+#endif
         if (delay != 0) {
             delay--;
             pos.x = objC4E8->x;
@@ -2543,11 +2567,14 @@ void sub_0809C4E8(u16 which)
             register s32 *playerYBase asm("r3");
             playerOffset *= PLAYER_SIZE;
             
-            playerYBase = (s32 *)playersYC4E8;
+            playerYBase = JP_ALT((s32 *)playersYC4E8, yBaseJP);
             
             dy = effectY - (*(s32 *)(playerOffset + (u32)playerYBase) >> 8);
         }
 
+#ifdef REGION_JP
+        d = sqrtC1B4((s16)dx * (s16)dx + (s16)dy * (s16)dy);
+#else
         d = sqrtC1B4((s16)dx * (s16)dx + ({
                          register s32 squaredY asm("r2") = (s16)dy;
                          register s32 ySquareForSum asm("r1");
@@ -2558,6 +2585,7 @@ void sub_0809C4E8(u16 which)
                          asm("" : "+r"(ySquareForSum));
                          ySquareForSum;
                      }));
+#endif
         if (delay == 0 && hit == 0 && d <= 15 && sub_0800CCCC() == 0 && sub_0800CD8C() == 0 &&
             sub_0800CDF8() == 0 && objC4E8->fc != 11 &&
             !(playersC4E8[sub_080020F4()].flags & 0x2000) && playersC4E8[sub_080020F4()].f68 &&
@@ -2777,7 +2805,7 @@ void sub_0809CC2C_(u8 idx)
     p6c = &ent->f6c;
     p6a = &ent->f6a;
     p68 = &ent->f68;
-#ifndef REGION_USA
+#if !defined(REGION_USA) && !defined(REGION_JP)
     do {
 #endif
     if (r == 1) {
@@ -2930,7 +2958,7 @@ out:
         yieldCC2C();
     } while (--blink != 0xFFFF);
     {
-        register u32 base asm("r1");
+        register u32 base JP_NOASM("r1");
         u32 offset;
         s32 localIndex = s080020F4();
         base = (u32)playersCC2C;
@@ -2950,7 +2978,7 @@ out:
             }
         }
     }
-#ifndef REGION_USA
+#if !defined(REGION_USA) && !defined(REGION_JP)
     } while (0);
 #endif
 }

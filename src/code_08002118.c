@@ -201,7 +201,7 @@ extern void spriteDrawMenu000(void *,s32,s32,u32,s32) asm("sub_08065230");
  * waits once and wakes scheduler signal 0x14. The original map is 0,2,1,3,4. A preserved navigation-history
  * register can be read before a directional path initializes it; no general navigation-state initialization
  * fix or elapsed-time guarantee is inferred. */
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
 /* USA: no language selection; a second title screen (0x4A) is shown and faded instead. */
 void sub_0800232C(void) {
     s32 sp38;
@@ -220,7 +220,7 @@ void sub_0800232C(void) {
         configValue=0x1D03;
         *(u16 *)&sp38 = configValue;
         sub_08000AA8(1U, (u16 *) &sp38);
-        sub_0800BCDC(0x4B, 1, 0x06000000, 0U, 0x10U);
+        sub_0800BCDC(JP_VAL(0x4B, 0), 1, 0x06000000, 0U, 0x10U);
         sub_08000940();
         sub_0801AB90(0x14);
     } else {
@@ -234,7 +234,7 @@ void sub_0800232C(void) {
         configValue=0x1D03;
         *(u16 *)&sp38 = configValue;
         sub_08000AA8(1U, (u16 *) &sp38);
-        sub_0800BCDC(0x4B, 1, 0x06000000, 0U, 0x10U);
+        sub_0800BCDC(JP_VAL(0x4B, 0), 1, 0x06000000, 0U, 0x10U);
         screen000[2] = zero;
         screen000[3] = zero;
         if (sub_0801AB24() == 2) {
@@ -258,6 +258,7 @@ void sub_0800232C(void) {
         sub_080920A0();
         sub_080003F0();
     }
+#ifndef REGION_JP
     sub_0800BCDC(0x4A, 1, 0x06000000, 0U, 0x10U);
     screen000[2] = 0;
     screen000[3] = 0;
@@ -274,6 +275,7 @@ void sub_0800232C(void) {
     while (sub_0801AAE0() == 0) {
         sub_080003F0();
     }
+#endif
     sub_080003F0();
     sub_08000420(0x14);
 }
@@ -484,7 +486,7 @@ extern void bg2694(u16, u32 *) asm("sub_08000AA8");
  * title/menu resources, stores mode selection03002838. Mode0 stops cable session and starts loopback; mode1
  * uses cable session; both start save-slot screen065B0. Modes2/3 invoke88914/920E4. Exact visible option
  * strings remain unverified. */
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
 void sub_08002694(void)
 {
     u8 anim[0xA4]; /* USA: larger title animation object */
@@ -570,7 +572,7 @@ void sub_08002694(void)
             }
         draw:
             if (started != 0) {
-                draw2694(anim, 0x78, 0x82, 0, gUnk_03002838);
+                draw2694(anim, 0x78, JP_VAL(0x82, 0x88), 0, gUnk_03002838);
             } else {
                 anim2694(anim, 4, &frame, &tick, 1);
                 draw2694(anim, 0x78, 0x88, 4, frame);
@@ -588,9 +590,9 @@ void sub_08002694(void)
             if (started != 0) {
                 if (link == 0) {
                     anim2694(anim, gUnk_03002838 + 1, &frame, &tick, 1);
-                    draw2694(anim, 0x78, 0x64, gUnk_03002838 + 1, frame);
+                    draw2694(anim, 0x78, JP_VAL(0x64, 0x70), gUnk_03002838 + 1, frame);
                 } else {
-                    draw2694(anim, 0x78, 0x64, 0, gUnk_03002838);
+                    draw2694(anim, 0x78, JP_VAL(0x64, 0x70), 0, gUnk_03002838);
                 }
             } else {
                 anim2694(anim, 4, &frame, &tick, 1);
@@ -850,8 +852,8 @@ struct Save2B70 {
     u8 pad8[4];
     u16 fC;
     u8 padE[2];
-#ifdef REGION_USA
-    NameChar name[10];
+#if defined(REGION_USA) || defined(REGION_JP)
+    NameChar name[NAME_LENGTH];
 #else
     u8 name[0xC];
 #endif
@@ -1034,7 +1036,7 @@ void sub_08002B70_(void)
     memcpy2B70(objA, blank2B70(), 0x34);
     cx = tx = pos2B70[slot].x;
     cy = ty = pos2B70[slot].y;
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
     init2B70(objB, 0x50002, 0, 0x80000000, 0); /* single language */
 #else
     switch (mode2B70) {
@@ -1072,7 +1074,7 @@ void sub_08002B70_(void)
                 clear2B70(0x11, 2);
                 break;
             }
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
             text2B70(msg2B70(0x140445) + TEXT_HEADER, 2, 0x11);
             if (blink)
                 text2B70(cursor, 0x1B, 0x11);
@@ -1189,9 +1191,9 @@ void sub_08002B70_(void)
                 ty = pos2B70[slot].y;
             }
             if (saves[slot].used == 0)
-                text2B70(msg2B70(0x140449) + TEXT_HEADER, 1, 0x11);
+                text2B70(msg2B70(0x140449) + TEXT_HEADER, JP_VAL(1, 2), 0x11);
             else
-                text2B70(msgB2B70(0x14044A) + TEXT_HEADER, 1, 0x11);
+                text2B70(msgB2B70(0x14044A) + TEXT_HEADER, JP_VAL(1, 2), 0x11);
             break;
         case 2:
             if (rep2B70 & 0x20) {
@@ -1338,7 +1340,14 @@ void sub_08002B70_(void)
                 
                 x = *(s32 *)address;
                 tableY = (u32)posY2B70;
+#ifdef REGION_JP
+                {
+                    register u32 addressY asm("r1") = off + tableY;
+                    y = *(s32 *)addressY;
+                }
+#else
                 y = *(s32 *)(off + tableY);
+#endif
                 obj2B70(x, y, anim[i], frame[i], 0, &chars[i].id, chars[i].f8, chars[i].f0);
             }
         }
@@ -1463,13 +1472,16 @@ extern struct Resource3984 resource3984[] asm("gUnk_08479140");
  * class/palette presentation and editable name at supplied record+0x10. Cleanup normalizes name terminators,
  * marks record used and wakes the requesting task. No particular default name or encoding is claimed. This C
  * remains a NONMATCHING draft; the role is independently anchored by original ASM. */
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
 struct NameRec3984 { u8 pad[0x10]; u16 name[12]; };
 extern u16 menuPos3984[][2] asm("gUnk_08366E0C");
 void sub_08003984(u8 *arg0, s32 arg1) {
+#define one 1
     u32 gridResultC5;
     u32 gridResult2C5;
+#ifndef REGION_JP
     s32 language = 2;
+#endif
     s32 setupZero3984;
     u32 vramBase3984;
     s32 nextChar03984, nextChar13984, nextChar23984, nextChar33984, nextChar43984;
@@ -1489,13 +1501,20 @@ void sub_08003984(u8 *arg0, s32 arg1) {
     u16 widths[10], heights[10], x[10], y[4];
     struct Sprite3984 icons[9], labels[9];
     struct Sprite3984 cursor;
-    u8 panel[0x34]; u16 pair[2], buffer[0x21];
+    u8 panel[0x34]; u16 pair[2], buffer[JP_VAL(0x21, 0x11)];
     u16 lastWidth;
     u16 lastHeight;
     union Bg3984 bg;
+#ifdef REGION_JP
+    u16 state;
+    u16 selection;
+    u16 language;
+    u16 current;
+#else
     u16 state;
     u16 selection;
     u16 current;
+#endif
     u16 next;
     u16 index;
     u16 substate;
@@ -1668,6 +1687,9 @@ void sub_08003984(u8 *arg0, s32 arg1) {
     M2C_FIELD(temp_r5_2, u16 *, 0) = (u16) state;
     M2C_FIELD(temp_r3, u16 *, 2) = (u16) state;
     M2C_FIELD(temp_r5_2, u16 *, 2) = (u16) state;
+#ifdef REGION_JP
+    language = 0;
+#endif
     current = 0;
     cursorX = 0;
     cursorY = 0;
@@ -1875,7 +1897,7 @@ void sub_08003984(u8 *arg0, s32 arg1) {
 loop_107:
                 ((struct NameRec3984 *)arg0)->name[var_r6] = *(var_r7 + var_r6);
                 var_r6 += 1;
-                if ((u32) var_r6 <= 8U) {
+                if ((u32) var_r6 <= JP_VAL(8U, 6U)) {
                     if (*(var_r7 + var_r6) == 0xFFFF) {
                         ((struct NameRec3984 *)arg0)->name[var_r6] = 0xFFFD;
                     } else {
@@ -1942,7 +1964,7 @@ loop_107:
             asm("" : : "r"(temp_r4_11));
             var_r7 = ((u16 *(*)(s32))sub_08007290)((temp_r4_11 + 0x42F) | 0x140000);
             var_r7 += 2;
-            sub_0801A3D0((u8 *)var_r7, (u16) (0xF - ((u32) sub_0801A638((u8 *)var_r7) >> 1)), 1U);
+            sub_0801A3D0((u8 *)var_r7, (u16) (0xF - JP_ALT((u32) sub_0801A638((u8 *)var_r7) >> 1, (u32) sub_0801A638((u8 *)var_r7))), 1U);
             temp_r1_3 = substate;
             substate = (u32) (u16) (temp_r1_3 + 1);
             if ((u32) prev <= temp_r1_3) {
@@ -1970,7 +1992,7 @@ loop_107:
                 do {
                     buffer[var_r6] = 0xFFFD;
                     var_r6 += 1;
-                } while ((u32) var_r6 <= 0x1FU);
+                } while ((u32) var_r6 <= JP_VAL(0x1FU, 0xFU));
                 text = ((u16 *(*)(s32))sub_08007290)((temp_r4_11 + 0x430) | 0x140000);
                 text += 2;
                 selection = state;
@@ -1997,9 +2019,9 @@ loop_107:
                 text = temp_r6_3 + 1;
                 temp_r4_13 = temp_r4_12 + 1;
                 oldCount = temp_r4_13;
-                if (temp_r4_13 > 0x1FU) {
+                if (temp_r4_13 > JP_VAL(0x1FU, 0xFU)) {
                     oldCount = 0;
-                    buffer[0x20] = 0xFFFD;
+                    buffer[JP_VAL(0x20, 0x10)] = 0xFFFD;
                     phase = 1;
                 }
             }
@@ -2007,7 +2029,7 @@ loop_107:
                 gUnk_03003474 += 1;
                 temp_r0_7 = count + 1;
                 count = temp_r0_7;
-                if (temp_r0_7 > 7U) {
+                if (temp_r0_7 > JP_VAL(7U, 0xFU)) {
                     count = 0;
                     status = 0xA;
                 } else {
@@ -2090,6 +2112,19 @@ loop_107:
             sub_0805865C(0xF);
             sub_0801A664(0, 2);
             reg3984.h0 = temp_r4_14;
+#ifdef REGION_JP
+            var_r9 = (u16) sub_0801A638(arg0 + 0x10);
+            if (var_r9 > 5)
+                var_r9 = 5;
+            next = var_r9;
+            current = 0;
+            bg.half = 0xD800;
+            sub_08000AA8(1U, &bg.half);
+            sub_080009C0(0x200, 0, 1);
+            sub_0800903C(0xC, 0x28, 1, 8, 6, current);
+            sub_08006550(0x10, 9, 0x32);
+            timer = 5;
+#else
             asm("" : "=r"(var_r9) : "0"(0));
             temp_r0_12 = (u16) sub_0801A638(arg0 + 0x10);
             next = (u32) temp_r0_12;
@@ -2103,6 +2138,7 @@ loop_107:
             sub_08006550(0x10, 9, 0x32);
             timer = 5;
             current = var_r9;
+#endif
         } else {
             if (keys3984 == 2) {
                 sub_0805865C(0x10);
@@ -2116,26 +2152,26 @@ block_175:
                     var_r7 += 2;
                     textWidth3984 = sub_0801A638((u8 *)var_r7);
         ((void (*)(const u8 *, s32, s32))sub_0801A764)((u8 *)(var_r7), menuPos3984[state][0] - textWidth3984 * 4, menuPos3984[state][1] - 0x28);
-        sub_08065230(&cursor, menuPos3984[state][0] - (drawOffset3984 = cursorX + 35), menuPos3984[state][1] - 0x20, 3U, 2);
-        sub_08065230(&cursor, (drawOffset3984 = cursorY + 29) + menuPos3984[state][0], menuPos3984[state][1] - 0x20, 3U, 1);
+        sub_08065230(&cursor, menuPos3984[state][0] - (drawOffset3984 = cursorX + JP_VAL(35, 23)), menuPos3984[state][1] - 0x20, 3U, 2);
+        sub_08065230(&cursor, (drawOffset3984 = cursorY + JP_VAL(29, 17)) + menuPos3984[state][0], menuPos3984[state][1] - 0x20, 3U, 1);
                 } else {
                     var_r7 += 2;
                     textWidth3984 = sub_0801A638((u8 *)var_r7);
         ((void (*)(const u8 *, s32, s32))sub_0801A764)((u8 *)(var_r7), menuPos3984[state][0] - textWidth3984 * 4, menuPos3984[state][1] - 0x28);
-        sub_08065230(&cursor, menuPos3984[state][0] - (drawOffset3984 = cursorX + 40), menuPos3984[state][1] - 0x20, 3U, 2);
-        sub_08065230(&cursor, (drawOffset3984 = cursorY + 34) + menuPos3984[state][0], menuPos3984[state][1] - 0x20, 3U, 1);
+        sub_08065230(&cursor, menuPos3984[state][0] - (drawOffset3984 = cursorX + JP_VAL(40, 27)), menuPos3984[state][1] - 0x20, 3U, 2);
+        sub_08065230(&cursor, (drawOffset3984 = cursorY + JP_VAL(34, 21)) + menuPos3984[state][0], menuPos3984[state][1] - 0x20, 3U, 1);
                 }
             } else {
                 if ((u32) M2C_FIELD(arg0, u8 *, 2) <= 8U) {
                     textWidth3984 = sub_0801A638((u8 *)(var_r7 + 2));
-        ((void (*)(const u8 *, s32, s32))sub_0801A764)((u8 *)(var_r7 + 2), menuPos3984[2][0] - (drawOffset3984 = textWidth3984 * 4 - 19), menuPos3984[2][1] - 0x28);
-        sub_08065230(&cursor, menuPos3984[2][0] - (drawOffset3984 = cursorX + 16), menuPos3984[2][1] - 0x20, 3U, 2);
-        sub_08065230(&cursor, (drawOffset3984 = cursorY + 48) + menuPos3984[2][0], menuPos3984[2][1] - 0x20, 3U, 1);
+        ((void (*)(const u8 *, s32, s32))sub_0801A764)((u8 *)(var_r7 + 2), menuPos3984[2][0] - (drawOffset3984 = textWidth3984 * 4 - JP_VAL(19, 8)), menuPos3984[2][1] - 0x28);
+        sub_08065230(&cursor, menuPos3984[2][0] - (drawOffset3984 = cursorX + JP_VAL(16, 15)), menuPos3984[2][1] - 0x20, 3U, 2);
+        sub_08065230(&cursor, (drawOffset3984 = cursorY + JP_VAL(48, 25)) + menuPos3984[2][0], menuPos3984[2][1] - 0x20, 3U, 1);
                 } else {
                     textWidth3984 = sub_0801A638((u8 *)(var_r7 + 2));
-        ((void (*)(const u8 *, s32, s32))sub_0801A764)((u8 *)(var_r7 + 2), menuPos3984[2][0] - (drawOffset3984 = textWidth3984 * 4 - 24), menuPos3984[2][1] - 0x28);
-        sub_08065230(&cursor, menuPos3984[2][0] - (drawOffset3984 = cursorX + 16), menuPos3984[2][1] - 0x20, 3U, 2);
-        sub_08065230(&cursor, (drawOffset3984 = cursorY + 56) + menuPos3984[2][0], menuPos3984[2][1] - 0x20, 3U, 1);
+        ((void (*)(const u8 *, s32, s32))sub_0801A764)((u8 *)(var_r7 + 2), menuPos3984[2][0] - (drawOffset3984 = textWidth3984 * 4 - JP_VAL(24, 8)), menuPos3984[2][1] - 0x28);
+        sub_08065230(&cursor, menuPos3984[2][0] - (drawOffset3984 = cursorX + JP_VAL(16, 19)), menuPos3984[2][1] - 0x20, 3U, 2);
+        sub_08065230(&cursor, (drawOffset3984 = cursorY + JP_VAL(56, 29)) + menuPos3984[2][0], menuPos3984[2][1] - 0x20, 3U, 1);
                 }
             }
             if (!(gUnk_03002344 & 3)) {
@@ -2189,16 +2225,21 @@ block_206:
             sub_08065264(&panel[0], 0xC2, 0x8E, 4, y[0]);
         }
         sub_0801A3D0((u8 *)(((u16 *(*)(s32))sub_08007290)(0x140443) + 2), 2U, 0x12U);
+#ifdef REGION_JP
+        { u8 *nameC4 = arg0 + 0x10; /* JP centres the name */
+        ((void (*)(const u8 *, s32, s32))sub_0801A764)(nameC4, 0x78 - sub_0801A638(nameC4) * 4, 0x10U); }
+#else
         ((void (*)(const u8 *, s32, s32))sub_0801A764)(arg0 + 0x10, 0x58U, 0x10U);
+#endif
         goto block_374;
     case 5:                                         /* switch 2 */
         sub_08000C08(8, 2);
         if (keys3984 & 0x100) {
             
-            if (var_r9 <= 6) {
+            if (var_r9 <= JP_VAL(6, 4)) {
                 /* Keep the test and store addresses separate through GCSE. */
                 if (next == var_r9 || ((struct NameRec3984 *)arg0)->name[var_r9] == 0xFFFD) {
-                    ((struct NameRec3984 *)arg0)->name[var_r9] = 0x51;
+                    ((struct NameRec3984 *)arg0)->name[var_r9] = JP_VAL(0x51, 0xFF);
                     ((struct NameRec3984 *)arg0)->name[var_r9 + 1] = 0xFFFD;
                     var_r9++;
                     next = var_r9;
@@ -2299,7 +2340,7 @@ block_206:
                 break;
             }
             
-            if (var_r9 <= 6) {
+            if (var_r9 <= JP_VAL(6, 4)) {
                 var_r9++;
                 if (var_r9 > next) {
                     ((struct NameRec3984 *)arg0)->name[var_r9] = 0xFFFD;
@@ -2334,9 +2375,24 @@ block_206:
                 next = var_r9;
             } else {
                 
+#ifdef REGION_JP
+                u32 o;
+                u16 *b;
+                u16 *n;
+                o = var_r9 * 2;
+                b = ((struct NameRec3984 *)arg0)->name;
+                n = (u16 *)((u8 *)b + o);
+                if (*n == 0xFF) {
+                    var_r9--;
+                    if (var_r9 & 0x8000)
+                        var_r9 = 0;
+                } else {
+                    *n = 0xFF;
+                }
+#else
                 u16 c = ((struct NameRec3984 *)arg0)->name[var_r9];
                 
-                if (c == 0x51) {
+                if (c == JP_VAL(0x51, 0xFF)) {
                     var_r9--;
                     if (var_r9 & 0x8000) {
                         timer = 3;
@@ -2351,7 +2407,7 @@ block_206:
                         var_r9 = 0;
                     }
                 } else {
-                    ((struct NameRec3984 *)arg0)->name[var_r9] = 0x51;
+                    ((struct NameRec3984 *)arg0)->name[var_r9] = JP_VAL(0x51, 0xFF);
                     if (var_r9 == 0) {
                         timer = 3;
                         sub_080009F8(0x200, 0, 1);
@@ -2364,6 +2420,7 @@ block_206:
                         }
                     }
                 }
+#endif
             }
         } else {
             
@@ -2371,7 +2428,7 @@ block_206:
                 if (sub_0801A638((u8 *)((struct NameRec3984 *)arg0)->name) != 0) {
                     var_r3_3 = 0;
                     var_r6 = 0;
-                    if (((struct NameRec3984 *)arg0)->name[0] != 0x51) {
+                    if (((struct NameRec3984 *)arg0)->name[0] != JP_VAL(0x51, 0xFF)) {
                         var_r3_3 = ((struct NameRec3984 *)arg0)->name[0] != 0xFFFD;
                     } else {
                     loop8_3984:
@@ -2379,13 +2436,17 @@ block_206:
                         if (var_r6 <= 7) {
                             
                             temp_r0_17 = ((struct NameRec3984 *)arg0)->name[var_r6];
-                            if (temp_r0_17 == 0x51)
+                            if (temp_r0_17 == JP_VAL(0x51, 0xFF))
                                 goto loop8_3984;
                             if (temp_r0_17 != 0xFFFD)
                                 var_r3_3++;
                         }
                     }
+#ifdef REGION_JP
+                    if (var_r3_3 != 0) {
+#else
                     if (({ register u32 flagC11 asm("r3") = var_r3_3; asm("" : "=r"(flagC11) : "0"(flagC11)); flagC11; }) != 0) {
+#endif
                         sub_08000C08(0x10, 8);
                         timer = 4;
                         current = 0;
@@ -2397,6 +2458,14 @@ block_206:
                     sub_0805865C(0x61);
                 }
             }
+#ifdef REGION_JP
+            else if (keys3984 == 4) {
+                language++;
+                if (language > 2)
+                    language = 0;
+                current = 0;
+            }
+#endif
         }
         switch (language) {                                /* switch 8; irregular */
         case 0:                                     /* switch 8 */
@@ -2425,9 +2494,9 @@ block_206:
                     newY = ((u32) (((u32) current / 14U) << 0x10) >> 0xC) + 0x30;
             break;
         }
-        ((void (*)(const u8 *, s32, s32))sub_0801A764)((u8 *)((struct NameRec3984 *)arg0)->name, 0x58U, 0x10U);
+        ((void (*)(const u8 *, s32, s32))sub_0801A764)((u8 *)((struct NameRec3984 *)arg0)->name, JP_VAL(0x58U, 0x60U), 0x10U);
         sub_08065370(&cursor, 5U, (s32) &lastWidth, (s32) &lastHeight, 1);
-        sub_080659BC(&cursor, (var_r9 * 8) + 0x58, 0x18, 5U, (s32) lastWidth, 1);
+        sub_080659BC(&cursor, (var_r9 * 8) + JP_VAL(0x58, 0x60), 0x18, 5U, (s32) lastWidth, 1);
         targetX += (newX - targetX) / 2;
         targetY += (newY - targetY) / 2;
         if (__builtin_abs(newX - targetX) <= 1) {
@@ -2439,6 +2508,7 @@ block_206:
         sub_08065230(&cursor, targetX, targetY, 0x10U, 0);
         goto block_374;
     case 6:                                         /* switch 2 */
+#ifndef REGION_JP /* JP keeps the trailing spaces: no terminator cleanup */
         var_r3_4 = 0;
         var_r6 = 8;
         nm = (void *)(arg0 + 0x10);
@@ -2452,7 +2522,7 @@ loop_363:
             goto block_368;
         }
         if (var_r3_4 == 1) {
-            if (nm->n[var_r6] == 0x51) {
+            if (nm->n[var_r6] == JP_VAL(0x51, 0xFF)) {
                 nm->n[var_r6] = cleanupEnd3984;
                 nm->n[var_r6 + 1] = cleanupZero3984;
                 goto block_368;
@@ -2464,6 +2534,7 @@ block_368:
                 goto loop_363;
             }
         }
+#endif
         sub_0801ABE8(6);
         sub_080003F0();
         sub_080003F0();
@@ -2487,16 +2558,16 @@ block_374:
         for (var_r6 = 0; var_r6 <= 7; var_r6++) {
         if ((u32) (u16) (timer - 4) > 2U) {
             if (state == var_r6) {
-                x[var_r6] = 1;
+                x[var_r6] = one;
                 sub_08000AF0(var_r6 + 0x10, labels[var_r6].data + (M2C_FIELD(arg0, u8 *, 2) << 5), 1U);
                 sub_08065370((u8 *)&icons[var_r6], x[var_r6], (s32) &widths[var_r6], (s32) &heights[var_r6], 0);
             } else {
                 x[var_r6] = 0;
                 sub_08000AF0(var_r6 + 0x10, labels[var_r6].data, 1U);
-                sub_08065370((u8 *)&icons[var_r6], x[var_r6], (s32) &widths[var_r6], (s32) &heights[var_r6], 1);
+                sub_08065370((u8 *)&icons[var_r6], x[var_r6], (s32) &widths[var_r6], (s32) &heights[var_r6], one);
             }
         }
-        sub_080659BC((u8 *)&icons[var_r6], menuPos3984[var_r6][0], menuPos3984[var_r6][1], x[var_r6], widths[var_r6], 1);
+        sub_080659BC((u8 *)&icons[var_r6], menuPos3984[var_r6][0], menuPos3984[var_r6][1], x[var_r6], widths[var_r6], one);
         }
         if (arg1 != 0) {
         if ((u32) (u16) (timer - 4) > 2U) {
@@ -2519,6 +2590,7 @@ block_374:
 epilogue3984:
     return;
 }
+#undef one
 #else
 void sub_08003984(u8 *arg0, s32 arg1) {
     u32 gridResultC5;
@@ -3870,11 +3942,11 @@ void menu5B(struct Menu5B *) asm("sub_08005B88");
  * signals0x25A112EBF. Base cancel restores callbacks and restarts02B70 using unchecked0x1000 allocation
  * without signaling or updating record. Subchoice confirm restores callbacks; direct base confirmation does
  * not locally restore them. */
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
 void menu5B(struct Menu5B *arg) {
     u16 sp4[2], sp8[2];
     u8 spC[0x34], sp40[0x34], sp74[4];
-    TextChar sp78[33];
+    TextChar sp78[JP_VAL(33, 17)];
     s32 sel, prev;
     u32 timer;
     s32 scroll;
@@ -4022,7 +4094,7 @@ void menu5B(struct Menu5B *arg) {
             gUnk_03003474 = 0;
             d = buf;
             { u32 fill = TEXT_CTRL(0xFD);
-            for (n = 0; n <= 0x1F; n++)
+            for (n = 0; n <= JP_VAL(0x1F, 15); n++)
                 d[n] = fill; }
             p = (TextChar *)resource5B((sel + 0x451) | 0x140000);
             p = (TextChar *)((u8 *)p + TEXT_HEADER);
@@ -4039,15 +4111,15 @@ void menu5B(struct Menu5B *arg) {
                 p += 2;
             }
             { register TextChar *q asm("r0") = &buf[pos]; *q = *p++; }
-            if (++pos > 0x1F) {
+            if (++pos > JP_VAL(0x1F, 15)) {
                 pos = 0;
-                sp78[32] = TEXT_CTRL(0xFD);
+                JP_ALT(sp78[32], buf[16]) = TEXT_CTRL(0xFD);
                 scroll = 1;
             }
         }
         if (scroll != 0) {
             gUnk_03003474++;
-            if (++count > 7) {
+            if (++count > JP_VAL(7, 15)) {
                 count = 0;
                 timer = 10;
             } else {
@@ -4344,11 +4416,11 @@ void menu6C(struct Menu6C *) asm("sub_0800608C");
  * exit writes record+6=1 and signals0x25A112EBF. Base cancel restores callbacks and restarts02B70 with
  * unchecked0x1000 allocation; no signal or record update. Normal direct base confirmation does not locally
  * restore callbacks. */
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
 void menu6C(struct Menu6C *arg) {
     u16 sp4[2], sp8[2];
     u8 spC[0x34], sp40[0x34], sp74[4];
-    TextChar sp78[33];
+    TextChar sp78[JP_VAL(33, 17)];
     s32 sel, prev;
     u32 timer;
     s32 scroll;
@@ -4487,7 +4559,7 @@ void menu6C(struct Menu6C *arg) {
             gUnk_03003474 = 0;
             d = buf;
             { u32 fill = TEXT_CTRL(0xFD);
-            for (n = 0; n <= 0x1F; n++)
+            for (n = 0; n <= JP_VAL(0x1F, 15); n++)
                 d[n] = fill; }
             p = (TextChar *)resource6C(0x140453);
             p = (TextChar *)((u8 *)p + TEXT_HEADER);
@@ -4504,15 +4576,15 @@ void menu6C(struct Menu6C *arg) {
                 p = (TextChar *)((u8 *)p + TEXT_HEADER);
             }
             { register TextChar *q asm("r0") = &buf[pos]; *q = *p++; }
-            if (++pos > 0x1F) {
+            if (++pos > JP_VAL(0x1F, 15)) {
                 pos = 0;
-                sp78[32] = TEXT_CTRL(0xFD);
+                JP_ALT(sp78[32], buf[16]) = TEXT_CTRL(0xFD);
                 scroll = 1;
             }
         }
         if (scroll != 0) {
             gUnk_03003474++;
-            if (++count > 7) {
+            if (++count > JP_VAL(7, 15)) {
                 count = 0;
                 timer = 10;
             } else {

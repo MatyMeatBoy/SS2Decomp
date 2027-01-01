@@ -163,7 +163,7 @@ void sub_0807A5D4_v(void)
     sub_0800903C(4, 0x38, 1, 10, 7, 0);
     sub_08000AF0(0xE, (void *)(sub_08007290(0x70003) + 0x1C0), 1);
     stageA5D4.value = tableA5D4Stage[indexA5D4->value];
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
     sub_08065158(mgrA5D4->sprite, 0x50006, 0, -1, 0); /* single language */
 #else
     switch (gUnk_03003470) {
@@ -515,11 +515,11 @@ void sub_0807A5D4_v(void)
                 }
                 text = (u8 *)sub_08007290((mgrA5D4->cursor + 1000) | 0x140000);
                 p = text + TEXT_HEADER;
-                sub_0801A3D0(p, (u16)(15 - ((u32)sub_0801A638(p) >> 1)), 0x11);
+                sub_0801A3D0(p, (u16)(15 - ((u32)sub_0801A638(p) >> JP_VAL(1, 0))), 0x11);
                 dirty = 1;
                 break;
             case 3: {
-#ifndef REGION_USA
+#if !defined(REGION_USA) && !defined(REGION_JP)
                 register u32 one asm("r5");
 #endif
                 if (mgrA5D4->cursor != mgrA5D4->prev) {
@@ -547,8 +547,8 @@ void sub_0807A5D4_v(void)
                 case 7: text = (u8 *)sub_08007290((mgrA5D4->cursor + 0x425) | 0x140000); break;
                 }
                 p = text + TEXT_HEADER;
-#ifdef REGION_USA
-                sub_0801A3D0(p, (u16)(15 - ((u32)sub_0801A638(p) >> 1)), 0x11);
+#if defined(REGION_USA) || defined(REGION_JP)
+                sub_0801A3D0(p, (u16)(15 - ((u32)sub_0801A638(p) >> JP_VAL(1, 0))), 0x11);
                 sub_080659BC(mgrA5D4->sprite, 0x70, anim, 0x16, 1, 2);
 #else
                 { u16 x; w = sub_0801A638_s16(p); x = -(w / 2 + (w & ({ one = 1; one; }))); sub_0801A3D0(p, (u16)(x + 15), 0x11); }
@@ -769,7 +769,7 @@ void sub_0807B7B4_v(void)
 
     mgr7B7B4->f0 = 2;
     sub_080009F8(0x1F00, 0, 1);
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
     player = (struct Player *)&players7B7B4[sub_080020F4()];
 #else
     player = &gUnk_03003CE0[sub_080020F4()];
@@ -787,7 +787,7 @@ void sub_0807B7B4_v(void)
     sub_0800B650(0x40000004, 0x1F, 0x06000000, 0, 0xE);
     sub_08000AF0(0xE, (void *)(sub_08007290(0x70003) + 0x1C0), 1);
     stage7B7B4.value = table7B7B4Stage[index7B7B4->value];
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
     sub_08065158(mgr7B7B4->f5B8, 0x50006, 0, -1, 0); /* single language */
 #else
     switch (gUnk_03003470) {
@@ -867,7 +867,7 @@ void sub_0807B7B4_v(void)
                                 sub_0805FFBC(0xF, 0x12, mgr7B7B4->fF0, 0x80000000);
                             } else {
                                 text = (u8 *)sub_08007290(table7B7B4Text[mgr7B7B4->f4] | 0x140000) + TEXT_HEADER;
-                                sub_0801A3D0(text, (u16)(15 - ((u32)sub_0801A638(text) >> 1)), 0x12);
+                                sub_0801A3D0(text, (u16)(15 - ((u32)sub_0801A638(text) >> JP_VAL(1, 0))), 0x12);
                             }
                         } else {
                             sub_0805FFBC(0xF, 0x12, &mgr7B7B4->fF4, 0x80000000);
@@ -1206,7 +1206,7 @@ extern s16 gUnk_084ECBBC[];
 extern u32 gUnk_084ECBC8[];
 struct Item82 { u16 kind; u16 sub; u32 count; u8 flag; u8 flag2; u8 pad[6]; };
 struct Inv82 { u8 pad0[SAVE_FIELD(0x54)]; u16 f54; u16 f56[9]; u16 equip; u16 f6A; u8 pad6C[4]; struct Item82 belt[9]; struct Item82 equipA, equipB, equipC, equipD, equipE; struct Item82 items[25]; struct Item82 bank[75]; };
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
 #define SHOP82_PRICES 0x174
 #else
 #define SHOP82_PRICES 0x136
@@ -3211,6 +3211,13 @@ void sub_0807C29C(void) {
             gMgr82->cursor = 24;
             gMgr82->prev = 100;
             sub_0805865C(0x62);
+#ifdef REGION_JP
+        } else if (keys29_03001308 & 0x40) {
+            gMgr82->state = 16;
+            gMgr82->cursor = 1;
+            gMgr82->prev = 100;
+            sub_0805865C(0x62);
+#endif
         } else if (keys29_03001324 & 1) {
             u32 *p;
             struct Inv82 *inventoryBase082;
@@ -3387,7 +3394,9 @@ done82:
             case 11:
             case 13:
             case 16:
+#ifndef REGION_JP
                 gMgr82->f6A = -1;
+#endif
                 DROP82();
                 break;
             case 22:
@@ -3590,7 +3599,7 @@ done82:
         }
         if (gMgr82->cursor == gMgr82->f48 && gMgr82->cursor <= 4) {
             text = (u8 *)sub_08007290(0x140189) + TEXT_HEADER;
-            sub_0801A3D0(text, (u16)(15 - (u32)sub_0801A638(text) / 2), 0x12);
+            sub_0801A3D0(text, (u16)(15 - (u32)sub_0801A638(text) / JP_VAL(2, 1)), 0x12);
         }
         sub_0801A664(0xE, 3);
         sub_0801A664(0x12, 2);
@@ -3598,7 +3607,11 @@ done82:
     case 15:
         sub_0807C1D8();
         text = (u8 *)sub_08007290(0x14018A) + TEXT_HEADER;
+#ifdef REGION_JP
+        sub_0801A3D0(text, (u16)(16 - (u32)sub_0801A638(text)), 0x12);
+#else
         sub_0801A3D0(text, (u16)(15 - (u32)(sub_0801A638(text) + 1) / 2), 0x12);
+#endif
         break;
     case 16:
         if (gMgr82->cursor != gMgr82->prev) {
@@ -3629,7 +3642,11 @@ done82:
         }
         gMgr82->posY = gMgr82->f54 + 0x60;
         text = (u8 *)sub_08007290(0x140186) + TEXT_HEADER;
+#ifdef REGION_JP
+        sub_0801A3D0(text, (u16)(16 - (u32)sub_0801A638(text)), 0x12);
+#else
         sub_0801A3D0(text, (u16)(15 - (u32)(sub_0801A638(text) + 1) / 2), 0x12);
+#endif
         break;
     case 19:
         d = gMgr82->f54 - gMgr82->f58;
@@ -4283,7 +4300,7 @@ draw:
         }
     }
     sub_0805FB7C(0xF, 0x10, (s16) sp4[2], var_r3_11);
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
     {
         s16 *stats = sp4;
         s16 *field = (s16 *)(arg0+PLAYER_FIELD(0x3A));
@@ -4314,11 +4331,11 @@ extern void sub_0801A3D0(u8 *, u32, u32);
  * final digit; copies other bytes until0xFD. Builds local32-byte text, u16 length with no bounds validation,
  * terminates0xFD and draws via0x0801A3D0 at u16(x-(width>>1)) when centered, else x. No text-capacity check or
  * bounded search for a missing source terminator; not ASCII formatting. */
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
 void sub_08081518(u32 arg0, u32 arg1, u8 *arg2, u32 arg3, volatile s32 arg4)
 {
     struct {
-        TextChar text[30];
+        TextChar text[JP_VAL(30, 20)];
         s32 number;
         u32 x;
         u32 y;
@@ -4363,12 +4380,12 @@ void sub_08081518(u32 arg0, u32 arg1, u8 *arg2, u32 arg3, volatile s32 arg4)
             asm("" : "+r"(denominator), "+r"(callNum));
             frame.source = source;
             frame.num = num;
-            value = sub_08000498(callNum, denominator) + 0x41;
+            value = sub_08000498(callNum, denominator) + DIGIT_GLYPH;
             *out = value;
             source = frame.source;
             num = frame.num;
             asm("" : "+r"(divisor), "+r"(out));
-            if (started || (TextChar)value != 0x41 || digit == 5) {
+            if (started || (TextChar)value != DIGIT_GLYPH || digit == 5) {
                 out++;
                 started = 1;
                 length = (u16)(length + 1);
@@ -4396,7 +4413,7 @@ void sub_08081518(u32 arg0, u32 arg1, u8 *arg2, u32 arg3, volatile s32 arg4)
         flags = arg4;
         flags &= mask;
         if (flags)
-            offset = -((u32)sub_0801A638((u8 *)frame.text) >> 1);
+            offset = -((u32)sub_0801A638((u8 *)frame.text) >> JP_VAL(1, 0));
         else
             offset = 0;
     }
@@ -4525,13 +4542,13 @@ struct DetailEntry815F4 { u16 kind, value; };
 /* These callers pass sub_0801DE60() in r2. */
 u16 local815F4_sub_0801E378(s32, u16, u8) asm("sub_0801E378");
 u16 local815F4_sub_0801E3D8(s32, u16, u8) asm("sub_0801E3D8");
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
 extern u16 *expand815F4(u16 *, u16, u16 *) asm("sub_080850C0");
 extern u16 text85U[][0x20] asm("gUnk_03000128");
 extern u16 localU_E378(s32, s32, u8) asm("sub_0801E378");
 extern u16 localU_E3D8(s32, s32, u8) asm("sub_0801E3D8");
 
-#define CENTER815F4(T, Y) sub_0801A3D0((u8 *)(T), (u16) (0xF - ((u32) sub_0801A638((u8 *)(T)) >> 1)), Y)
+#define CENTER815F4(T, Y) sub_0801A3D0((u8 *)(T), (u16) (0xF - ((u32) sub_0801A638((u8 *)(T)) >> JP_VAL(1, 0))), Y)
 /* USA: one language, 16-bit text, and the number tokens expand through the 0x080813D8 helper. */
 void sub_080815F4(void *arg0) {
     struct Icon815F4 {
@@ -4539,6 +4556,10 @@ void sub_080815F4(void *arg0) {
         u8 data[16];
         s16 field2C, field2E, field30, field32;
     } icons[10];
+#ifdef REGION_JP
+    u16 lines815[2][20];
+#define text85U lines815
+#endif
     u8 *arg;
     s32 weapon, armor, helmet, shield;
     struct DetailEntry815F4 *detail;
@@ -4626,8 +4647,8 @@ void sub_080815F4(void *arg0) {
         mask = 0xFF;
         detail = NULL;
         res = (u16 *)sub_08007290(*(u16 *)(item + 0x182) | 0x140000);
-        p = res + 2;
-        CENTER815F4(p, 7);
+        JP_ALT(p = res + 2;,)
+        CENTER815F4(JP_ALT(p, res + 2), 7);
         break;
     case 4:
         shield = sub_08007290(*(u16 *)(arg + 2) | 0xE0000);
@@ -4665,8 +4686,8 @@ void sub_080815F4(void *arg0) {
         }
         text85U[x][n] = 0xFFFD;
         CENTER815F4(text85U, 9);
-        q = text85U[1];
-        CENTER815F4(q, 11);
+        JP_ALT(q = text85U[1];,)
+        CENTER815F4(JP_ALT(q, text85U[1]), 11);
         break;
     case 9:
         mask = 0;
@@ -4693,8 +4714,8 @@ void sub_080815F4(void *arg0) {
         }
         text85U[x][n] = 0xFFFD;
         CENTER815F4(text85U, 9);
-        q = text85U[1];
-        CENTER815F4(q, 11);
+        JP_ALT(q = text85U[1];,)
+        CENTER815F4(JP_ALT(q, text85U[1]), 11);
         break;
     default:
         return;
@@ -4707,20 +4728,22 @@ void sub_080815F4(void *arg0) {
         }
         switch (*(u16 *)(weapon + 0x174)) {
         default:
-            bonus = (u16)sub_0801B58C(weapon, (s32)gUnk_030034E0 + 0x3C, *(u16 *)(weapon + 0x176), sub_0801DE60());
+            bonus = (u16)sub_0801B58C(weapon, (s32)gUnk_030034E0 + JP_VAL(0x3C, 0x38), *(u16 *)(weapon + 0x176), sub_0801DE60());
             bonus = (u16)(bonus - *(u16 *)(weapon + 0x176));
             if (0x8000 & bonus)
                 bonus = 0;
             break;
         case 9:
-            bonus = (u16)sub_0801B58C(weapon, (s32)gUnk_030034E0 + 0x3C, *(u16 *)(weapon + 0x176), sub_0801DE60());
+            bonus = (u16)sub_0801B58C(weapon, (s32)gUnk_030034E0 + JP_VAL(0x3C, 0x38), *(u16 *)(weapon + 0x176), sub_0801DE60());
             bonus = (u16)(bonus - *(u16 *)(weapon + 0x176));
         res = (u16 *)sub_08007290(0x140328);
         p = expand815F4(res, *(u16 *)(weapon + 0x176) + *(u8 *)(arg + 6), text85U[0]);
-                    *p = 0x51;
+                    *p = JP_VAL(0x51, 0xFF);
                     if (bonus != 0) {
+                        *++p = JP_VAL(0x51, 0xFF);
+#ifndef REGION_JP
                         *++p = 0x51;
-                        *++p = 0x51;
+#endif
                     }
         if (*(u16 *)(weapon + 0x184) == 7) {
             res = (u16 *)sub_08007290((*(u8 *)(weapon + 0x17F) * 2 + 0x33A) | 0x140000);
@@ -4729,7 +4752,7 @@ void sub_080815F4(void *arg0) {
             res = (u16 *)sub_08007290((*(u8 *)(weapon + 0x17F) * 2 + 0x339) | 0x140000);
             expand815F4(res, *(u16 *)(weapon + 0x184), p + 1);
         }
-                    sub_0801A3D0((u8 *)text85U, (u16) (0xF - ((u32) sub_0801A638((u8 *)text85U) >> 1)), 5U);
+                    sub_0801A3D0((u8 *)text85U, (u16) (0xF - ((u32) sub_0801A638((u8 *)text85U) >> JP_VAL(1, 0))), 5U);
                     if (bonus != 0) {
                         x = (u8 *)p - (u8 *)text85U;
                         if (((bonus / 100U) << 0x10) == 0) {
@@ -4747,9 +4770,9 @@ void sub_080815F4(void *arg0) {
                             s32 w;
                             v = sub_0801A638((u8 *)text85U);
                             w = x + 0xF;
-                            sub_0805FB7C(w - ((u32) v >> 1), 6, bonus, 2);
+                            sub_0805FB7C(w - ((u32) v >> JP_VAL(1, 0)), 6, bonus, 2);
                             res = (u16 *)sub_080653CC();
-                            sub_08065230(res, ((w - ((u32) sub_0801A638((u8 *)text85U) >> 1)) - n) * 8, 0x38, 0x1AU, 0);
+                            sub_08065230(res, ((w - ((u32) sub_0801A638((u8 *)text85U) >> JP_VAL(1, 0))) - n) * 8, 0x38, 0x1AU, 0);
                         }
                     }
             goto icons;
@@ -4772,16 +4795,18 @@ void sub_080815F4(void *arg0) {
         }
         text85U[x][n] = 0xFFFD;
         CENTER815F4(text85U, 7);
-        q = text85U[1];
-        CENTER815F4(q, 9);
+        JP_ALT(q = text85U[1];,)
+        CENTER815F4(JP_ALT(q, text85U[1]), 9);
             goto icons;
         }
         res = (u16 *)sub_08007290(0x140328);
         p = expand815F4(res, *(u16 *)(weapon + 0x176) + *(u8 *)(arg + 6), text85U[0]);
-                    *p = 0x51;
+                    *p = JP_VAL(0x51, 0xFF);
                     if (bonus != 0) {
+                        *++p = JP_VAL(0x51, 0xFF);
+#ifndef REGION_JP
                         *++p = 0x51;
-                        *++p = 0x51;
+#endif
                     }
         if (*(u16 *)(weapon + 0x184) == 7) {
             res = (u16 *)sub_08007290((*(u16 *)(weapon + 0x174) * 2 + 0x32A) | 0x140000);
@@ -4790,9 +4815,9 @@ void sub_080815F4(void *arg0) {
             res = (u16 *)sub_08007290((*(u16 *)(weapon + 0x174) * 2 + 0x329) | 0x140000);
             expand815F4(res, *(u16 *)(weapon + 0x184), p + 1);
         }
-                    sub_0801A3D0((u8 *)text85U, (u16) (0xF - ((u32) sub_0801A638((u8 *)text85U) >> 1)), 5U);
+                    sub_0801A3D0((u8 *)text85U, (u16) (0xF - ((u32) sub_0801A638((u8 *)text85U) >> JP_VAL(1, 0))), 5U);
                     if (bonus != 0) {
-                        x = p - text85U[0];
+                        x = (u8 *)p - (u8 *)text85U;
                         if (((bonus / 100U) << 0x10) == 0) {
                             if (((bonus / 10U) << 0x10) == 0) {
                                 x -= 1;
@@ -4808,9 +4833,9 @@ void sub_080815F4(void *arg0) {
                             s32 w;
                             v = sub_0801A638((u8 *)text85U);
                             w = x + 0xF;
-                            sub_0805FB7C(w - ((u32) v >> 1), 6, bonus, 2);
+                            sub_0805FB7C(w - ((u32) v >> JP_VAL(1, 0)), 6, bonus, 2);
                             res = (u16 *)sub_080653CC();
-                            sub_08065230(res, ((w - ((u32) sub_0801A638((u8 *)text85U) >> 1)) - n) * 8, 0x38, 0x1AU, 0);
+                            sub_08065230(res, ((w - ((u32) sub_0801A638((u8 *)text85U) >> JP_VAL(1, 0))) - n) * 8, 0x38, 0x1AU, 0);
                         }
                     }
         break;
@@ -4819,20 +4844,22 @@ void sub_080815F4(void *arg0) {
             mask = 0;
             break;
         }
-        bonus = localU_E378((s32)gUnk_030034E0 + 0x3C, *(s32 *)(armor + 0x174), sub_0801DE60());
+        bonus = localU_E378((s32)gUnk_030034E0 + JP_VAL(0x3C, 0x38), *(s32 *)(armor + 0x174), sub_0801DE60());
         bonus = (u16)(bonus - *(s32 *)(armor + 0x174));
         res = (u16 *)sub_08007290(0x140329);
         p = expand815F4(res, *(s32 *)(armor + 0x174) + *(u8 *)(arg + 6), text85U[0]);
-                    *p = 0x51;
+                    *p = JP_VAL(0x51, 0xFF);
                     if (bonus != 0) {
+                        *++p = JP_VAL(0x51, 0xFF);
+#ifndef REGION_JP
                         *++p = 0x51;
-                        *++p = 0x51;
+#endif
                     }
         res = (u16 *)sub_08007290(0x14032A);
         expand815F4(res, *(u16 *)(armor + 0x17C), p + 1);
-                    sub_0801A3D0((u8 *)text85U, (u16) (0xF - ((u32) sub_0801A638((u8 *)text85U) >> 1)), 5U);
+                    sub_0801A3D0((u8 *)text85U, (u16) (0xF - ((u32) sub_0801A638((u8 *)text85U) >> JP_VAL(1, 0))), 5U);
                     if (bonus != 0) {
-                        x = p - text85U[0];
+                        x = (u8 *)p - (u8 *)text85U;
                         if (((bonus / 100U) << 0x10) == 0) {
                             if (((bonus / 10U) << 0x10) == 0) {
                                 x -= 1;
@@ -4848,9 +4875,9 @@ void sub_080815F4(void *arg0) {
                             s32 w;
                             v = sub_0801A638((u8 *)text85U);
                             w = x + 0xF;
-                            sub_0805FB7C(w - ((u32) v >> 1), 6, bonus, 2);
+                            sub_0805FB7C(w - ((u32) v >> JP_VAL(1, 0)), 6, bonus, 2);
                             res = (u16 *)sub_080653CC();
-                            sub_08065230(res, ((w - ((u32) sub_0801A638((u8 *)text85U) >> 1)) - n) * 8, 0x38, 0x1AU, 0);
+                            sub_08065230(res, ((w - ((u32) sub_0801A638((u8 *)text85U) >> JP_VAL(1, 0))) - n) * 8, 0x38, 0x1AU, 0);
                         }
                     }
         break;
@@ -4859,20 +4886,22 @@ void sub_080815F4(void *arg0) {
             mask = 0;
             break;
         }
-        bonus = localU_E378((s32)gUnk_030034E0 + 0x3C, *(s32 *)(helmet + 0x174), sub_0801DE60());
+        bonus = localU_E378((s32)gUnk_030034E0 + JP_VAL(0x3C, 0x38), *(s32 *)(helmet + 0x174), sub_0801DE60());
         bonus = (u16)(bonus - *(s32 *)(helmet + 0x174));
         res = (u16 *)sub_08007290(0x140329);
         p = expand815F4(res, *(s32 *)(helmet + 0x174) + *(u8 *)(arg + 6), text85U[0]);
-                    *p = 0x51;
+                    *p = JP_VAL(0x51, 0xFF);
                     if (bonus != 0) {
+                        *++p = JP_VAL(0x51, 0xFF);
+#ifndef REGION_JP
                         *++p = 0x51;
-                        *++p = 0x51;
+#endif
                     }
         res = (u16 *)sub_08007290(0x14032A);
         expand815F4(res, *(u16 *)(helmet + 0x17C), p + 1);
-                    sub_0801A3D0((u8 *)text85U, (u16) (0xF - ((u32) sub_0801A638((u8 *)text85U) >> 1)), 5U);
+                    sub_0801A3D0((u8 *)text85U, (u16) (0xF - ((u32) sub_0801A638((u8 *)text85U) >> JP_VAL(1, 0))), 5U);
                     if (bonus != 0) {
-                        x = p - text85U[0];
+                        x = (u8 *)p - (u8 *)text85U;
                         if (((bonus / 100U) << 0x10) == 0) {
                             if (((bonus / 10U) << 0x10) == 0) {
                                 x -= 1;
@@ -4888,9 +4917,9 @@ void sub_080815F4(void *arg0) {
                             s32 w;
                             v = sub_0801A638((u8 *)text85U);
                             w = x + 0xF;
-                            sub_0805FB7C(w - ((u32) v >> 1), 6, bonus, 2);
+                            sub_0805FB7C(w - ((u32) v >> JP_VAL(1, 0)), 6, bonus, 2);
                             res = (u16 *)sub_080653CC();
-                            sub_08065230(res, ((w - ((u32) sub_0801A638((u8 *)text85U) >> 1)) - n) * 8, 0x38, 0x1AU, 0);
+                            sub_08065230(res, ((w - ((u32) sub_0801A638((u8 *)text85U) >> JP_VAL(1, 0))) - n) * 8, 0x38, 0x1AU, 0);
                         }
                     }
         break;
@@ -4900,23 +4929,25 @@ void sub_080815F4(void *arg0) {
             break;
         }
         if (*(s32 *)(shield + 0x17C) != 0) {
-            bonus = localU_E3D8((s32)gUnk_030034E0 + 0x3C, *(s32 *)(shield + 0x174), sub_0801DE60());
+            bonus = localU_E3D8((s32)gUnk_030034E0 + JP_VAL(0x3C, 0x38), *(s32 *)(shield + 0x174), sub_0801DE60());
         } else {
-            bonus = localU_E378((s32)gUnk_030034E0 + 0x3C, *(s32 *)(shield + 0x174), sub_0801DE60());
+            bonus = localU_E378((s32)gUnk_030034E0 + JP_VAL(0x3C, 0x38), *(s32 *)(shield + 0x174), sub_0801DE60());
         }
         bonus = (u16)(bonus - *(s32 *)(shield + 0x174));
         res = (u16 *)sub_08007290(0x140329);
         p = expand815F4(res, *(s32 *)(shield + 0x174) + *(u8 *)(arg + 6), text85U[0]);
-                    *p = 0x51;
+                    *p = JP_VAL(0x51, 0xFF);
                     if (bonus != 0) {
+                        *++p = JP_VAL(0x51, 0xFF);
+#ifndef REGION_JP
                         *++p = 0x51;
-                        *++p = 0x51;
+#endif
                     }
         res = (u16 *)sub_08007290(0x14032A);
         expand815F4(res, *(u16 *)(shield + 0x180), p + 1);
-                    sub_0801A3D0((u8 *)text85U, (u16) (0xF - ((u32) sub_0801A638((u8 *)text85U) >> 1)), 5U);
+                    sub_0801A3D0((u8 *)text85U, (u16) (0xF - ((u32) sub_0801A638((u8 *)text85U) >> JP_VAL(1, 0))), 5U);
                     if (bonus != 0) {
-                        x = p - text85U[0];
+                        x = (u8 *)p - (u8 *)text85U;
                         if (((bonus / 100U) << 0x10) == 0) {
                             if (((bonus / 10U) << 0x10) == 0) {
                                 x -= 1;
@@ -4932,9 +4963,9 @@ void sub_080815F4(void *arg0) {
                             s32 w;
                             v = sub_0801A638((u8 *)text85U);
                             w = x + 0xF;
-                            sub_0805FB7C(w - ((u32) v >> 1), 6, bonus, 2);
+                            sub_0805FB7C(w - ((u32) v >> JP_VAL(1, 0)), 6, bonus, 2);
                             res = (u16 *)sub_080653CC();
-                            sub_08065230(res, ((w - ((u32) sub_0801A638((u8 *)text85U) >> 1)) - n) * 8, 0x38, 0x1AU, 0);
+                            sub_08065230(res, ((w - ((u32) sub_0801A638((u8 *)text85U) >> JP_VAL(1, 0))) - n) * 8, 0x38, 0x1AU, 0);
                         }
                     }
         break;
@@ -5010,12 +5041,15 @@ icons:
             }
         } else {
             res = (u16 *)sub_08007290(0x140365);
-            p = res + 2;
-            CENTER815F4(p, 9);
+            JP_ALT(p = res + 2;,)
+            CENTER815F4(JP_ALT(p, res + 2), 9);
         }
         break;
     }
 }
+#ifdef REGION_JP
+#undef text85U
+#endif
 #else
 /* Expanded twelve times: each block-local v_ gets its own frame slot (0x20C..0x238 in code order).
    res85 is one function-scope pointer shared by every resource lookup, so global-alloc keeps
@@ -5696,7 +5730,7 @@ icons:
 struct Icon82960 { u16 unk0; s16 unk2; u32 zero; u8 flag; u8 pad[7]; };
 struct Stat82960 { volatile u16 unk0; u16 unk2; };
 struct Manager82960 { u8 pad[0x74]; struct { s32 y; s32 pad; } entries[6]; };
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
 struct Record82960 { u16 names[6][31]; u16 items[6]; struct Stat82960 stats[3]; };
 #else
 struct Record82960 { u16 names[5][31]; u16 items[6]; u16 pad; struct Stat82960 stats[3]; };
@@ -5708,7 +5742,7 @@ struct Record82960 { u16 names[5][31]; u16 items[6]; u16 pad; struct Stat82960 s
  * mapping2,4,3,5,6,7, centered icon row with manager animation offsets. Scans three4-byte modifiers at+0x144,
  * excluding type0/41, selects positive/negative text resource from signed value bit15, draws absolute u16
  * magnitude via0x08081518 with layout based on total valid modifiers. */
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
 void sub_08082960(struct Record82960 *arg0) {
     s32 var_r4;
     u32 var_r5;
@@ -5717,7 +5751,7 @@ void sub_08082960(struct Record82960 *arg0) {
     u32 stat_y;
     s32 icon_x;
     struct Icon82960 sp4;
-    TextChar sp14[40];
+    TextChar sp14[JP_VAL(40, 20)];
     s16 var_r0;
     s32 var_r3;
     s32 var_r3_2;
@@ -5738,7 +5772,7 @@ void sub_08082960(struct Record82960 *arg0) {
     }
     temp_r2_2 = sub_08007290(0x1403EC);
     var_r4 = temp_r2_2 + TEXT_HEADER;
-    sub_0801A3D0(((u8 *)var_r4), (u16) (0xF - ((u32) sub_0801A638(((u8 *)var_r4)) >> 1)), 3);
+    sub_0801A3D0(((u8 *)var_r4), (u16) (0xF - ((u32) sub_0801A638(((u8 *)var_r4)) >> JP_VAL(1, 0))), 3);
     var_r2 = sp14;
     var_r5 = 0;
     temp_r0 = arg0->names[gUnk_03003470][0];
@@ -5757,7 +5791,7 @@ void sub_08082960(struct Record82960 *arg0) {
         } while ((u16)temp_r0_2 != 0);
     }
     *var_r2 = TEXT_CTRL(0xFD);
-    sub_0801A3D0(((u8 *)var_r4), (u16) (0xF - ((u32) sub_0801A638(((u8 *)var_r4)) >> 1)), 0x12);
+    sub_0801A3D0(((u8 *)var_r4), (u16) (0xF - ((u32) sub_0801A638(((u8 *)var_r4)) >> JP_VAL(1, 0))), 0x12);
     var_r4 = 0;
     var_r5 = 0;
     var_r3 = 0x8000;
@@ -6046,7 +6080,7 @@ void sub_08082BB0_u32(u32 arg0) asm("sub_08082BB0");
  * current/held items or detailed record view, refreshes signed stat preview and inventory contents, with
  * variant-specific collection background updates. */
 void sub_08082BB0_u32(u32 arg0) {
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
     struct PlayerWords82BB0 { u8 pad[PLAYER_FIELD(0x8C)]; u32 w8C, w90; u8 tail[PLAYER_SIZE - PLAYER_FIELD(0x94)]; };
     extern struct PlayerWords82BB0 players82BB0[] asm("gUnk_03003CE0");
     extern u32 sub_08001108_word82BB0(u32) asm("sub_08001108");
@@ -6189,7 +6223,7 @@ void sub_08082BB0_u32(u32 arg0) {
     }
     stage82BB0.value = table82BB0Stage[index82BB0->value];
     sub_0800B650(0x10, 0x1F, 0x06000000, 0U, 0xEU);
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
     sub_08065158(((u8 *)manager82BB0) + 0x5B8, 0x50006, 0, -1, 0); /* single language */
 #else
     switch (gUnk_03003470) {
@@ -6406,7 +6440,7 @@ block_61:
                             resource_word82BB0 = sub_08007290(table82BB0Text[*(s32 *)((u8 *)manager82BB0 + 4)] | 0x140000);
                             temp_r4_2 = (u8 *)(resource_word82BB0 + TEXT_HEADER);
                             
-                            sub_0801A3D0(temp_r4_2, (u16) (0xF - ((u32) sub_0801A638(temp_r4_2) >> 1)), 0x12);
+                            sub_0801A3D0(temp_r4_2, (u16) (0xF - ((u32) sub_0801A638(temp_r4_2) >> JP_VAL(1, 0))), 0x12);
                         }
                     }
                 } else {
@@ -6485,7 +6519,7 @@ block_61:
                     resource_word82BB0 = sub_08007290(0x140185);
                     temp_r4_3 = (u8 *)(resource_word82BB0 + TEXT_HEADER);
                     
-                    sub_0801A3D0(temp_r4_3, (u16) (0x10 - ((u32) sub_0801A638(temp_r4_3) >> 1)), 0x12);
+                    sub_0801A3D0(temp_r4_3, (u16) (0x10 - ((u32) sub_0801A638(temp_r4_3) >> JP_VAL(1, 0))), 0x12);
                 }
             } else {
                 var_r8 = 0x40;
@@ -6720,7 +6754,7 @@ block_61:
     }
     stage82BB0.value = table82BB0Stage[index82BB0->value];
     sub_0800B650(0x10, 0x1F, 0x06000000, 0U, 0xEU);
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
     sub_08065158(((u8 *)manager82BB0) + 0x5B8, 0x50006, 0, -1, 0); /* single language */
 #else
     switch (gUnk_03003470) {
@@ -7135,11 +7169,11 @@ block_61:
  * manager bit1. Does not claim debounce, exact input-newness or explicit text erase. */
 void sub_0808381C(u32 index)
 {
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
     struct Desc8381C { u32 w0, w4, w8; u8 *pal; u8 p10[0xC]; u8 f1C; u8 p1D[0x17]; };
     struct Desc8381C desc;
-    TextChar text[32];
-    TextChar liveText[32];
+    TextChar text[JP_VAL(32, 20)];
+    TextChar liveText[JP_VAL(32, 20)];
     u32 visible;
     TextChar *source;
     u16 countdown;
@@ -7188,12 +7222,16 @@ void sub_0808381C(u32 index)
     for (i = 0; i <= (u32)sub_0801A638((u8 *)text);) {
         if (sub_0800CDF8() != 0 || sub_080021A8() != 0)
             goto done;
+#ifdef REGION_JP
+        liveText[i] = text[i];
+#else
         { TextChar *d = &liveText[i]; zero = 0; *d = text[i]; }
         asm("" : : "r"(zero));asm("" : : "r"(zero));
+#endif
         liveText[i + 1] = -3;
         i++;
         sub_08065230(&desc, 0xF0, 0x88, 0, 0);
-        sub_0801A3D0((u8 *)liveText, (u16)(0xF - ((u32)sub_0801A638((u8 *)text) >> 1)), 0x12);
+        sub_0801A3D0((u8 *)liveText, (u16)(0xF - ((u32)sub_0801A638((u8 *)text) >> JP_VAL(1, 0))), 0x12);
         sub_080003F0();
         asm("");
         asm("");
@@ -7214,13 +7252,13 @@ void sub_0808381C(u32 index)
         if (i > 0x28)
             i = 0;
         if (visible) {
-            liveText[last] = 0xFF;
+            liveText[last] = JP_VAL(0xFF, 1);
             liveText[last + 1] = -3;
         } else {
             liveText[last] = -3;
         }
         sub_08065230(&desc, 0xF0, 0x88, 0, 0);
-        sub_0801A3D0((u8 *)liveText, (u16)(0xF - ((u32)sub_0801A638((u8 *)text) >> 1)), 0x12);
+        sub_0801A3D0((u8 *)liveText, (u16)(0xF - ((u32)sub_0801A638((u8 *)text) >> JP_VAL(1, 0))), 0x12);
         sub_080003F0();
     }
     countdown = 0;
@@ -7420,7 +7458,7 @@ done:
 void sub_08083AE8(u32 input)
 
 {
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
     extern u32 gUnk_084ECC04[];
     extern u16 sub_08057AE8(s32);
     extern u16 keys83AE8 asm("gUnk_03001324");
@@ -7428,7 +7466,7 @@ void sub_08083AE8(u32 input)
     struct Pan83 left;
     struct Pan83 middle;
     struct Pan83 right;
-    TextChar text[30];
+    TextChar text[JP_VAL(30, 20)];
     u16 last;
     u8 *msg;
     u16 slide0, slide1, slide2;
@@ -7536,10 +7574,10 @@ body2:
         text[i + 1] = TEXT_CTRL(0xFD);
         i++;
         asm("" : : "r"(str));
-        sub_0801A3D0((u8 *)text, (u16)(0xF - ((u32)sub_0801A638(str) >> 1)), 0x12);
+        sub_0801A3D0((u8 *)text, (u16)(0xF - ((u32)sub_0801A638(str) >> JP_VAL(1, 0))), 0x12);
         sub_080003F0();
 check2:
-    if (i <= (u32)sub_0801A638(str))
+    if (i JP_ALT(<=, <) (u32)sub_0801A638(str))
         goto body2;
     last = i - 1;
     i = 0;
@@ -7553,7 +7591,7 @@ check2:
         if (i > 0x28)
             i = 0;
         if (on) {
-            text[last] = 0xFF;
+            text[last] = JP_VAL(0xFF, 1);
             text[last + 1] = -3;
         } else {
             text[last] = -3;
@@ -7577,7 +7615,7 @@ check2:
             break;
         }
         asm("" : : "r"(str));
-        sub_0801A3D0((u8 *)text, (u16)(0xF - ((u32)sub_0801A638(str) >> 1)), 0x12);
+        sub_0801A3D0((u8 *)text, (u16)(0xF - ((u32)sub_0801A638(str) >> JP_VAL(1, 0))), 0x12);
         sub_080003F0();
     }
     slide0 = 0;
@@ -8330,7 +8368,7 @@ u32 sub_08084200(const u8 *arg0)
  * with an inherited r9 path for unsupported kinds. */
 void sub_0808441C(u16 *param_1, u32 *param_2)
 {
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
     struct Triple8441C { u32 a, b, c; };
     struct Pair8441C { u16 type, subtype; };
     extern const struct Pair8441C table8441C_084EC1E0[][14] asm("gUnk_084EC1E0");
@@ -9304,7 +9342,7 @@ inventorySecond8441C:
           if ((*(u32 *)((u8 *)result + 4) & 0xFFFFFF) != 0) goto finalize8441C;
           if (*(u16 *)(*(u32 *)(stack + 0x68) + EQUIP_FIELD(0xA4)) != 0) goto finalize8441C;
         } else {
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
           if (result->type == 4) {
             *(u32 *)(stack + 0x6C) = sub_08007290(result->subtype | 0xD0000);
             if ((*(u32 *)((u8 *)result + 4) & 0xFFFFFF) != 0) goto finalize8441C;
@@ -9805,9 +9843,15 @@ void sub_08084F24(void)
     while ((gUnk_03006440 = sub_08001494(0x624)) == 0)
         sub_080003F0();
     *(u32 *)gUnk_03006440 = 0;
+#ifdef REGION_JP
+    while ((task84f24[8] = sub_08001494(0x800)) == 0)
+        sub_080003F0();
+    task84f24[4] = task84f24[8] + 0x7FC;
+#else
     while ((task84f24[8] = sub_08001494(0x900)) == 0)
         sub_080003F0();
     task84f24[4] = task84f24[8] + 0x8FC;
+#endif
     task84f24[2] = 0x64;
     task84f24[9] = (u32)sub_080854A0;
     task84f24[3] = (u32)sub_0807B7B4;
@@ -9824,9 +9868,15 @@ void sub_08084F9C(u32 arg)
     while ((gUnk_03006440 = sub_08001494(0x624)) == 0)
         sub_080003F0();
     *(u32 *)gUnk_03006440 = 0;
+#ifdef REGION_JP
+    while ((task84f9c[8] = sub_08001494(0x800)) == 0)
+        sub_080003F0();
+    task84f9c[4] = task84f9c[8] + 0x7FC;
+#else
     while ((task84f9c[8] = sub_08001494(0xA00)) == 0)
         sub_080003F0();
     task84f9c[4] = task84f9c[8] + 0x9FC;
+#endif
     task84f9c[2] = 0x64;
     task84f9c[9] = (u32)sub_08085518;
     task84f9c[3] = (u32)sub_08082BB0;
@@ -9884,7 +9934,7 @@ TextChar *sub_080850C0(TextChar *src, u16 value, TextChar *dst)
     src += 2;
     n = 0;
     while ((c = *src) != TEXT_CTRL(0xFD)) {
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
         register u32 token asm("r1") = TEXT_CTRL(0xF7);
 #else
 #define token TEXT_CTRL(0xF7)
@@ -9896,7 +9946,7 @@ TextChar *sub_080850C0(TextChar *src, u16 value, TextChar *dst)
             TextChar *out;
             u32 started;
             u16 i;
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
             register s32 copy asm("r0") = value;
             asm("" : "+r"(copy));
             number = copy;
@@ -9909,9 +9959,9 @@ TextChar *sub_080850C0(TextChar *src, u16 value, TextChar *dst)
             i = 0;
             next = src + 1;
             do {
-                u32 ch = sub_08000498(&number, *divisor) + 0x41;
+                u32 ch = sub_08000498(&number, *divisor) + DIGIT_GLYPH;
                 *out = ch;
-                if (started != 0 || (TextChar)ch != 0x41 || i == 5) {
+                if (started != 0 || (TextChar)ch != DIGIT_GLYPH || i == 5) {
                     out++;
                     started = 1;
                     n++;
@@ -10261,7 +10311,7 @@ struct Save855D4 {
     u8 counts[1];
 };
 struct Item855D4 {
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
     u16 names[6][31];
 #endif
     s16 unk0, unk2, unk4, unk6, unk8;
@@ -10354,10 +10404,10 @@ void sub_080855D4_v(void) asm("sub_080855D4");
  * TryAddItemToBag, decrements collection count only on success. No spending currency or purchase logic. */
 void sub_080855D4_v(void)
 {
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
     TextChar name[0x20];
-    TextChar desc[3][0x20];
-    u8 pad_c8[0x28];
+    TextChar desc[JP_VAL(3, 5)][JP_VAL(0x20, 15)];
+    u8 pad_c8[JP_VAL(0x28, 12)];
     struct Win855D4 winBuf;
     struct Sprite855D4 spriteB;
     u8 spriteA[0x34];
@@ -10773,7 +10823,7 @@ void sub_080855D4_v(void)
                 if (gSave855D4->counts[gTab855D4[gShop855D4->index][0]] != 0)
                     f855_1A3D0((u8 *)s, 0x12, 0xC);
             }
-            f855_1A3D0((u8 *)name, 0x10 - (f855_1A638((u8 *)name) >> 1), 1);
+            f855_1A3D0((u8 *)name, 0x10 - (f855_1A638((u8 *)name) >> JP_VAL(1, 0)), 1);
             f855_659BC(gShop855D4->sprite, 0xBC, 0x55, 0x25, 0, 1);
             if (gShop855D4->mode == 3) {
                 if (gShop855D4->grid == 0xD)
@@ -12266,8 +12316,110 @@ extern void fade087A5C(u32, u32, u32, u16, u16, u32) asm("sub_0800903C");
  * rows12,14,16,18; mode1 first2 on16,18; mode2 all8 on2..16. Other modes draw no text. */
 void sub_08087A5C(u32 msg, u32 arg1)
 {
-#ifdef REGION_USA
-    TextChar lines[8][32];
+#ifdef REGION_JP
+    u16 lines[8][16];
+    u32 mode;
+    s16 a;
+    s16 b;
+    u32 row, col;
+    u16 *s;
+    u8 *base;
+    u8 *name;
+    u8 *name0;
+    u32 c;
+
+    s = (u16 *)((u8 *)sub_08007290(msg | 0x140000) + TEXT_HEADER);
+    row = 0;
+    col = 0;
+    if (*s != TEXT_CTRL(0xFD)) {
+        register u32 ff asm("ip") = 0xFFFF;
+        u32 fd = TEXT_CTRL(0xFD);
+        base = (u8 *)gUnk_03003CE0;
+        name0 = base + 2;
+        asm("" : "+r"(base));
+        do {
+            u32 code;
+            c = *s;
+            code = c; asm("" : "+r"(code));
+            if (code == ff) {
+                lines[row][col] = fd;
+                row++;
+                col = 0;
+            } else if (code == TEXT_CTRL(0xFE)) {
+                lines[row][col] = fd;
+                row++;
+                col = 0;
+                s += 2;
+            } else if (code == TEXT_CTRL(0xF6)) {
+                u16 *d = (u16 *)((u8 *)lines + (col * 2 + row * sizeof(lines[0])));
+                if ((*d = *(u16 *)(col * 2 + (u32)name0)) != 0) {
+                    col++;
+                    s--;
+                }
+            } else if (code == TEXT_CTRL(0xF4)) {
+                u16 *d = (u16 *)((u8 *)lines + (col * 2 + row * sizeof(lines[0])));
+                name = base + PLAYER_SIZE + 2;
+                if ((*d = *(u16 *)(col * 2 + (u32)name)) != 0) {
+                    col++;
+                    s--;
+                }
+            } else if (code == TEXT_CTRL(0xF3)) {
+                u16 *d = (u16 *)((u8 *)lines + (col * 2 + row * sizeof(lines[0])));
+                name = base + 2 * PLAYER_SIZE + 2;
+                if ((*d = *(u16 *)(col * 2 + (u32)name)) != 0) {
+                    col++;
+                    s--;
+                }
+            } else if (code == TEXT_CTRL(0xF2)) {
+                u16 *d = (u16 *)((u8 *)lines + (col * 2 + row * sizeof(lines[0])));
+                name = base + 3 * PLAYER_SIZE + 2;
+                if ((*d = *(u16 *)(col * 2 + (u32)name)) != 0) {
+                    col++;
+                    s--;
+                }
+            } else {
+                lines[row][col] = c;
+                col++;
+            }
+            s++;
+        } while (*s != fd);
+    }
+    lines[row][col] = TEXT_CTRL(0xFD);
+    mode = arg1 >> 16;
+    arg1 &= 0xFFFF;
+    a = 0;
+    b = 16;
+    while (--arg1 != -1) {
+        fade087A5C(1, 0x3F, 1, a, b, 0);
+        if (gUnk_03002344 & 0xF) {
+            if ((s16)++a > 15)
+                a = 16;
+            if ((s16)--b <= 0)
+                b = 0;
+        }
+        switch (mode) {
+        case 0:
+            text087A5C((u8 *)lines[0], (u16)(15 - (u32)sub_0801A638((u8 *)lines[0])), 12);
+            text087A5C((u8 *)lines[1], (u16)(15 - (u32)sub_0801A638((u8 *)lines[1])), 14);
+            text087A5C((u8 *)lines[2], (u16)(15 - (u32)sub_0801A638((u8 *)lines[2])), 16);
+            text087A5C((u8 *)lines[3], (u16)(15 - (u32)sub_0801A638((u8 *)lines[3])), 18);
+            break;
+        case 1:
+            text087A5C((u8 *)lines[0], (u16)(15 - (u32)sub_0801A638((u8 *)lines[0])), 16);
+            text087A5C((u8 *)lines[1], (u16)(15 - (u32)sub_0801A638((u8 *)lines[1])), 18);
+            break;
+        case 2:
+            for (row = 0; row <= 7; row++)
+                text087A5C((u8 *)lines[row], (u16)(15 - (u32)sub_0801A638((u8 *)lines[row])), (u16)(row * 2 + 2));
+            break;
+        }
+        if (sub_080021A8() != 0 || sub_0801AAF8() != 0)
+            break;
+        sub_080003F0();
+    }
+    close087A5C(0, 0x14);
+#elif defined(REGION_USA)
+    TextChar lines[8][JP_VAL(32, 16)];
     u32 mode;
     s16 a;
     s16 b;
@@ -12283,19 +12435,23 @@ void sub_08087A5C(u32 msg, u32 arg1)
     u32 t;
     u32 code;
 
+#ifndef REGION_JP
     row = 0;
     hi = arg1 >> 16;
+#endif
+#ifndef REGION_JP
     for (; row <= 7; row++)
         for (col = 0; col <= 0x1F; col++)
             lines[row][col] = TEXT_CTRL(0xFD);
+#endif
     s = (TextChar *)((u8 *)sub_08007290(msg | 0x140000) + TEXT_HEADER);
     row = 0;
     col = 0;
     if (*s != TEXT_CTRL(0xFD)) {
-        ff = 0xFFFF; asm("" : "+r"(ff));
+        ff = 0xFFFF; JP_ALT(asm("" : "+r"(ff));,)
         fd = 0xFFFD;
         base = (u8 *)gUnk_03003CE0;
-        name0 = base + 2; asm("" : "+r"(name0));
+        name0 = base + 2; JP_ALT(asm("" : "+r"(name0));,)
         do {
             c = *s;
             code = c;asm("" : "+r"(code));
@@ -12309,29 +12465,29 @@ void sub_08087A5C(u32 msg, u32 arg1)
                 col = 0;
                 s += 2;
             } else if (code == TEXT_CTRL(0xF6)) {
-                d = (TextChar *)((u8 *)lines + (col * 2 + row * 64));
-                if ((t = (*d = *(TextChar *)(col * 2 + (u32)(name0)))) != 0 && t != fd) {
+                d = (TextChar *)((u8 *)lines + (col * 2 + row * sizeof(lines[0])));
+                if ((t = (*d = *(TextChar *)(col * 2 + (u32)(name0)))) != 0 JP_ALT(&& t != fd,)) {
                     col++;
                     s--;
                 }
             } else if (code == TEXT_CTRL(0xF4)) {
-                d = (TextChar *)((u8 *)lines + (col * 2 + row * 64));
-                name = base + 0x15a;
-                if ((t = (*d = *(TextChar *)(col * 2 + (u32)name))) != 0 && t != fd) {
+                d = (TextChar *)((u8 *)lines + (col * 2 + row * sizeof(lines[0])));
+                name = base + PLAYER_SIZE + 2;
+                if ((t = (*d = *(TextChar *)(col * 2 + (u32)name))) != 0 JP_ALT(&& t != fd,)) {
                     col++;
                     s--;
                 }
             } else if (code == TEXT_CTRL(0xF3)) {
-                d = (TextChar *)((u8 *)lines + (col * 2 + row * 64));
-                name = base + 0x2b2;
-                if ((t = (*d = *(TextChar *)(col * 2 + (u32)name))) != 0 && t != fd) {
+                d = (TextChar *)((u8 *)lines + (col * 2 + row * sizeof(lines[0])));
+                name = base + 2 * PLAYER_SIZE + 2;
+                if ((t = (*d = *(TextChar *)(col * 2 + (u32)name))) != 0 JP_ALT(&& t != fd,)) {
                     col++;
                     s--;
                 }
             } else if (code == TEXT_CTRL(0xF2)) {
-                d = (TextChar *)((u8 *)lines + (col * 2 + row * 64));
-                name = base + 0x40a;
-                if ((t = (*d = *(TextChar *)(col * 2 + (u32)name))) != 0 && t != fd) {
+                d = (TextChar *)((u8 *)lines + (col * 2 + row * sizeof(lines[0])));
+                name = base + 3 * PLAYER_SIZE + 2;
+                if ((t = (*d = *(TextChar *)(col * 2 + (u32)name))) != 0 JP_ALT(&& t != fd,)) {
                     col++;
                     s--;
                 }
@@ -12343,7 +12499,7 @@ void sub_08087A5C(u32 msg, u32 arg1)
         } while (*s != fd);
     }
     lines[row][col] = TEXT_CTRL(0xFD);
-    mode = hi;
+    mode = JP_ALT(hi, arg1 >> 16);
     arg1 &= 0xFFFF;
     a = 0;
     b = 16;
@@ -12357,18 +12513,18 @@ void sub_08087A5C(u32 msg, u32 arg1)
         }
         switch (mode) {
         case 0:
-            text087A5C((u8 *)lines[0], (u16)(15 - ((u32)sub_0801A638((u8 *)lines[0]) >> 1)), 12);
-            text087A5C((u8 *)lines[1], (u16)(15 - ((u32)sub_0801A638((u8 *)lines[1]) >> 1)), 14);
-            text087A5C((u8 *)lines[2], (u16)(15 - ((u32)sub_0801A638((u8 *)lines[2]) >> 1)), 16);
-            text087A5C((u8 *)lines[3], (u16)(15 - ((u32)sub_0801A638((u8 *)lines[3]) >> 1)), 18);
+            text087A5C((u8 *)lines[0], (u16)(15 - ((u32)sub_0801A638((u8 *)lines[0]) >> JP_VAL(1, 0))), 12);
+            text087A5C((u8 *)lines[1], (u16)(15 - ((u32)sub_0801A638((u8 *)lines[1]) >> JP_VAL(1, 0))), 14);
+            text087A5C((u8 *)lines[2], (u16)(15 - ((u32)sub_0801A638((u8 *)lines[2]) >> JP_VAL(1, 0))), 16);
+            text087A5C((u8 *)lines[3], (u16)(15 - ((u32)sub_0801A638((u8 *)lines[3]) >> JP_VAL(1, 0))), 18);
             break;
         case 1:
-            text087A5C((u8 *)lines[0], (u16)(15 - ((u32)sub_0801A638((u8 *)lines[0]) >> 1)), 16);
-            text087A5C((u8 *)lines[1], (u16)(15 - ((u32)sub_0801A638((u8 *)lines[1]) >> 1)), 18);
+            text087A5C((u8 *)lines[0], (u16)(15 - ((u32)sub_0801A638((u8 *)lines[0]) >> JP_VAL(1, 0))), 16);
+            text087A5C((u8 *)lines[1], (u16)(15 - ((u32)sub_0801A638((u8 *)lines[1]) >> JP_VAL(1, 0))), 18);
             break;
         case 2:
             for (row = 0; row <= 7; row++)
-                text087A5C((u8 *)lines[row], (u16)(15 - ((u32)sub_0801A638((u8 *)lines[row]) >> 1)), (u16)(row * 2 + 2));
+                text087A5C((u8 *)lines[row], (u16)(15 - ((u32)sub_0801A638((u8 *)lines[row]) >> JP_VAL(1, 0))), (u16)(row * 2 + 2));
             break;
         }
         if (sub_080021A8() != 0 || sub_0801AAF8() != 0)

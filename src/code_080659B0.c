@@ -63,7 +63,7 @@ void sub_08065A1C(u32 a, s32 frames)
 {
     s32 color = 15;
     s32 text = sub_08007290(0x140000 | a);
-    s32 offset = -((u32)sub_0801A638((u8 *)(text + TEXT_HEADER)) >> 1);
+    s32 offset = -((u32)sub_0801A638((u8 *)(text + TEXT_HEADER)) >> JP_VAL(1, 0)); /* JP does not halve the length */
     frames--;
     if (frames != -1) {
         do {
@@ -251,7 +251,7 @@ void sub_08065CA8(void)
 }
 /* [EnqueueLinkPlayerName] Matched producer sub_08065D50 enqueues tag 0x81 in the 0x88-byte link queue; 2
  * eight-byte chunks. Payload: bytes+0..9 = current save record+0..9. */
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
 u32 sub_08065D50(void)
 {
     u8 *entry;
@@ -259,9 +259,9 @@ u32 sub_08065D50(void)
         entry = (u8 *)(uintptr_t)gUnk_03006300 + gUnk_03006338 * 0x88;
         *(u32 *)(entry + 4) = 1;
         entry[0] = 0x81;
-        /* USA names are ten halfword characters, copied as five words. */
-        CpuSet((void *)gUnk_030034E0, entry + 8, 0x04000005);
-        entry[1] = 3;
+        /* USA/JP names are halfword characters (ten/eight), copied as words in eight-byte chunks. */
+        CpuSet((void *)gUnk_030034E0, entry + 8, 0x04000000 | NAME_LENGTH / 2);
+        entry[1] = (NAME_LENGTH * 2 + 7) / 8;
         gUnk_03006338++;
         return 1;
     }
@@ -547,7 +547,7 @@ extern struct EntityC467 *entitiesC467 asm("gUnk_030056F4");
  * returns 1 without count growth. Otherwise appends a status 1/tag 0x91/one-chunk record, copies
  * actor+0x1FC..0x203, increments count and returns 1. It does not update status 2 records, validate the
  * signed/full-width slot index or copy world coordinates. */
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
 u32 sub_080662C4(s32 index)
 {
     register s32 idx asm("r9") = index;
@@ -678,9 +678,10 @@ u32 sub_080663A4(u32 index)
     entry = root67Entries + count * 0x88;
     *(u32 *)(entry + 4) = 1;
     entry[0] = 0x92;
-    /* EU stride on purpose: the USA form is usa_sub_08067CA4 (src/regions/usa). */
+    /* EU stride on purpose for USA: the USA form is usa_sub_08067CA4 (src/regions/usa). JP links
+     * only the 0x454-byte form, at JP 0x08068508 (tools/config/region_hints_jp.txt). */
     { u8 *base = root67Sources;
-      source = (u8 *)(index * 0x2E0 + (u32)base); }
+      source = (u8 *)(index * JP_VAL(0x2E0, 0x454) + (u32)base); }
     *(u32 *)(entry + 8) = *(u16 *)(source + 2);
     *(u32 *)(entry + 0xC) = *(u32 *)(source + 0x14);
     *(u32 *)(entry + 0x10) = *(u32 *)(source + 0x18);
@@ -1031,7 +1032,7 @@ struct RxRec { u8 p0[4]; u8 kind:6; };
 struct RxBlk32 { u32 w[8]; };
 struct RxPlayer {
     u8 p0[2];
-    NameChar name[10];
+    NameChar name[NAME_LENGTH];
     u16 fC;
     u16 fE;
     u16 f10;
@@ -1215,8 +1216,8 @@ restart:
         sub_0800224C();
         switch (tag - 0x81) {
         case 0: /* profile: 10 bytes -> Player+2 */
-#ifdef REGION_USA
-            CpuSet(d, gRxPlayers[peer].name, 10);
+#if defined(REGION_USA) || defined(REGION_JP)
+            CpuSet(d, gRxPlayers[peer].name, NAME_LENGTH);
 #else
             {
                 u8 *src = (u8 *)d;
@@ -1639,7 +1640,7 @@ restart:
                 pls = gRxPlayers;
                 off = 0;
                 dur = 0x168;
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
                 for (; i < 5; i++) {
                     struct RxEnt *ent; u8 *b;
                     if ((gRxEntityMask & (1 << i)) && (b = (u8 *)gRxEnts, d[0] == (ent = (struct RxEnt *)(ENEMY_SIZE * i + (u32)b))->f2)) {

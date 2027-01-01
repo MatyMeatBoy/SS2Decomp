@@ -1128,8 +1128,10 @@ void sub_080567D4(s32 id)
         {
             u8 *xbase = playerX567D4;
             u32 ybase = (u32)playerY567D4;
+#ifndef REGION_JP
             /* Keep the address live before the wait; combine removes this identity. */
             ybase = -(-ybase + 1) + 1;
+#endif
             do {
                 Wait567D4();
                 x = *(s32 *)(xbase + sub_080020F4() * PLAYER_SIZE) >> 8;

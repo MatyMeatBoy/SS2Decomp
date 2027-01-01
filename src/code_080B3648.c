@@ -107,7 +107,7 @@ void sub_080B3648(void)
     struct { s16 x, y; } pos;
     struct XYB3648 tgt;
     struct XYB3648 off;
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
     struct ResB3648 *res;
 #endif
     s32 lastHit;
@@ -128,7 +128,7 @@ void sub_080B3648(void)
     u8 hitflag;
     s32 once;
     s32 active;
-#ifndef REGION_USA
+#if !defined(REGION_USA) && !defined(REGION_JP)
     struct ResB3648 *res;
 #endif
     struct ActB3648 *a;
@@ -772,6 +772,24 @@ struct B4A7CTarget { s32 x, y; };
 /* [AimSelectedPlayerAtTarget] For an active selected player outside states 11/14/12 and flag 0x2000, derives
  * an eight-direction result toward the supplied fixed-point position and writes halfwords +0xCC=0x240 and
  * +0xC8=8; all rejected paths leave those fields unchanged. */
+#ifdef REGION_JP
+void sub_080B4A7C(struct B4A7CTarget target)
+{
+    u32 targetIndex;
+    s32 x, y;
+    if (playersB4A7C[sub_080020F4()].state == 0xB) return;
+    if (playersB4A7C[sub_080020F4()].state == 0xE) return;
+    if (playersB4A7C[sub_080020F4()].state == 0xC) return;
+    if (playersB4A7C[sub_080020F4()].flags & 0x2000) return;
+    if (!playersB4A7C[sub_080020F4()].active) return;
+    targetIndex = sub_080020F4();
+    x = playersB4A7C[sub_080020F4()].x >> 8;
+    y = playersB4A7C[sub_080020F4()].y >> 8;
+    playersB4A7C[targetIndex].result = sub_08095FC8(x, y, target.x >> 8, target.y >> 8);
+    playersB4A7C[sub_080020F4()].delay = 0x240;
+    playersB4A7C[sub_080020F4()].time = 8;
+}
+#else
 void sub_080B4A7C(struct B4A7CTarget target)
 {
     struct B4A7CPlayer *player;
@@ -819,6 +837,7 @@ void sub_080B4A7C(struct B4A7CTarget target)
     dst = &player->time;
     *dst = 8;
 }
+#endif
 /* [AllocateDelayedAimTaskPool] Allocates 0xA0 bytes into gUnk_030007D0; on success clears +8 in four 0x28-byte
  * controls. Allocation failure leaves the global null. */
 void sub_080B4B48(void)
@@ -972,7 +991,7 @@ static inline s32 ABS4C34(s32 x) { if (x < 0) x = -x; return x; }
  * animation/damage feedback. On death/session/area exit clears its active bit, stops the auxiliary task,
  * dispatches remote full-HP damage, synchronizes the completion token, shows resource0x1400A7 and runs
  * transition/reward feedback when eligible; finally synchronizes and marks the encounter finished. */
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
 #define D6_4C34 (res->fD6)
 #else
 #define D6_4C34 (*pres)
@@ -998,7 +1017,7 @@ void sub_080B4C34(struct Act4C34 *a)
     u8 cooldown;
     u8 cycle;
     u8 cycle2;
-#ifndef REGION_USA
+#if !defined(REGION_USA) && !defined(REGION_JP)
     u16 *pres;
 #endif
     s16 i, j;
@@ -1041,7 +1060,7 @@ void sub_080B4C34(struct Act4C34 *a)
     save22E = gAct4C34->res.f2A;
     save22F = gAct4C34->res.f2B;
     gAct4C34->f50 = 1;
-#ifndef REGION_USA
+#if !defined(REGION_USA) && !defined(REGION_JP)
     pres = &res->fD6;
 #endif
     for (i = 0; i <= 3; i++)
@@ -1387,6 +1406,9 @@ u32 sub_080B5B90(u8 kind)
     s32 xx;
     u32 ret;
     u32 dir;
+#ifdef REGION_JP
+    int wait;
+#endif
 
     k = kind;
     rx = (boss0B5B90->x - players0B5B90[sub_080020F4()].x) << 8;
@@ -1407,6 +1429,9 @@ u32 sub_080B5B90(u8 kind)
         goto out;
     if (players0B5B90[sub_080020F4()].b68 == 0)
         goto out;
+#ifdef REGION_JP
+    wait = 0xFFFE;
+#endif
     if (players0B5B90[sub_080020F4()].state == 14 || players0B5B90[sub_080020F4()].state == 11
         || players0B5B90[sub_080020F4()].state == 12)
         goto out;
@@ -1434,7 +1459,7 @@ u32 sub_080B5B90(u8 kind)
         default: sub_08029A7C(5, 60, 2); break;
         }
     }
-    players0B5B90[sub_080020F4()].wB0 = 0xFFFE;
+    players0B5B90[sub_080020F4()].wB0 = JP_VAL(0xFFFE, wait);
     players0B5B90[sub_080020F4()].hits[boss0B5B90->slot] = boss0B5B90->hitId++;
     ret = 0x28;
     {
@@ -1833,7 +1858,7 @@ void sub_080B6448(u32 a, u32 b)
 }
 /* [FlagFourActorEntries] ORs bit 0 into halfword +0x7A of actor-array entries 1 through 4 at stride 0x2E0;
  * does not test the connected-entry mask. */
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
 void sub_080B64A4(void)
 {
     register void *volatile *base asm("r5");

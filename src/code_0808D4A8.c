@@ -190,7 +190,7 @@ void sub_0808D654(u8 *arg0) {
     register u32 temp_r9 asm("r9");
     u8 *temp_r4;
     u16 *palette;
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
     register u32 zero asm("r4");
 #else
     register u32 zero asm("r5");
@@ -198,14 +198,14 @@ void sub_0808D654(u8 *arg0) {
     u16 *paletteInit;
 
     sub_0801623C(arg0, gUnk_084A1910, 3);
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
     temp_r0 = (u16)((*(u16 *)(arg0 + 0x2)) + (*(u16 *)(arg0 + 0x0)));
 #else
     temp_r0 = (*(u16 *)(arg0 + 0x0)) + (*(u16 *)(arg0 + 0x2));
 #endif
     zero = 0;
     (*(u16 *)(arg0 + 0x2)) = temp_r0;
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
     temp_r4 = arg0 + 0x204;
 #else
     {
@@ -214,7 +214,7 @@ void sub_0808D654(u8 *arg0) {
         temp_r4 = arg0 + off;
     }
 #endif
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
     sub_08019F60(temp_r4);
     *(u16 *)(arg0 + 0x6C) = zero;
     paletteInit = (u16 *)(arg0 + 0x6A);

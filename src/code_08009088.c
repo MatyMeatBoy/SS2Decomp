@@ -99,7 +99,7 @@ void sub_08009138(s32 *arg0, s32 arg1) {
     } else sub_08000AF0(0,palette,15);
     if (gUnk_03003170.curLevel == 4 && sub_0800CDC0()) sub_080009C0(0x1b00,0,1);
     else if (gUnk_03003170.curLevel != 13) sub_080009C0(0x1f00,0,1);
-#ifndef REGION_USA
+#if !defined(REGION_USA) && !defined(REGION_JP)
     sub_08001538(alloc); /* USA no longer frees this stale pointer */
 #endif
     done9138 = 0;
@@ -789,7 +789,11 @@ void sub_0800A34C(u32 music, s32 previous, s32 changed) {
                         break;
                     case 14:
                         if (sub_08056E50() == 0) {
+#ifdef REGION_JP
+                            t06_musicA34C(0xA5);
+#else
                             t06_musicA34C(11);
+#endif
                             return;
                         }
                         break;
@@ -1187,7 +1191,7 @@ void sub_0800A998(void)
     u16 x, y;
     union T06BgA998 cnt;
     s32 result;
-    s32 flag;
+    JP_ALT(s32 flag;, register s32 flag asm("sl");)
     u32 i;
     u16 *level = &t06_levelA998;
 
@@ -2282,6 +2286,13 @@ void sub_0800BEC0(void)
     s32 dbg;
     u8 t;
 
+#ifdef REGION_JP
+    /* Dead stores (deleted by flow) that only size GCSE's expression hash
+       table like the JP build, which fixes the PRE pseudo (stack slot) order. */
+    t = 1; t = 2; t = 3; t = 4; t = 5; t = 6; t = 7; t = 8; t = 9; t = 10; t = 11; t = 12;
+    t = 13; t = 14; t = 15; t = 16; t = 17; t = 18; t = 19; t = 20; t = 21; t = 22; t = 23; t = 24;
+    t = 25; t = 26; t = 27; t = 28; t = 29; t = 30; t = 31; t = 32; t = 33; t = 34; t = 35; t = 36;
+#endif
     while (waitBEC0() == 0)
         sub_080003F0();
     dbg = 0;
@@ -2434,7 +2445,7 @@ while (1) {
         pairs[i].id = i;
         pairs[i].key = 0;
         pc = &playersBEC0[i].p144;
-        if (p->p148->st != 0xF)
+        if (JP_ALT(p->p148, pc[1])->st != 0xF)
             continue;
         if (p->f0 == me) {
             switch (playersBEC0[p->f0].p148->lo) {
@@ -2497,6 +2508,11 @@ while (1) {
             pc[0]->sel = sel;
         }
         animBEC0(&sprA, p->fB0, &p->fB2, &p->fB4, 1);
+#ifdef REGION_JP
+        /* Dead copy of i * 8 behind a CSE barrier: PRE rewrites it instead of
+           the id store's shift, so the bottom id giv survives combine_givs. */
+        do { d = i << 3; } while (0);
+#endif
         pairs[i].id = i;
         pairs[i].key = pc[1]->y;
     }
@@ -2547,7 +2563,7 @@ while (1) {
         if (sel != 0xFF) {
             s = strBEC0((sel + 0x4A9) | 0x140000);
             s += TEXT_HEADER;
-            textBEC0(s, 0xF - lenBEC0(s) / 2, 0x12);
+            textBEC0(s, 0xF - JP_ALT(lenBEC0(s) / 2, lenBEC0(s)), 0x12);
         } else {
             msgBEC0(0x12, 2);
         }

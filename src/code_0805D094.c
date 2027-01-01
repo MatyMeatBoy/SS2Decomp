@@ -120,13 +120,18 @@ u32 sub_0805D278(void *state) {
  * requires the class permission bit in record halfword +0xA2 indexed by the low byte of 1DE60, then requires
  * record byte +0xA1 not exceed signed local-player halfword +0x38. Returns 1 only when all tests pass. The
  * player field is not renamed as an unrelated stat. */
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
 /* USA glove records (archive E) keep the class bits at +0x182 and a halfword level at +0x180. */
 u32 sub_0805D2E0(void *state) {
     u8 *resource;
     s32 offset;
+#ifndef REGION_JP
     register struct Player61 *player asm("r0");
+#endif
     if(state!=0 && *(u16 *)state==5 && M2C_FIELD(state,u8 *,8)==0) {
+#ifdef REGION_JP
+        register struct Player61 *player;
+#endif
         resource=(u8 *)sub_08007290(M2C_FIELD(state,u16 *,2)|0xE0000);
         if((*(u16 *)(resource+0x182)>>sub_0801DE60())&1) {
             offset=sizeof(struct Player61)*sub_080020F4();
@@ -903,7 +908,7 @@ slot_found:
     task[0x70]=index;
     M2C_FIELD(task,u32 *,0x28)=sub_0805D720(0,14,27,3);
     if(duration==-2) {
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
         sub_08065158(task+0x2C,0x50002,0,0x80000000,0);
 #else
         switch(gUnk_03003470) {
@@ -982,7 +987,7 @@ extern void text0C4(u8 *, u16, u32) asm("sub_0801A3D0");
 extern void sub_08065264(void *, s32, s32, u16, u16);
 extern s32 anim0C4(void *, u16, u16 *, u16 *, s32) asm("sub_08065370");
 extern u16 keys0C4 asm("gUnk_03001324");
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
 struct Char0C4 { u16 v; };
 struct Text0C4 { u16 c[14]; };
 struct Party0C4 { u16 name[PLAYER_SIZE / 2]; };
@@ -997,10 +1002,10 @@ void e0c4Impl(struct Task0C4 *task) asm("sub_0805E0C4");
  * role is independently anchored by original ASM. */
 void e0c4Impl(struct Task0C4 *task)
 {
-    u16 lines[2][30];
+    u16 lines[2][JP_VAL(30, 18)];
     struct Asset0C4 asset;
     u16 numBuf[10];
-    u16 nameBuf[14];
+    u16 nameBuf[JP_VAL(14, 12)];
     s32 value;
     u32 skip;
     u16 scroll;
@@ -1105,7 +1110,7 @@ void e0c4Impl(struct Task0C4 *task)
         if (numBuf[i] == 0 && numIdx == 0) {
             numBuf[i] = 0xFF;
         } else {
-            numBuf[i] += 0x41;
+            numBuf[i] += DIGIT_GLYPH;
             if (numIdx == 0)
                 first = i;
             numIdx = 1;
@@ -1122,7 +1127,7 @@ void e0c4Impl(struct Task0C4 *task)
 
     playerName = party0C4[sub_080020F4()].name;
     n0 = party0C4[0].name;
-    for (i = 0; i <= 9; i++) {
+    for (i = 0; i <= JP_VAL(9, 7); i++) {
         nameBuf[i] = n0[i];
         if (nameBuf[i] == 0xFFFD)
             break;
@@ -1130,7 +1135,7 @@ void e0c4Impl(struct Task0C4 *task)
     if (sub_08002204() == 0) {
         u16 *p, *t;
         p = (u16 *)sub_08007290(0x1404DF);
-        for (j = 0; i <= 12; i++, j++) {
+        for (j = 0; i <= JP_VAL(12, 10); i++, j++) {
             t = nameBuf;
             k = j + 2;
             if ((t[i] = p[k]) & 0x8000) {
@@ -1538,10 +1543,17 @@ done:
         }
         }
         if (sub_0800CC98() == 0 && drawFlag != 0) {
+#ifdef REGION_JP
+            if (blink != 0)
+                text0C4(gUnk_084EBD48, 0x1B, 0x11);
+            for (i = 0; i <= line; i++)
+                text0C4((u8 *)lines[i], task->x | attr, (u16)(scroll + task->y + i * 2));
+#else
             for (i = 0; i <= line; i++)
                 text0C4((u8 *)lines[i], task->x | attr, (u16)(scroll + task->y + i * 2));
             if (blink != 0)
                 text0C4(gUnk_084EBD48, 0x1C, 0x11);
+#endif
             if (portrait != 0xFFFF) {
                 sub_08000AF0(0x1F, asset.unkC + portrait * 32, 1);
                 asset.remap[portrait] = 0xF;
@@ -2335,7 +2347,7 @@ void sub_0805EFBC_impl(void)
  * pool or allocate the distinct dialogue-task pool. */
 void sub_0805F020(void)
 {
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
     /* USA has a single language: no language index in the resource id. */
     void *src = sub_08007290((void *)0x10010003);
 #else
@@ -2358,7 +2370,7 @@ void sub_0805F020(void)
  * submissions when full, so this routine does not establish unconditional completed hardware upload or a fixed
  * elapsed-video-frame wait. */
 void sub_0805F07C(void) {
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
     sub_08001348(sub_08007290(0x10010003), 0x06008000, 0x4000);
 #else
     sub_08001348(sub_08007290(gUnk_03003470 + 0x10010003), 0x06008000, 0x4000);
@@ -2477,7 +2489,7 @@ void sub_0805F1B0_void(void) {
     load62(0x50003,&asset62_03006074,9,-1,&gUnk_08518938);
     load62(0x50004,&asset62_030060A8,9,-1,&gUnk_08518938);
     load62(0x50005,&asset62_030060DC,9,-1,&gUnk_08518938);
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
     load62(0x50006,&asset62_03005D80,9,4,&gUnk_08518938);
 #else
     switch(gUnk_03003470) {

@@ -246,7 +246,11 @@ struct Position68 { s32 x, y; };
  * authority/history blocks processing. Local caster, or enemy caster on host path, may overwrite descriptor
  * target with enemy.id+4 and call 694AC; special kinds 4/7 instead call 29B98 directly. */
 s32 sub_08068A00(struct Position68 pos, u8 *attack) {
-#ifdef REGION_USA
+#ifdef REGION_JP
+    u32 jpDy;
+    u32 jpCount;
+#endif
+#if defined(REGION_USA) || defined(REGION_JP)
     struct Pl68 { u16 id; u8 p2[PLAYER_FIELD(0x20) - 2]; u16 state; u8 p22[PLAYER_FIELD(0x30) - PLAYER_FIELD(0x22)]; u32 flags; u8 p34[PLAYER_FIELD(0x68) - PLAYER_FIELD(0x34)]; u8 team; u8 p69[PLAYER_FIELD(0xDC) - PLAYER_FIELD(0x69)]; u32 counter; u8 pE0[4]; u32 ehist[5]; u32 phist[4]; u8 p108[PLAYER_FIELD(0x148) - PLAYER_FIELD(0x108)]; struct Po68 { u32 kind : 4, x : 12, y : 12, dir : 4; u8 flags : 6; } *pos; };
     struct En68 { u16 id; u8 p2[10]; u16 state; u8 pE[6]; s32 x, y; u8 p1C[0x34]; u32 counter, lastHit; u16 owner, mask; u8 p5C[0x180]; u8 active; u8 p1DD[ENEMY_FIELD(0x226) - 0x1DD]; u8 kind; u8 p227[ENEMY_SIZE - ENEMY_FIELD(0x227)]; };
     struct At68 { u32 owner, bit, target, kind, f10, level; };
@@ -305,7 +309,12 @@ s32 sub_08068A00(struct Position68 pos, u8 *attack) {
             if (e->active == 0 || e->state == 11)
                 continue;
             bx = (e->x - pos.x) << 8;
+#ifdef REGION_JP
+            jpDy = (u32)((e->y - pos.y) << 8) >> 16;
+            dy = jpDy;
+#else
             dy = (u32)((e->y - pos.y) << 8) >> 16;
+#endif
             bx >>= 16;
             if (bx < 0) bx = -bx;
             if (bx > radius) continue;
@@ -366,8 +375,11 @@ s32 sub_08068A00(struct Position68 pos, u8 *attack) {
     }
     if (hit == 0) {
         count = sub_08002164();
+#ifdef REGION_JP
+        jpCount = count;
+#endif
         if (at->owner <= 3) {
-            for (i = 0; i < count; i++) {
+            for (i = 0; i < JP_ALT(count, jpCount); i++) {
                 p = &pl68[i];
                 if (p->team == src->team)
                     continue;
@@ -405,7 +417,7 @@ s32 sub_08068A00(struct Position68 pos, u8 *attack) {
                 hit |= 1;
             }
         } else {
-            for (i = 0; i < count; i++) {
+            for (i = 0; i < JP_ALT(count, jpCount); i++) {
                 p = &pl68[i];
                 if (p->flags & 0x2000)
                     continue;
@@ -898,7 +910,7 @@ extern u32 effectApply69(struct Payload69 *) asm("sub_08067D28");
 extern void effectFeedback69(u32,u32,void *) asm("sub_08069224");
 /* [TryQueueScaledStatusEffect] Kinds1/4 use resistance indices0/3 and distinct probability divisors 25/50; all
  * other kinds return. */
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
 void sub_08069080(struct Resist69 *res,u32 magIn,u32 level,u32 unused,u32 target,s32 kind)
 #else
 void sub_08069080(struct Resist69 *res,u16 magnitude,u32 level,u32 unused,u32 target,s32 kind)
@@ -911,8 +923,8 @@ void sub_08069080(struct Resist69 *res,u16 magnitude,u32 level,u32 unused,u32 ta
     u8 who;
     struct EffectEnemy69 *enemy;
     struct EffectPlayer69 *player;
-#ifdef REGION_USA
-    register u32 tgt69 asm("r9") = target;
+#if defined(REGION_USA) || defined(REGION_JP)
+    register u32 tgt69 asm(JP_ALT("r9","r8")) = target;
     u16 magnitude;
     magnitude = magIn;
 #define target tgt69
@@ -925,7 +937,7 @@ void sub_08069080(struct Resist69 *res,u16 magnitude,u32 level,u32 unused,u32 ta
     }
     if(target==sub_080020F4()) goto modify;
     if(!sub_0800CF80()) goto afterModify;
-    { u32 low; low=target; asm("" : "+r"(low)); if(low>3) goto afterModify; }
+    { JP_ALT(,register) u32 low JP_ALT(,asm("r2")); low=target; asm("" : "+r"(low)); if(low>3) goto afterModify; }
 modify:
     probability=(s32)(probability*effectPlayers69[target].modifier)/100;
 afterModify:;
@@ -951,7 +963,7 @@ afterModify:;
         effectFeedback69(packet.control.bits.kind,magnitude,effectStats69+SAVE_FIELD(0x24));
         player->state=kind;
     }
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
 #undef target
 #endif
 }
@@ -1561,7 +1573,7 @@ void sub_08069C44(struct Z069A *arg) {
         }
         x+=z069Sin[((s16)angle)+0x40]*2;
         y+=z069Sin[((s16)angle)]*2;
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
         asm("" : : "r"(x), "r"(y));
 #endif
         z069Coords((s16)(x>>8),(s16)(y>>8),&dx,&dy,0x30,t);
@@ -1806,9 +1818,13 @@ void sub_0806A88C(struct T070Args *arg) {
     s16 *cost;
     u32 costOffset;
     u8 *costBase;
-    register u32 shade asm("r10");
+    register u32 shade asm(JP_ALT("r10", "r9"));
     u16 *cfg;
     u32 old;
+#ifdef REGION_JP
+    u16 **sprp;
+    s32 *posp;
+#endif
     local=sub_080020F4();
     player=arg->player; bit=arg->bit; level=(u16)arg->level; initialLevel=level;
     if(player<=3) p=&t070Players[player];
@@ -1835,12 +1851,16 @@ void sub_0806A88C(struct T070Args *arg) {
     t070Init(&sprite,RES_ID(0x5008C),8,-1,0);
     sprite.f1C=7; sprite.f1D=8;
     frame=0;phase=0;timeout=0xB4;
+#ifdef REGION_JP
+    sprp=&p->sprite;
+    posp=pos;
+#endif
     for (;;) {
         remaining=timeout; timeout=(u16)(remaining-1);
         if(!remaining || sub_0800BA6C()==0 || sub_08056E90()!=0) break;
         if(player==local && (sub_0801DF8C()!=0 || p->state==11 || p->state==12 || sub_0800D11C()!=0)) {sub_08015D98();goto finish;}
         if(player<=3) {
-            cfg=p->sprite;
+            cfg=JP_ALT(p->sprite,*sprp);
             if(t070Hit((cfg[0]>>4)<<8,(u32)(cfg[1]<<20)>>12,arg)!=0 && level==0) { p->flags&=0xFFFEFFEF; goto finish; }
         } else {
             if(t070Hit(enemy->x,enemy->y,arg)!=0 && level==0) goto finish;
@@ -1848,14 +1868,14 @@ void sub_0806A88C(struct T070Args *arg) {
             if(old>32) {enemy->counter++; counter=0;}
         }
         if(player==local) {
-            sub_08015D74(); pos[0]=p->x;pos[1]=p->y;size=0x200020;
-            t070Effect(pos,&size,t070Damage(arg,0));
+            sub_08015D74(); pos[0]=p->x;JP_ALT(pos,posp)[1]=p->y;size=0x200020;
+            t070Effect(JP_ALT(pos,posp),&size,t070Damage(arg,0));
         }
         old=counter++;
         if(old>32) {p->counter++;counter=0;}
-        cfg=p->sprite;
+        cfg=JP_ALT(p->sprite,*sprp);
         t070Coords(cfg[0]>>4,(u32)(cfg[1]<<20)>>20,&dx,&dy,0x30,0);
-        cfg=p->sprite;
+        cfg=JP_ALT(p->sprite,*sprp);
         shade=(u8)sub_0800BC44(cfg[0]>>4,(u32)(cfg[1]<<20)>>20,0);
         t070Animate(&sprite,20,&frame,&phase,1);
         if(sub_0800CC98()==0 && sub_0800CD8C()==0 && sub_0800CCCC()==0) {
@@ -1948,15 +1968,17 @@ void sub_0806ABC0(struct T071A *arg) {
         }
         if(i>4) target=0xFFFF;
     }
-    tbl=t071Dir;
+    JP_ALT(tbl=t071Dir;,)
     if(player<=3) {
         p=&t071P[player];
+        JP_ALT(,tbl=t071Dir;)
         x=(p->sprite[0]>>4)<<8;
         y=(u32)(p->sprite[1]<<20)>>12;
         dir=((u8 *)p->sprite)[3]>>4;
         angle=tbl[dir];
     } else {
         enemy=(struct T071E *)(t071EBase+(player*ENEMY_SIZE-4*ENEMY_SIZE));
+        JP_ALT(,tbl=t071Dir;)
         x=enemy->x; y=enemy->y;
         dir=(u16)enemy->dir;
         angle=tbl[enemy->dir];
@@ -2111,6 +2133,9 @@ void sub_0806B3C4(struct Y073A *arg) {
     u16 frame[6];
     u16 phase[6];
     s16 dx,dy;
+#ifdef REGION_JP
+    struct Y073E *enemy;
+#endif
     struct Y073P *p;
     s32 x,y;
     u32 done;
@@ -2120,7 +2145,11 @@ void sub_0806B3C4(struct Y073A *arg) {
     u32 local;
     u32 bit;
     u32 player,level,nhits;
+#ifdef REGION_JP
+    struct Y073E *e;
+#else
     struct Y073E *enemy,*e;
+#endif
     struct Y073P *q;
     u16 i;
     u32 n;
@@ -2939,8 +2968,11 @@ void sub_0806CDF0(void *arg0)
   u32 sp14;
   u32 sp18;
   s32 sp1C;
+#ifdef REGION_JP
+  u32 temp_r0;
+#endif
   s32 sp20;
-  s32 sp24;
+  JP_ALT(s32 sp24;, register s32 sp24 asm("sl");)
   s32 sp28;
   s16 temp_r1_4;
   s16 temp_r1_6;
@@ -2997,7 +3029,9 @@ void sub_0806CDF0(void *arg0)
 
 
 
+#ifndef REGION_JP
     u32 temp_r0;
+#endif
   u32 temp_r0_9;
   u32 var_r5;
   u8 temp_r0_4;
@@ -3137,7 +3171,7 @@ void sub_0806CDF0(void *arg0)
       if (t071EMask & (1 << var_r5_2))
       {
         {
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
           typeof(pg) table = &gUnk_030056F4;
           s32 o = var_r5_2 * ENEMY_SIZE;
           temp_r4_4 = *table + o;
@@ -3198,7 +3232,7 @@ void sub_0806CDF0(void *arg0)
       }
       if (sp1C == temp_r0)
       {
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
         temp_r0_6 = (var_r9->fC4 += t71Heal[temp_r2]);
 #else
         {
@@ -3496,9 +3530,15 @@ void sub_0806D4A4(struct T072D4Args *arg) {
     for (i = 0; i < count; i++) sub_08074DE8(list[i], 10);
     if (local == player) {
         e = p->effects;
+#ifdef REGION_JP
+        found = 0;
+        i = 0;
+        start = e;
+#else
         i = 0;
         start = e;
         found = 0;
+#endif
         for (; i < 8; i++, e++) {
             if (e->timer > 0 && e->owner <= 3 && t072D4Players[e->owner].mode == 4 && e->kind == 4) {
                 if (e->level < level) {
@@ -3531,8 +3571,13 @@ void sub_0806D4A4(struct T072D4Args *arg) {
         for (i = 0; i < count; i++) {
             if (list[i] == local) {
                 p = &t072D4Players[local];
+#ifdef REGION_JP
+                found = 0;
+                e2 = p->effects;
+#else
                 e2 = p->effects;
                 found = 0;
+#endif
                 ;
                 ;
                 for (i = 0; i < 8; i++, e2++) {
@@ -3608,6 +3653,9 @@ void sub_0806D7EC(struct T072Args *arg) {
     s32 duration;
     s32 amount;
 
+#ifdef REGION_JP
+#define j i
+#endif
     local = sub_080020F4();
     player = arg->player;
     bit = arg->bit;
@@ -3620,6 +3668,9 @@ void sub_0806D7EC(struct T072Args *arg) {
         q->resource -= cost;
         if (q->resource < 0) q->resource = 0;
     }
+#ifdef REGION_JP
+    found = 0;
+#endif
     while (p->wait <= 6) {
         if (p->state == 10) {
             t072Flags[player] &= ~(1 << bit);
@@ -3647,14 +3698,20 @@ void sub_0806D7EC(struct T072Args *arg) {
             if (ay < 0) ay = -ay;
             if (ay >= limit) continue;
         }
+#ifdef REGION_JP
+        list[count++] = i;
+#else
         { u16 old = count; count++; asm("" : "+r"(count)); list[old] = i; }
+#endif
     }
     for (i = 0; i < count; i++) sub_08074DE8(list[i], 11);
     if (local == player) {
         e = p->effects;
         j = 0;
         start = e;
+#ifndef REGION_JP
         found = 0;
+#endif
         for (; j < 8; j++, e++) {
             if (e->timer > 0 && e->owner <= 3 && t072Players[e->owner].mode == 4 && e->kind == 5) {
                 if (e->level <= level) {
@@ -3663,8 +3720,8 @@ void sub_0806D7EC(struct T072Args *arg) {
                     e->timer = (level * 10 + 40) * 60;
                     e->a = level * 8; e->b = level * 8; e->c = level * 8; e->d = level * 8;
                 }
-                found = 1;
-                break;
+                JP_ALT(found = 1;,)
+                JP_ALT(break, goto localDone);
             }
         }
         if (!found) {
@@ -3681,27 +3738,40 @@ void sub_0806D7EC(struct T072Args *arg) {
                 }
             }
         }
+JP_ALT(,localDone:)
         p->x24 = 0;
         p->x26 = 0;
     } else {
         for (i = 0; i < count; i++) {
             if (list[i] == local) {
                 p = &t072Players[local];
+#ifdef REGION_JP
+                { register struct T072Player *pl asm("ip"); register struct T072Player *base asm("r0") = t072Players;
+                e2 = p->effects;
+                i = 0;
+                asm("mov %0, %1" : "=r"(pl) : "r"(base)); /* JP copies the player base into ip after i = 0 */
+                for (; i < 8; i++, e2++) {
+#else
+#define pl t072Players
                 e2 = p->effects;
                 found = 0;
-                ;
-                ;
                 for (i = 0; i < 8; i++, e2++) {
-                    if (e2->timer > 0 && e2->owner <= 3 && t072Players[e2->owner].mode == 4 && e2->kind == 5) {
+#endif
+                    if (e2->timer > 0 && e2->owner <= 3 && pl[e2->owner].mode == 4 && e2->kind == 5) {
                         if (e2->level <= level) {
                             e2->level = level;
                             e2->timer = (level * 10 + 40) * 60;
                             e2->a = level * 8; e2->b = level * 8; e2->c = level * 8; e2->d = level * 8;
                         }
-                        found = 1;
-                        break;
+                        JP_ALT(found = 1;,)
+                        JP_ALT(break, goto remoteDone);
                     }
                 }
+#ifdef REGION_JP
+                }
+#else
+#undef pl
+#endif
                 if (!found) {
                     e2 = p->effects;
                     for (i = 0; i < 8; i++, e2++) {
@@ -3716,6 +3786,7 @@ void sub_0806D7EC(struct T072Args *arg) {
                         }
                     }
                 }
+JP_ALT(,remoteDone:)
                 break;
             }
         }
@@ -3723,6 +3794,9 @@ void sub_0806D7EC(struct T072Args *arg) {
 finish:
     t072Flags[player] &= ~(1 << bit);
 }
+#ifdef REGION_JP
+#undef j
+#endif
 struct T072DBEffect { s16 timer; u16 owner, kind, level, a, b, c, d; s16 strength; u8 pad[22]; };
 struct T072DBPlayer { u8 pad0[PLAYER_FIELD(0x20)]; u16 state; u8 pad22[PLAYER_FIELD(0x24) - PLAYER_FIELD(0x22)]; u16 x24, x26; u8 pad28[PLAYER_FIELD(0x34) - PLAYER_FIELD(0x28)]; struct T072DBEffect *effects; u8 pad38[PLAYER_FIELD(0x64) - PLAYER_FIELD(0x38)]; u16 mode; u8 pad66[PLAYER_FIELD(0x68) - PLAYER_FIELD(0x66)]; u8 team; u8 pad69[PLAYER_FIELD(0xB4) - PLAYER_FIELD(0x69)]; u16 wait; u16 ready; u8 padB8[PLAYER_FIELD(0xC2) - PLAYER_FIELD(0xB8)]; s16 resource; u8 padC4[PLAYER_FIELD(0x148) - PLAYER_FIELD(0xC4)]; u16 *sprite; };
 struct T072DBArgs { u32 player, bit, f8, value, f10, level; };
@@ -3739,13 +3813,21 @@ void sub_0806DB1C(struct T072DBArgs *arg) {
     u8 list[4];
     s16 distances[6];
     u16 range;
+#ifndef REGION_JP
     u32 x, y;
+#endif
     u32 player;
+#ifndef REGION_JP
     u32 bit;
+#endif
     u32 offset;
     u16 level, count, i;
     u32 initialPlayer;
     s32 local;
+#ifdef REGION_JP
+    u32 x, y;
+    u32 bit;
+#endif
     struct T072DBPlayer *p, *other, *costPlayer; u16 *wait, *ready;
     struct T072DBEffect *e, *start;
     u16 *sprite;
@@ -3775,6 +3857,9 @@ void sub_0806DB1C(struct T072DBArgs *arg) {
     count = 0;
     for (i = 0; i < sub_08002164(); i++) {
         other = &t072DBPlayers[i];
+#ifdef REGION_JP
+        asm("" :: "r"(p));
+#endif
         sprite = other->sprite;
         if ((s32)((u32)((u8 *)sprite)[4] << 26) < 0) continue;
         if (other->team != p->team || other->team == 0) continue;
@@ -3792,6 +3877,9 @@ void sub_0806DB1C(struct T072DBArgs *arg) {
         }
         distances[count] = Sqrt((s16)dx * (s16)dx + (s16)dy * (s16)dy);
         list[count++] = i;
+#ifdef REGION_JP
+        asm("" :: "r"(p));
+#endif
     }
     for (i = 0; i < count; i++) sub_08074DE8(list[i], 9);
     while (p->ready == 0) sub_080003F0();
@@ -3806,14 +3894,13 @@ void sub_0806DB1C(struct T072DBArgs *arg) {
 
 
         for (; i <= 7; i++, e++) {
-            if (e->timer > 0 && t072DBPlayers[local].mode == 4 && e->kind == 3 && e->owner <= 99) {
+            if (e->timer > 0 && t072DBPlayers[JP_ALT(local, player)].mode == 4 && e->kind == 3 && e->owner <= 99) {
                 if (e->level < level) {
                     e->level = level;
                     e->timer = (level * 10 + 40) * 60;
                     e->strength = level * 20;
                 }
-                found2 = 1;
-                break;
+                JP_ALT(found2 = 1; break, goto clear);
             }
         }
         if (found2 != 0)
@@ -3850,7 +3937,9 @@ other_:
         for (i = 0; i < count && range != 0; i++) {
             if (list[i] == local) {
                 other = &t072DBPlayers[local];
+#ifndef REGION_JP
                 found2 = 0;
+#endif
                 e = other->effects;
 
 
@@ -3862,8 +3951,7 @@ other_:
                             e->level = level;
                             e->strength = level * 20;
                         }
-                        found2 = 1;
-                        break;
+                        JP_ALT(found2 = 1; break, goto finish);
                     }
                 }
                 if (found2 == 0) {
@@ -4165,6 +4253,394 @@ extern s32 testE7D4(struct PosE7D4 *, void *, struct BoxE7D4 *, struct BoxE7D4 *
  * negative. Local player resource+C2halfword subtracts low16(6898C(kind,fulllevel)-1) then clamps0 if signed
  * low16 negative. Remote players do not pay locally. Target-domain <=3 selects player scan, otherwise five
  * active enemies. No table bounds checks or exact named skill inferred. */
+#ifdef REGION_JP
+void sub_0806E7D4(struct ArgE7D4 *arg)
+{
+  struct SprE7D4 spr;
+  u8 hits[5];
+  u8 delay[5];
+  s32 new_var;
+  u16 frame[5];
+  u16 timer[5];
+  s16 dx;
+  s16 dy;
+  struct PosE7D4 pos;
+  struct PosE7D4 opos;
+  struct BoxE7D4 box;
+  struct BoxE7D4 box2;
+  struct PlyE7D4 *p;
+  u32 level;
+  u32 level2;
+  s32 x;
+  s32 y;
+  u16 done;
+  u16 count;
+  u16 local;
+  u32 player;
+  u32 bit;
+  struct EneE7D4 *e;
+  u8 *new_var2;
+  struct PlyE7D4 *q;
+  struct EneE7D4 *e2;
+  u16 i;
+  u16 nhit;
+  u32 n;
+  u8 shade;
+  u8 shadeB;
+  u8 c;
+  u16 a;
+  s32 sx;
+  s32 sy;
+  local = sub_080020F4();
+  player = arg->player;
+  bit = arg->bit;
+  level = (u16) arg->level;
+  level2 = level;
+  if (player <= 3)
+  {
+    p = &pE7D4[player];
+  }
+  else
+  {
+    e = (struct EneE7D4 *) (eE7D4Base + ((player * 0x454) - (4 * 0x454)));
+    while (e->wait < e->threshold)
+    {
+      if ((((sub_08056E90() != 0) || (sub_0800BA6C() == 0)) || (e->state == 10)) || (e->state == 11))
+      {
+        fE7D4[player] &= ~(1 << bit);
+        return;
+      }
+      sub_080003F0();
+    }
+
+  }
+  if (local != player)
+  {
+    if (player > 3)
+    {
+      u8 *costBase = costE7D4;
+      u32 costOffset = (level * 2) + (arg->value * 24);
+      s16 *cost;
+      s32 resource;
+      costBase += 6;
+      cost = (s16 *) (costOffset + ((u32) costBase));
+      resource = e->resource - (*cost);
+      e->resource = resource;
+      if (((s16) resource) < 0)
+      {
+        fE7D4[player] &= ~(1 << bit);
+        e->resource = 0;
+        return;
+      }
+    }
+  }
+  else
+  {
+    struct PlyE7D4 *cp = &pE7D4[sub_080020F4()];
+    u16 delta = sub_0806898C(arg->value, arg->level) - 1;
+    cp->resource -= delta;
+    if (((s16) cp->resource) < 0)
+    {
+      cp->resource = 0;
+    }
+  }
+  frame[0] = 0;
+  timer[0] = 0;
+  delay[0] = 0;
+  for (i = 1; i <= 4; i++)
+  {
+    frame[i] = 0;
+    timer[i] = 0;
+    delay[i] = (10 + delay[i - 1]) + (sub_080008C8() % 20);
+  }
+
+  if (player <= 3)
+  {
+    if (level2 != 0)
+    {
+      p->fB2 = 2;
+    }
+    x = (p->sprite[0] >> 4) << 8;
+    y = ((u32) (p->sprite[1] << 20)) >> 12;
+  }
+  else
+  {
+    x = e->x;
+    y = e->y;
+  }
+  pos.x = x;
+  pos.y = y;
+  nhit = 0;
+  count = 0;
+  if (!sub_0800CDF8())
+  {
+    if (arg->target <= 3)
+    {
+      n = sub_08002164();
+      *((u32 *) (&box)) = 0x80008;
+      for (i = 0; i < n; i++)
+      {
+        q = &pE7D4[i];
+        if (player <= 3)
+        {
+          u32 t;
+          if (q->team == p->team)
+          {
+            continue;
+          }
+          t = ((u32) (((u8 *) q->sprite)[0] << 28)) >> 28;
+          if ((t == 10) || (t == 14))
+          {
+            continue;
+          }
+        }
+        if ((((u32) (((u8 *) q->sprite)[4] << 26)) >> 26) & 0x20)
+        {
+          continue;
+        }
+        if (q->team == 0)
+        {
+          continue;
+        }
+        if ((((u32) (((u8 *) q->sprite)[0] << 28)) >> 28) == 14)
+        {
+          continue;
+        }
+        if (q->state == 11)
+        {
+          continue;
+        }
+        opos.x = (q->sprite[0] >> 4) << 8;
+        opos.y = ((u32) (q->sprite[1] << 20)) >> 12;
+        if (testE7D4(&pos, &opos, &rangeE7D4[level], &box))
+        {
+          hits[count++] = i;
+          nhit++;
+        }
+      }
+
+    }
+    else
+    {
+      for (i = 0; i <= 4; i++)
+      {
+        if (!(eE7D4Mask & (1 << i)))
+        {
+          continue;
+        }
+        e2 = (struct EneE7D4 *) (eE7D4Base + (i * 0x454));
+        if (e2->state == 11)
+        {
+          continue;
+        }
+        if (e2->team == 0)
+        {
+          continue;
+        }
+        box2.w = e2->w;
+        box2.h = e2->h;
+        if (testE7D4(&pos, &e2->x, &rangeE7D4[level], &box2))
+        {
+          hits[count++] = i;
+          nhit++;
+        }
+      }
+
+    }
+  }
+  if ((((local == player) || (player > 3)) && (sub_0800CCCC() == 0)) && (sub_0800CD34() == 0))
+  {
+    sub_0805865C(level + 0x140);
+  }
+  initE7D4(&spr, 0x5008B - 4, 8, -1, 0);
+  spr.f1C = 7;
+  spr.f1D = 8;
+  if (level > 6)
+  {
+    level = 6;
+  }
+  if (nhit == 0)
+  {
+    if (player <= 3)
+    {
+      a = dirE7D4[((u8 *) p->sprite)[3] >> 4] << 4;
+    }
+    else
+    {
+      a = dirE7D4[e->dir] << 4;
+    }
+    x += sinE7D4[((s16) a) + 0x40] * 30;
+    y += sinE7D4[(s16) a] * 30;
+    done = 0;
+    do
+    {
+      coordsE7D4((s16) (x >> 8), (s16) (y >> 8), &dx, &dy, 0x30, 0);
+      shade = sub_0800BC44(x >> 8, y >> 8, 0);
+      if (animE7D4(&spr, level, &frame[0], &timer[0], 0))
+      {
+        done++;
+      }
+      if (((sub_0800CC98() == 0) && (sub_0800CD8C() == 0)) && (sub_0800CCCC() == 0))
+      {
+        if (sub_0800CB9C())
+        {
+          if ((flagsE7D4 & 1) == (player & 1))
+          {
+            drawE7D4(dx, dy, level + 7, frame[0], shade, &spr.f1C, spr.f8, spr.f0);
+          }
+        }
+        else
+        {
+          drawE7D4(dx, dy, level + 7, frame[0], shade, &spr.f1C, spr.f8, spr.f0);
+        }
+      }
+      sub_080003F0();
+    }
+    while (done == 0);
+    spawnE7D4(x, y, player, 15, level);
+  }
+  else
+  {
+    done = 0;
+    goto test;
+    body:
+    {
+      if (arg->target <= 3)
+      {
+        for (i = 0; i < count; i++)
+        {
+
+
+
+
+                    register u8 *hitp asm("sl") = &hits[i];
+          q = &pE7D4[*hitp];
+          coordsE7D4(q->sprite[0] >> 4, ((u32) (q->sprite[1] << 20)) >> 20, &dx, &dy, 0x30, 0);
+          shade = sub_0800BC44(q->sprite[0] >> 4, ((u32) (q->sprite[1] << 20)) >> 20, 0);
+          new_var2 = &(*hitp);
+          if (delay[i] == 0)
+          {
+            if (animE7D4(&spr, (u16) (level + 7), &frame[i], &timer[i], 0))
+            {
+              done++;
+              delay[i] = 0xF0;
+              if (local == (*new_var2))
+              {
+                arg->target = q->id;
+                sendE7D4(arg);
+                if ((sub_0800CCCC() == 0) && (sub_0800CD34() == 0))
+                {
+                  sub_0805865C(0x1A);
+                }
+              }
+              spawnE7D4((q->sprite[0] >> 4) << 8, ((u32) (q->sprite[1] << 20)) >> 12, player, 15, level);
+            }
+            if (((sub_0800CC98() == 0) && (sub_0800CD8C() == 0)) && (sub_0800CCCC() == 0))
+            {
+              if (!(flagsE7D4 & 1))
+              {
+                palE7D4(0x17, spr.fC, 2);
+              }
+              if ((sub_0800CB9C() == 0) || ((flagsE7D4 & 1) == (player & 1)))
+              {
+                drawE7D4(dx, dy, level + 7, frame[i], shade, &spr.f1C, spr.f8, spr.f0);
+              }
+            }
+          }
+          else
+            if (delay[i] != 0xF0)
+          {
+            delay[i]--;
+          }
+        }
+
+      }
+      else
+      {
+        for (i = 0; i < count; i++)
+        {
+          e2 = (struct EneE7D4 *) (eE7D4Base + (hits[i] * 0x454));
+          coordsE7D4((s16) (e2->x >> 8), (s16) (e2->y >> 8), &dx, &dy, 0x30, 0);
+          shadeB = sub_0800BC44(e2->x >> 8, e2->y >> 8, 0);
+          if (delay[i] == 0)
+          {
+            if (animE7D4(&spr, (u16) (level + 7), &frame[i], &timer[i], 0))
+            {
+              done++;
+              delay[i] = 0xF0;
+              if (local == player)
+              {
+                arg->target = e2->id + 4;
+                sendE7D4(arg);
+                if ((sub_0800CCCC() == 0) && (sub_0800CD34() == 0))
+                {
+                  sub_0805865C(0x1A);
+                }
+              }
+              new_var = e2->x;
+              spawnE7D4(new_var, e2->y, player, 15, level);
+            }
+            if (((sub_0800CC98() == 0) && (sub_0800CD8C() == 0)) && (sub_0800CCCC() == 0))
+            {
+              u32 levelFour = 4;
+              if (!(flagsE7D4 & 1))
+              {
+                palE7D4(0x17, spr.fC, 2);
+              }
+              if ((gUnk_03003170.curLevel == levelFour) && sub_0800CDC0())
+              {
+                shadeB = 0;
+              }
+              if (sub_0800CB9C() != 0)
+              {
+                u32 f = flagsE7D4;
+
+
+
+
+                                register u32 one asm("r1") = 1;
+                f &= one;
+                if (f != (player & one))
+                {
+                  goto skipE7D4;
+                }
+              }
+              drawE7D4(dx, dy, level + 7, frame[i], shadeB, &spr.f1C, spr.f8, spr.f0);
+              skipE7D4:
+              ;
+
+              ;
+            }
+          }
+          else
+            if (delay[i] != 0xF0)
+          {
+            delay[i]--;
+          }
+        }
+
+      }
+      sub_080003F0();
+    }
+
+    test:
+    if ((done < count) && ((player != sub_080020F4()) || ((((u16) (p->state - 11)) > 1) && (sub_0800D11C() == 0))))
+    {
+      goto body;
+    }
+
+  }
+  if (player <= 3)
+  {
+    while (p->fB6 == 0)
+    {
+      sub_080003F0();
+    }
+
+  }
+  fE7D4[player] &= ~(1 << bit);
+}
+#else
 void sub_0806E7D4(struct ArgE7D4 *arg)
 {
     struct SprE7D4 spr;
@@ -4344,14 +4820,20 @@ void sub_0806E7D4(struct ArgE7D4 *arg)
         {
             if (arg->target <= 3) {
                 for (i = 0; i < count; i++) {
-                    q = &pE7D4[hits[i]];
+#ifdef REGION_JP
+                    register u8 *hitp asm("sl") = &hits[i];
+#define hits_i (*hitp)
+#else
+#define hits_i hits[i]
+#endif
+                    q = &pE7D4[hits_i];
                     coordsE7D4(q->sprite[0] >> 4, (u32)(q->sprite[1] << 20) >> 20, &dx, &dy, 0x30, 0);
                     shade = sub_0800BC44(q->sprite[0] >> 4, (u32)(q->sprite[1] << 20) >> 20, 0);
                     if (delay[i] == 0) {
                         if (animE7D4(&spr, (u16)(level + 7), &frame[i], &timer[i], 0)) {
                             done++;
                             delay[i] = 0xF0;
-                            if (local == hits[i]) {
+                            if (local == hits_i) {
                                 arg->target = q->id;
                                 sendE7D4(arg);
                                 if (sub_0800CCCC() == 0 && sub_0800CD34() == 0)
@@ -4368,6 +4850,7 @@ void sub_0806E7D4(struct ArgE7D4 *arg)
                     } else if (delay[i] != 0xF0) {
                         delay[i]--;
                     }
+#undef hits_i
                 }
             } else {
                 for (i = 0; i < count; i++) {
@@ -4387,7 +4870,7 @@ void sub_0806E7D4(struct ArgE7D4 *arg)
                             spawnE7D4(e2->x, e2->y, player, 15, level);
                         }
                         if (sub_0800CC98() == 0 && sub_0800CD8C() == 0 && sub_0800CCCC() == 0) {
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
                             u32 levelFour = 4;
 #else
 #define levelFour 4
@@ -4396,7 +4879,7 @@ void sub_0806E7D4(struct ArgE7D4 *arg)
                                 palE7D4(0x17, spr.fC, 2);
                             if (gUnk_03003170.curLevel == levelFour && sub_0800CDC0())
                                 shadeB = 0;
-#ifndef REGION_USA
+#if !defined(REGION_USA) && !defined(REGION_JP)
 #undef levelFour
 #endif
                             if (sub_0800CB9C() != 0) {
@@ -4427,6 +4910,7 @@ void sub_0806E7D4(struct ArgE7D4 *arg)
     }
     fE7D4[player] &= ~(1 << bit);
 }
+#endif
 struct ArgF0CC { u32 player, bit, target, value, f10, level; };
 struct SprF0CC { u32 f0, f4, f8, fC; u8 pad10[12]; u8 f1C, f1D; u8 pad1E[22]; };
 struct PlyF0CC { u16 id; u8 pad2[PLAYER_FIELD(0x20) - 0x2]; u16 state; u8 pad22[PLAYER_FIELD(0x30) - PLAYER_FIELD(0x22)]; u32 flags; u8 pad34[PLAYER_FIELD(0x62) - PLAYER_FIELD(0x34)]; s16 maxhp; u8 pad64[PLAYER_FIELD(0x68) - PLAYER_FIELD(0x64)]; u8 team; u8 pad69[PLAYER_FIELD(0x7C) - PLAYER_FIELD(0x69)]; u8 f7C[0x10]; s32 x8C, y90; u8 pad94[PLAYER_FIELD(0xC2) - PLAYER_FIELD(0x94)]; u16 resource; u16 hp; u8 padC6[PLAYER_FIELD(0xDC) - PLAYER_FIELD(0xC6)]; u32 fDC; u8 padE0[PLAYER_FIELD(0x148) - PLAYER_FIELD(0xE0)]; u16 *sprite; };
@@ -4944,7 +5428,7 @@ u8 t6fTerrain(s32, s32, s32) asm("sub_0800AE50");
  * Target sentinels0xFF/0xFFFF differ across branches; enemy-owner branches use pl pointer uninitialized in C,
  * and return-origin uses tracked enemy pointer rather than guaranteed owner. */
 void sub_0806FF1C(struct T6fArg *arg0) {
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
     struct T6fDesc desc;
     s16 f0, f1;
     s16 x, y;
@@ -5908,7 +6392,7 @@ struct T6gXY { s32 x, y; };
  * burst helper on completion, then returns and repeats for a finite level-derived count. Abort/normal end
  * clears busy and the requested owner flag. */
 void sub_080710DC(struct T6fArg *arg0) {
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
     struct T6fDesc desc;
     s16 f0, f1;
     s16 x, y;
@@ -5922,6 +6406,9 @@ void sub_080710DC(struct T6fArg *arg0) {
     u16 level;
     s32 sx;
     u16 frame;
+#ifdef REGION_JP
+    u16 orbit;
+#endif
     u32 myId;
     s32 sy; s32 dd1; s32 dd2; s32 dd3; s32 dd4; s32 dd5; s32 dd6; s32 dd7; s32 dd8; s32 dd9; s32 dd10; s32 dd11; s32 dd12; s32 dd13; s32 dd14; s32 dd15; s32 dd16;
     u32 owner;
@@ -5930,7 +6417,9 @@ void sub_080710DC(struct T6fArg *arg0) {
     u32 seek;
     struct T6gXY c;
     u16 dir;
+#ifndef REGION_JP
     u16 orbit;
+#endif
     u16 i;
     u32 num;
     s32 hit;
@@ -6143,6 +6632,14 @@ found:
     if (target <= 3) {
         tp = &gT6fPlayers[target];
     } else {
+#ifdef REGION_JP
+        for (i = 0; i <= 4; i++) {
+            if ((gT6fEnemyMask & (1 << i)) && gT6fEnemies[i].uid == target) {
+                te = &gT6fEnemies[i];
+                break;
+            }
+        }
+#else
         struct T6fEn *e;
         i = 0;
         if (!(gT6fEnemyMask & (1 << i)))
@@ -6160,6 +6657,7 @@ found:
         if (e->uid != target)
             goto nextEn;
         te = e;
+#endif
     }
 tracked:
     timer = 0;
@@ -6263,7 +6761,7 @@ tracked:
             sy += gT6fSin[idx] * 3;
             timer = 0;
         } else if (timer++ > 0x78) {
-            { register u32 z asm("r3") = 0; asm("" : "+r"(z)); timer = z; }
+            { register u32 z asm(JP_ALT("r3", "r4")) = 0; asm("" : "+r"(z)); timer = z; }
             goto lost;
         }
         t6fCoords((s16)(sx >> 8), (s16)(sy >> 8), &x, &y, 0x30, 0);
@@ -6892,7 +7390,7 @@ void sub_08072390(struct T39Arg *arg0) {
     u32 pal;
     u16 n;
     u32 myId, owner, bit, hi;
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
     struct T39Pl *p;
     struct T39Pos *pos;
     struct T39En *e;
@@ -7042,7 +7540,7 @@ void sub_08072390(struct T39Arg *arg0) {
                     p = &gT39Players[*tp];
                     t39Coords(p->pos->h0 >> 4, (u32)(p->pos->h2 << 20) >> 20, &x, &y, 0x30, 0);
                     { u8 c = sub_0800BC44(sx >> 8, sy >> 8, 0); pal = c; }
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
                     pAddr = &p;
 #endif
                     if (delays[i] == 0) {
@@ -7152,7 +7650,7 @@ s32 t75Draw(s32, s32, s32, u32, u32, void *, u32, u32) asm("sub_08007870");
  * applies/upgrades kind4 timed slots only on authoritative local target/owner. No targets draws forward
  * fallback. Final owner-done wait precedes flagclear; invalid owner>3 may leave player pointer uninitialized. */
 void sub_08072D5C(struct T75Arg *arg0) {
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
     struct T75Desc desc;
     u8 targets[8];
     u8 delays[8];
@@ -7322,8 +7820,15 @@ void sub_08072D5C(struct T75Arg *arg0) {
                                 sub_08000AF0(0x17, (void *)desc.fC, 2);
                             t75Draw(x, y, ten, xs[i], pal, &desc.f1C, desc.f8, desc.f0);
                         }
+#ifdef REGION_JP
+                    } else {
+                        idx = *d != 0xF0;
+                        if (idx)
+                            (*d)--;
+#else
                     } else if (*d != 0xF0) {
                         (*d)--;
+#endif
                     }
                 }
             } else {
@@ -7610,6 +8115,187 @@ extern void effect07656C(s32,u32) asm("sub_08074DE8");
  * players for sprite byte+4 bit5 clear, same team as owner, nonzero level, and
  * abs((s16)coordinateDelta>>3)<=12 on each axis; stores candidate IDs in4-byte array (Sqrt distances are also
  * stored but not used to sort). */
+#ifdef REGION_JP
+void sub_0807356C(struct Arg07356C *arg0)
+{
+  u8 ids[4];
+  unsigned long long new_var;
+  u16 dist[6];
+  struct Ply07356C *p;
+  struct Ply07356C *player;
+
+
+
+
+    register struct Pos07356C *pos asm("r2");
+  s32 self;
+  u32 owner;
+  u32 level;
+  u32 x;
+  u16 count;
+  u32 bit;
+  u32 y;
+  u16 lv;
+  u16 i;
+  u16 dx;
+  u16 dy;
+  s32 ax;
+  s32 ay;
+  u8 found;
+  self = sub_080020F4();
+  owner = arg0->owner;
+  bit = arg0->bit;
+  level = (lv = arg0->level);
+  if (owner <= 3)
+  {
+    player = &players07656C[owner];
+  }
+  if (self == owner)
+  {
+    struct Ply07356C *me = &players07656C[sub_080020F4()];
+    u16 cost = sub_0806898C(arg0->fC, arg0->level) - 1;
+    me->mp -= cost;
+    if (((s16) me->mp) < 0)
+    {
+      me->mp = 0;
+    }
+  }
+  x = player->pos->x >> 4;
+  y = ((u32) (player->pos->y << 20)) >> 20;
+  count = 0;
+  for (i = 0; i < sub_08002164(); i++)
+  {
+    p = &players07656C[i];
+    pos = p->pos;
+    new_var = pos->f4;
+    if ((((s32) (new_var << 26)) >= 0) && ((owner > 3) || (p->team == player->team)))
+    {
+      dx = (pos->x >> 4) - x;
+      dy = (((u32) (pos->y << 20)) >> 20) - y;
+      if (level != 0)
+      {
+        ax = ((s16) dx) >> 3;
+        if (ax < 0)
+        {
+          ax = -ax;
+        }
+        if (ax <= 12)
+        {
+          ay = ((s16) dy) >> 3;
+          if (ay < 0)
+          {
+            ay = -ay;
+          }
+          if (ay <= 12)
+          {
+            dist[count] = Sqrt((((s16) dx) * ((s16) dx)) + (((s16) dy) * ((s16) dy)));
+            ids[count++] = i;
+          }
+        }
+      }
+    }
+  }
+
+  if ((((self == owner) || (owner > 3)) && (sub_0800CCCC() == 0)) && (sub_0800CD34() == 0))
+  {
+    sub_0805865C(0x16C);
+  }
+  if (self == owner)
+  {
+    found = 0;
+    effect07656C(self, arg0->fC);
+    {
+      struct Buff07356C *b;
+      b = player->buffs;
+      for (i = 0; i <= 7; i++, b++)
+      {
+        if ((((b->timer > 0) && (b->owner <= 3)) && (players07656C[b->owner].state == 7)) && (b->type == 5))
+        {
+          if (b->level < lv)
+          {
+            b->timer = ((lv * 10) + 40) * 60;
+            b->level = lv;
+          }
+          found = 1;
+          break;
+        }
+      }
+
+      if (!found)
+      {
+        b = player->buffs;
+        for (i = 0; i <= 7; i++, b++)
+        {
+          if (b->timer == (-1))
+          {
+            b->owner = owner;
+            b->timer = ((lv * 10) + 40) * 60;
+            b->type = 5;
+            b->level = lv;
+            break;
+          }
+        }
+
+      }
+    }
+    player->f24 = 0;
+    player->f26 = 0;
+  }
+  else
+  {
+    i = 0;
+    while ((i < count) && (level != 0))
+    {
+      effect07656C(ids[i], arg0->fC);
+      if (ids[i] == self)
+      {
+        {
+          struct Ply07356C *q = &players07656C[self];
+          found = 0;
+          {
+            struct Buff07356C *b;
+            b = q->buffs;
+            for (i = 0; i <= 7; i++, b++)
+            {
+              if ((((b->timer > 0) && (b->owner <= 3)) && (players07656C[b->owner].state == 7)) && (b->type == 5))
+              {
+                if (b->level < lv)
+                {
+                  b->timer = ((lv * 10) + 40) * 60;
+                  b->level = lv;
+                }
+                found = 1;
+                break;
+              }
+            }
+
+            if (!found)
+            {
+              b = q->buffs;
+              for (i = 0; i <= 7; i++, b++)
+              {
+                if (b->timer == (-1))
+                {
+                  b->owner = owner;
+                  b->timer = ((lv * 10) - -40) * 60;
+                  b->type = 5;
+                  b->level = lv;
+                  break;
+                }
+              }
+
+            }
+          }
+        }
+        break;
+      }
+      i++;
+    }
+
+  }
+  flags07656C[owner] = flags07656C[owner] & (~(1 << bit));
+}
+#else
 void sub_0807356C(struct Arg07356C *arg0)
 {
     u8 ids[4];
@@ -7625,7 +8311,7 @@ void sub_0807356C(struct Arg07356C *arg0)
     s32 ax, ay;
     u8 found;
 
-    found = 0;
+    JP_ALT(found = 0;,)
     self = sub_080020F4();
     owner = arg0->owner;
     bit = arg0->bit;
@@ -7643,11 +8329,15 @@ void sub_0807356C(struct Arg07356C *arg0)
     y = (u32)(player->pos->y << 20) >> 20;
     count = 0;
     for (i = 0; i < sub_08002164(); i++) {
+#ifdef REGION_JP
+        p = &players07656C[i];
+#else
         u32 byteOffset;
         byteOffset = i * sizeof(struct Ply07356C);
         p = (struct Ply07356C *)((u8 *)players07656C + byteOffset);
         /* Preserve the index and base sum together before loading the position. */
         asm("" : : "r"(byteOffset), "r"(p));
+#endif
         pos = p->pos;
         if ((s32)(pos->f4 << 26) >= 0 && (owner > 3 || p->team == player->team)) {
             dx = (pos->x >> 4) - x;
@@ -7671,6 +8361,7 @@ void sub_0807356C(struct Arg07356C *arg0)
     if ((self == owner || owner > 3) && sub_0800CCCC() == 0 && sub_0800CD34() == 0)
         sub_0805865C(0x16C);
     if (self == owner) {
+        JP_ALT(,found = 0;)
         effect07656C(self, arg0->fC);
             {
             struct Buff07356C *b;
@@ -7707,6 +8398,7 @@ void sub_0807356C(struct Arg07356C *arg0)
             if (ids[i] == self) {
             {
                 struct Ply07356C *q = &players07656C[self];
+                JP_ALT(,found = 0;)
             {
             struct Buff07356C *b;
             b = q->buffs;
@@ -7725,7 +8417,7 @@ void sub_0807356C(struct Arg07356C *arg0)
                 for (i = 0; i <= 7; i++, b++) {
                     if (b->timer == -1) {
                         b->owner = owner;
-                        b->timer = (lv * 10 + 40) * 60;
+                        b->timer = (lv * 10 JP_ALT(+, - -)40) * 60;
                         b->type = 5;
                         b->level = lv;
                         break;
@@ -7739,8 +8431,9 @@ void sub_0807356C(struct Arg07356C *arg0)
             i++;
         }
     }
-    flags07656C[owner] &= ~(1 << bit);
+    JP_ALT(flags07656C[owner] &= ~(1 << bit);, flags07656C[owner] = flags07656C[owner] & ~(1 << bit);)
 }
+#endif
 extern u8 players07686C[] asm("gUnk_03003CE0");
 extern u8 *args07686C[] asm("gUnk_03006380");
 extern u8 *tasks07686C[] asm("gUnk_030063B0");
@@ -7786,7 +8479,7 @@ static inline struct Task07386C *task07386C(u32 who, u32 i)
  * same owner or free timer=-1, and installs/upgrades level from player+26 with halfword
  * duration(level*10+40)*60. */
 /* The USA version gives these tasks a 0xC00-byte stack. */
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
 #define TASK_STACK_0807386C 0xC00
 #else
 #define TASK_STACK_0807386C 0x800

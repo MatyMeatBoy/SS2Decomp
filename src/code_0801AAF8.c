@@ -631,7 +631,7 @@ void sub_0801B720(s16 *p, s16 delta) {
 }
 struct S17ItemC4 { u8 data[ITEM_FIELD(0xC4)]; };
 struct S17ItemB8 { u8 data[EQUIP_FIELD(0xB8)]; };
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
 struct S17ItemGlove { u8 data[EQUIP_FIELD(0xB8) + 4]; }; /* USA glove records are 4 bytes longer */
 #define S17_GLOVE_FIELD(o) (EQUIP_FIELD(o) + 4)
 #else
@@ -640,7 +640,7 @@ struct S17ItemGlove { u8 data[0xB8]; };
 #endif
 struct S17ItemB4 { u8 data[ITEM_FIELD(0xB4)]; };
 struct S17ItemB0 { u8 data[ITEM_FIELD(0xB0)]; };
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
 struct S17Set { u8 pad[0x174]; u16 slots[6]; }; /* USA set names are halfword text */
 #else
 struct S17Set { u8 pad[0x136]; u16 slots[6]; };
@@ -691,7 +691,7 @@ s32 sub_0801B74C(struct S17Set *set, struct S17ItemC4 *a, struct S17ItemB8 *b, s
     return 0;
 }
 
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
 struct S17SetEntry { u8 data[0x18C]; };
 #define S17_SET_BONUS 0x180
 #else
@@ -766,23 +766,23 @@ s32 sub_0801B8A8(struct S17ItemC4 *a, struct S17ItemB8 *b, struct S17ItemB8 *c, 
 struct BA74Res { s16 v[6]; };
 struct BA74Stats { s16 f0, f2, f4, f6; s16 f8; u16 fA[5]; struct BA74Res res; };
 struct BA74Slot { u16 f0; u16 id; u16 sub; u8 bonus; u8 f7; u8 broken; u8 valid; u8 padA[6]; };
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
 #define T5_FLAG_BA74 (*(u32 *)(t5 + EQUIP_FIELD(0xA0)))
 #else
 #define T5_FLAG_BA74 (t5[0xA0])
 #endif
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
 #define ITEM_LV_BA74(r) (*(s16 *)((u8 *)(r) + ITEM_KIND_OFF + 2))
 #else
 #define ITEM_LV_BA74(r) (((u8 *)(r))[0x9C])
 #endif
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
 #define KIND_S_BA74(r) (*(s16 *)((u8 *)(r) + ITEM_KIND_OFF))
 #else
 #define KIND_S_BA74(r) ITEM_KIND(r)
 #endif
 struct BA74Save {
-    NameChar pad0[0xA];
+    NameChar pad0[NAME_LENGTH];
     u16 fA;
     u16 fC;
     u8 padE[SAVE_FIELD(0x10) - SAVE_FIELD(0xE)];
@@ -897,7 +897,7 @@ void BA74_StatsCalc(struct BA74Unit *arg0, struct BA74Sel *arg1, struct BA74Stat
     s32 w;
     struct BA74Save *p;
     u8 *sub;
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
     s32 v;
 #else
     u16 v;
@@ -1064,7 +1064,11 @@ void BA74_StatsCalc(struct BA74Unit *arg0, struct BA74Sel *arg1, struct BA74Stat
                 continue;
             switch (gBA74Units[e->f2].fC) {
             case 0:
+#ifdef REGION_JP
+                if (e->f4 == 7)
+#else
                 if (e->f4 == 7 && arg0->f68 == gBA74Units[e->f2].f68)
+#endif
                     arg3->f0 += (e->f6 << 1) * (e->f6 + 20) / 20;
                 break;
             case 1:
@@ -1207,7 +1211,7 @@ void BA74_StatsCalc(struct BA74Unit *arg0, struct BA74Sel *arg1, struct BA74Stat
     if (tmp != 0)
         sub_0801B264((void *)tmp, (u16 *)arg2, (u8 *)arg3);
     if (t2 != 0) {
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
         arg3->f0 += ((u16 (*)(u8 *, s32, s32, u16))sub_0801B58C)(t2, arg4, ITEM_LV_BA74(t2), sub_0801DE60());
 #else
         arg3->f0 += ((u16 (*)(u8 *, s32, u16, u16))sub_0801B58C)(t2, arg4, ITEM_LV_BA74(t2), sub_0801DE60());
@@ -1269,7 +1273,7 @@ void BA74_StatsCalc(struct BA74Unit *arg0, struct BA74Sel *arg1, struct BA74Stat
     if (arg2->f4 <= 0)
         arg2->f4 = 0;
     arg3->fA += arg2->f6 * 3;
-#ifdef REGION_USA
+#if defined(REGION_USA)
     if ((s16)arg3->fA > 998)
         arg3->fA = 999;
 #endif
@@ -1395,7 +1399,7 @@ void sub_0801C8F0(struct RescueC8F0Entity *arg0) {
     s16 *var_r1;
     s16 temp_r1;
     s32 var_r0_2;
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
     s32 temp_r0;
     register s32 value4A asm("r4");
 #define VALUE4A_C8F0 value4A
@@ -1409,14 +1413,14 @@ void sub_0801C8F0(struct RescueC8F0Entity *arg0) {
     s32 var_r0;
     register s32 var_r1_2 asm("r1");
     u16 *var_r2;
-    register u32 temp_r0_3 asm("r0");
+    register u32 temp_r0_3 JP_NOASM("r0");
     u16 temp_r0_6;
     u16 temp_r0_7;
     u16 temp_r0_8;
     u32 temp_r0_9;
     register u32 clampZero18 asm("r1");
     u32 temp_r0_4;
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
     register u32 var_r6 asm("r7");
 #else
     u32 var_r6;
@@ -1425,13 +1429,13 @@ void sub_0801C8F0(struct RescueC8F0Entity *arg0) {
     u8 **temp_r1_3;
     u8 *temp_r1_2;
     u8 *temp_r6;
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
     register struct RescueC8F0Slot *var_r5 asm("r5");
 #else
     struct RescueC8F0Slot *var_r5;
 #endif
 
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
     temp_r0 = sub_08007290((*(u16 *)((u8 *)&arg0->field204 + 0x28)) | 0xB0000);
     sub_0801B264((void *)(temp_r0 + ITEM_FIELD(0xB0)), &arg0->field204, (void *)((u8 *)arg0 + 0x1CC));
 #else
@@ -1443,7 +1447,7 @@ void sub_0801C8F0(struct RescueC8F0Entity *arg0) {
     zero = 0;
     arg0->field1CC = (u16) temp_r0_2;
     arg0->field1CC += arg0->field204;
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
     arg0->field1CE = (u16) (*(u16 *)((u8 *)&arg0->field204 + 0xA));
 #else
     arg0->field1CE = (u16) (*(u16 *)(temp_r6 + 0xA));
@@ -1464,7 +1468,7 @@ loop_5:
     } else {
         temp_r0_3 = var_r5->source;
         if ((u32) temp_r0_3 <= 3U) {
-            register u32 srcEdge18 asm("r1");
+            register u32 srcEdge18 asm(JP_ALT("r1", "r0"));
             baseAddress = (u32)rescueC8F0Records;
             srcEdge18 = temp_r0_3;
             asm("" : : "r"(srcEdge18));
@@ -1593,7 +1597,7 @@ block_52:
             }
         }
 processed:
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
         {
             u16 previousTimer = var_r5->timer;
             if (var_r5->timer != -2) {
@@ -2132,7 +2136,7 @@ if ((kind & mask) == 4) {
  } else {
  for (j = 0; j < 5; j++) {
  if (rescueD7ACMask & (1 << j)) {
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
  { u8 *base = (u8 *)rescueD7ACEntities; entity = (u8 *)(j * ENEMY_SIZE + (u32)base); }
 #else
  entity = (u8 *)(j * ENEMY_SIZE + rescueD7ACEntities);

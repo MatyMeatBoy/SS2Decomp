@@ -18,7 +18,7 @@ extern s32 gUnk_03000324;
 #define SD878(p,o) (*(s16 *)((u8 *)(p)+(o)))
 #define ID878(p,o) (*(s32 *)((u8 *)(p)+(o)))
 #define PD878(p,o) ((u16 *)((u8 *)(p)+(o)))
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
 #define PAL_D878 (*PD878(resource, ENEMY_DATA_FIELD(0xD6)))
 #else
 #define PAL_D878 (*pal)
@@ -113,7 +113,7 @@ void sub_0809D878(void *input)
     s32 finished;
     u16 *frame;
     u16 *tick;
-#ifndef REGION_USA
+#if !defined(REGION_USA) && !defined(REGION_JP)
     u16 *pal;
 #endif
     struct ActorD878 *actor;
@@ -179,7 +179,7 @@ void sub_0809D878(void *input)
     tick = &actor->tick;
     frame = &actor->frame;
     animation = &actor->anim;
-#ifndef REGION_USA
+#if !defined(REGION_USA) && !defined(REGION_JP)
     pal = PD878(resource, ENEMY_DATA_FIELD(0xD6));
 #endif
     do {
@@ -1116,7 +1116,7 @@ void sub_0809F018(u16 kind)
             {
                 u32 playerOffset = sub_080020F4();
                 s32 effectY = (pos.y >> 8) + 12;
-                register s32 *playerYBase asm("r3");
+                register s32 *playerYBase JP_NOASM("r3");
                 playerOffset *= PLAYER_SIZE;
                 
                 playerYBase = (s32 *)playersY9F018;
@@ -1124,7 +1124,7 @@ void sub_0809F018(u16 kind)
                 dy = effectY - (*(s32 *)(playerOffset + (u32)playerYBase) >> 8);
             }
             distance=Sqrt((u32)((s32)dx*dx)+(u32)({
-                register s32 square asm("r2") = dy;
+                register s32 square asm(JP_ALT("r2", "r1")) = dy;
                 register s32 sum asm("r1");
                 
                 square *= dy;
@@ -1198,6 +1198,9 @@ struct XY9F4A8 { s32 x, y; };
  * task control+8 on completion. */
 void sub_0809F4A8(void)
 {
+#ifdef REGION_JP
+    int jpZero;
+#endif
     struct Sprite9F4A8 sprite;
     struct XY9F4A8 pos[4];
     u8 hits[4];
@@ -1228,7 +1231,10 @@ void sub_0809F4A8(void)
         hits[i] = 0;
         i++;
     } while (i <= 3);
-    state = 0;
+#ifdef REGION_JP
+    jpZero = 0;
+#endif
+    state = JP_ALT(0, jpZero);
     do {
         switch (state) {
         case 0:
@@ -1242,28 +1248,28 @@ void sub_0809F4A8(void)
             break;
         case 1:
             if (elapsed++ > 30) {
-                elapsed = 0;
+                elapsed = JP_ALT(0, jpZero);
                 state = 2;
             }
             animation = 17;
             break;
         case 2:
             if (elapsed++ > 30) {
-                elapsed = 0;
+                elapsed = JP_ALT(0, jpZero);
                 state = 3;
             }
             animation = 18;
             break;
         case 3:
             if (elapsed++ > 30) {
-                elapsed = 0;
+                elapsed = JP_ALT(0, jpZero);
                 state = 4;
             }
             animation = 19;
             break;
         case 4:
             if (elapsed++ > 60) {
-                elapsed = 0;
+                elapsed = JP_ALT(0, jpZero);
                 state = 5;
             }
             animation = 20;
@@ -1815,6 +1821,143 @@ extern void sub_080A1058(void);
  * resource 0x5000A and applies a serial-gated distance-39 hit on animation frame 2/tick 0; triggers
  * camera/effect helpers once at that frame, waits out its timer, writes the supplied completion byte and
  * clears current task control+8. */
+#ifdef REGION_JP
+extern void sub_080A1058(void);
+void sub_080A05B4(u32 kind, void *done)
+{
+  struct Sprite105 spr;
+  s32 pos[2];
+  struct 
+  {
+    s32 x;
+    s32 y;
+  } target;
+  s32 animDone;
+  s32 timer;
+  u16 elapsed;
+  s32 contact;
+  s32 started;
+  u16 av[2];
+  u16 frame;
+  u16 phase;
+  s16 sx;
+  s16 sy;
+  s16 dx;
+  s16 dy;
+  u8 shade;
+  s32 i;
+  s32 damage;
+  struct Actor105 *actor;
+  struct Obj105 *object;
+  kind = (u8) kind;
+  init105(&spr, 0x5000A, variant105, -1, 1);
+  spr.payload[0] = variant105;
+  switch ((s32) kind)
+  {
+    case 0:
+      av[0] = kind;
+      pos[0] = 0x2000;
+      target.x = 0x8000;
+      break;
+
+    case 1:
+      av[0] = kind;
+      target.x = (pos[0] = 0x2000);
+      break;
+
+    case 2:
+      av[0] = kind;
+      target.x = (pos[0] = 0xE000);
+      break;
+
+    case 3:
+      av[0] = kind;
+      pos[0] = 0xE000;
+      target.x = 0x8000;
+      break;
+
+    default:
+      av[0] = 0;
+      pos[0] = 0x2000;
+      target.x = 0x8000;
+      break;
+
+  }
+
+  av[1] = av[0] + 10;
+  pos[1] = 0x7600;
+  animDone = 0;
+  phase = 0;
+  frame = (u16) animDone;
+  elapsed = 0;
+  started = 0;
+  contact = 0;
+  timer = 90;
+  do
+  {
+    move105(pos, 0);
+    if (!sub_0800CD8C())
+    {
+      animDone = (u16) step105(&spr, av[0], &frame, &phase, 0);
+    }
+    if (((!sub_0800CCCC()) && (!sub_0800CD34())) && (!sub_0800CC98()))
+    {
+      sub_08000AF0(variant105 + 16, spr.palette + (actor105->paletteOffset << 5), 1);
+      screen105((pos[0] << 8) >> 16, (pos[1] << 8) >> 16, &sx, &sy, 0, 0);
+      object = draw105(sx, 0x9F, av[0], frame, 2, spr.payload, spr.data, spr.base);
+      object->y = sy;
+      if (frame)
+      {
+        shade = sub_0800BC44(pos[0] >> 8, pos[1] >> 8, 0);
+        object = draw105(sx, 0x9F, av[1], (u16) (frame - 1), shade, spr.payload, spr.data, spr.base);
+        object->y = sy;
+      }
+    }
+    if (((!contact) && (frame == 2)) && (phase == 0))
+    {
+      sub_0805865C(0xC0);
+      dx = (target.x >> 8) - (players105[sub_080020F4()].x >> 8);
+      dy = 0x88 - (players105[sub_080020F4()].y >> 8);
+      if (((((((((((Sqrt((dx * dx) + (dy * dy)) <= 0x27) && (!sub_0800CDF8())) && (!sub_0800CD8C())) && (!sub_0800CCCC())) && (actor105->state != 11)) && (!(players105[sub_080020F4()].flags & 0x2000))) && players105[sub_080020F4()].active) && (players105[sub_080020F4()].state != 14)) && (players105[sub_080020F4()].state != 11)) && (players105[sub_080020F4()].state != 12)) && (players105[sub_080020F4()].seen[actor105->index] != actor105->serial))
+      {
+        players105[sub_080020F4()].state = 10;
+        players105[sub_080020F4()].motion = 0xFFFE;
+        i = sub_080020F4();
+        actor = actor105;
+        players105[i].health = damage105(actor, &players105[sub_080020F4()]) + (contact = players105[i].health);
+        players105[sub_080020F4()].seen[actor105->index] = actor105->serial++;
+        contact = 1;
+      }
+    }
+    if (((!started) && (frame == 2)) && (phase == 0))
+    {
+      started = 1;
+      camera105(20);
+      if (kind <= 1)
+      {
+        shake105(-0x20, 20);
+      }
+      else
+      {
+        shake105(0x20, 20);
+      }
+      sub_08097D64();
+      sub_080A1070(4);
+      sub_080A104C();
+      sub_0805865C(0xBE);
+    }
+    if (animDone || ((elapsed++) > 0x3B))
+    {
+      timer = (u16) (timer - 1);
+    }
+    sub_080003F0();
+  }
+  while (timer);
+  *((u8 *) done) = 1;
+  sub_080A1058();
+  *((u32 *) (((u8 *) sub_0800048C()) + 8)) = timer;
+}
+#else
 void sub_080A05B4(u32 kind,void *done)
 {
     struct Sprite105 spr;
@@ -1866,6 +2009,20 @@ void sub_080A05B4(u32 kind,void *done)
                 && players105[sub_080020F4()].seen[actor105->index]!=actor105->serial) {
                 players105[sub_080020F4()].state=10;
                 players105[sub_080020F4()].motion=0xFFFE;
+#ifdef REGION_JP
+                i=sub_080020F4(); actor=actor105;
+                players105[i].health = damage105(actor, &players105[sub_080020F4()]) + players105[i].health;
+                players105[sub_080020F4()].seen[actor105->index]=actor105->serial++;
+                contact = 1;
+            }
+        }
+        if (!started && frame==2 && phase==0) {
+            started = 1;
+            camera105(20);
+            if (kind<=1) shake105(-0x20,20);else shake105(0x20,20);
+            sub_08097D64();sub_080A1070(4);sub_080A104C();sub_0805865C(0xBE);
+        }
+#else
                 i=sub_080020F4(); actor=actor105;
                 {
                     register s32 amount asm("r0") = damage105(actor, &players105[sub_080020F4()]);
@@ -1897,6 +2054,7 @@ void sub_080A05B4(u32 kind,void *done)
                 sub_08097D64();sub_080A1070(4);sub_080A104C();sub_0805865C(0xBE);
             }
         }
+#endif
         if (animDone || elapsed++ > 0x3B) timer=(u16)(timer-1);
         sub_080003F0();
     } while (timer);
@@ -1905,6 +2063,7 @@ void sub_080A05B4(u32 kind,void *done)
     /* The loop exits with the same zero that clears the task state. */
     *(u32 *)((u8 *)sub_0800048C() + 8) = timer;
 }
+#endif
 struct EntryA099C { u8 pad[8]; u16 unk8, unkA; u8 rest[20]; };
 struct PlayerA099C { u8 pad[PLAYER_FIELD(0x8C)]; u32 x, y, xx, yy; u8 rest[PLAYER_SIZE - PLAYER_FIELD(0x9C)]; };
 extern struct PlayerA099C gPlayersA099C[] asm("gUnk_03003CE0");
@@ -2024,7 +2183,9 @@ void sub_080A0B44(void)
     u16 frame1, tick1, frame2, tick2;
     s16 screenX, screenY;
     s32 velocity[2];
-#ifndef REGION_USA
+#if defined(REGION_JP)
+    struct ActorA0B44 **ref;
+#elif !defined(REGION_USA)
     register struct ActorA0B44 **ref asm("sl");
 #endif
     struct SubA0B44 *sub;
@@ -2035,7 +2196,8 @@ void sub_080A0B44(void)
     u8 tick;
     u32 animArg;
     u8 timer, steps;
-    u32 running, hit;
+    u32 running;
+    JP_ALT(u32, s16) hit;
     u32 lastRunning;
     s32 state;
     u8 anim;
@@ -2046,8 +2208,11 @@ void sub_080A0B44(void)
     s16 dx, dy;
     s32 distance;
     u32 serial;
+#ifdef REGION_JP
+    struct SpriteA0B44 *s2;
+#endif
 
-#ifdef REGION_USA
+#if defined(REGION_USA)
     sub = &actorA0B44->sub;
 #else
     ref = &actorA0B44;
@@ -2068,6 +2233,7 @@ void sub_080A0B44(void)
     tick = 0;
     state = 0;
     running = 1;
+
     do {
         switch (state) {
         case 0:
@@ -2114,17 +2280,17 @@ void sub_080A0B44(void)
             animA0B44(&sprite2, anim, &frame2, &tick2, animArg);
         if (sub_0800CCCC() == 0 && sub_0800CD8C() == 0 && sub_0800CD34() == 0 &&
             (zero = sub_0800CC98()) == 0) {
-#ifndef REGION_USA
+#if !defined(REGION_USA) && !defined(REGION_JP)
             palette = &sub->paletteOffset;
 #endif
             if (state == 0 || state == 1) {
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
                 sub_08000AF0(variantA0B44 + 16, sprite1.palette + (sub->paletteOffset << 5), 1);
 #else
                 sub_08000AF0(variantA0B44 + 16, sprite1.palette + (*palette << 5), 1);
 #endif
                 {
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
                     struct ActorA0B44 *a = actorA0B44;
 #else
                     register struct ActorA0B44 **r asm("r2") = ref;
@@ -2147,7 +2313,7 @@ void sub_080A0B44(void)
                 }
                 object->y = screenY;
                 {
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
                     struct ActorA0B44 *a = actorA0B44;
 #else
                     struct ActorA0B44 *a = *ref;
@@ -2156,7 +2322,10 @@ void sub_080A0B44(void)
                     pos.y = a->y - 0x3000;
                 }
             }
-#ifdef REGION_USA
+#if defined(REGION_JP)
+            s2 = &sprite2;
+            sub_08000AF0(variantA0B44 + 16, s2->palette + (sub->paletteOffset << 5), 1);
+#elif defined(REGION_USA)
             sub_08000AF0(variantA0B44 + 16, sprite2.palette + (sub->paletteOffset << 5), 1);
 #else
             sub_08000AF0(variantA0B44 + 16, sprite2.palette + (*palette << 5), 1);
@@ -2198,13 +2367,19 @@ void sub_080A0B44(void)
             effectA0B44(5, 60, 7);
         else
             effectA0B44(5, 15, 5);
+#ifdef REGION_JP
+        playersA0B44[sub_080020F4()].motion = 0xFFFE;
+        player = sub_080020F4();
+        actor = actorA0B44;
+        playersA0B44[player].seen[actor->id] = actor->serial++;
+#else
         {
             u32 motionPlayer = sub_080020F4();
             u8 *playerBase = (u8 *)playersA0B44;
             u32 seenByteOffset;
             ((struct PlayerA0B44 *)playerBase)[motionPlayer].motion = 0xFFFE;
             player = sub_080020F4();
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
             actor = actorA0B44;
 #else
             actor = *ref;
@@ -2215,7 +2390,8 @@ void sub_080A0B44(void)
             playerBase += PLAYER_FIELD(0xE4);
             *(u32 *)(seenByteOffset + (u32)playerBase) = actor->serial++;
         }
-#ifdef REGION_USA
+#endif
+#if defined(REGION_USA) || defined(REGION_JP)
         hit = 1;
 #else
         {
@@ -2226,12 +2402,14 @@ void sub_080A0B44(void)
 #endif
     next:
         sub_080003F0();
+#ifndef REGION_JP
         lastRunning = running;
-        
-    } while (lastRunning != 0);
-    *(u32 *)((u8 *)sub_0800048C() + 8) = lastRunning;
+#endif
+    } while (JP_ALT(lastRunning, running) != 0);
+    *(u32 *)((u8 *)sub_0800048C() + 8) = JP_ALT(lastRunning, running);
     sub_080003F0();
 }
+
 /* [CleanupImpactHomingActor] Actor +0x5C nonzero releases impact task, auxiliary task, homing task and scale
  * task; always clears peer rings, mask and palette. */
 void sub_080A0F64(void) {
@@ -2428,7 +2606,7 @@ void sub_080A11B4(void)
 #define SA12(p,o) (*(s16 *)((u8 *)(p)+(o)))
 #define IA12(p,o) (*(s32 *)((u8 *)(p)+(o)))
 #define PA12(p,o) ((u16 *)((u8 *)(p)+(o)))
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
 #define PAL_A12 (*PA12(resource, ENEMY_DATA_FIELD(0xD6)))
 #else
 #define PAL_A12 (*pal)
@@ -2478,7 +2656,7 @@ void sub_080A1208(void *input)
     u16 chase;
     u16 elapsed;
     s16 floatingOffset;
-#ifndef REGION_USA
+#if !defined(REGION_USA) && !defined(REGION_JP)
     u16 *pal;
 #endif
     u16 *frame;
@@ -2534,7 +2712,7 @@ void sub_080A1208(void *input)
     tick = &actor->tick;
     frame = &actor->frame;
     animation = &actor->anim;
-#ifndef REGION_USA
+#if !defined(REGION_USA) && !defined(REGION_JP)
     pal = PA12(resource, ENEMY_DATA_FIELD(0xD6));
 #endif
     do {
@@ -3187,7 +3365,7 @@ extern s32 s1E46CA27(void *, void *) asm("sub_0801E46C");
 extern s32 s1E4CCA27(void *, s32) asm("sub_0801E4CC");
 extern void s6171CA27(void *, s32) asm("sub_0806171C");
 
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
 #define D6_A27 (aux->fD6)
 #else
 #define D6_A27 (*pD6)
@@ -3208,7 +3386,7 @@ void sub_080A27B8(struct EntA27 *self)
     u16 flash;
     u16 wait8;
     u16 wait4;
-#ifndef REGION_USA
+#if !defined(REGION_USA) && !defined(REGION_JP)
     u16 *pD6;
 #endif
     s16 shake;
@@ -3271,7 +3449,7 @@ void sub_080A27B8(struct EntA27 *self)
     selfA27->f202 = selfA27->f2;
     selfA27->f200 = 0xFF;
     s67C18A27();
-#ifndef REGION_USA
+#if !defined(REGION_USA) && !defined(REGION_JP)
     pD6 = &aux->fD6;
 #endif
     while (s67C08A27() == 0)

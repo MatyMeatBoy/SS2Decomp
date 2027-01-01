@@ -210,6 +210,9 @@ void sub_08057FBC(u32 selector, u32 value)
 {
     struct PlayerValue { u8 pad[PLAYER_FIELD(0x11E)]; u16 value; u8 tail[0x2C]; };
     u16 *target;
+#ifdef REGION_JP
+    u16 *alias;
+#endif
     if (selector > 0x100000) {
         u8 *entry = (u8 *)gUnk_03005CF4 + 0x7A4;
         u8 *result;
@@ -239,10 +242,20 @@ found:
     } else {
         u32 index = sub_080020F4();
         index *= PLAYER_SIZE;
+#ifdef REGION_JP
+        alias = (u16 *)(index + (u32)gUnk_03003CE0);
+        target = alias;
+#else
         target = (u16 *)(index + (u32)gUnk_03003CE0);
+#endif
         target = (u16 *)((u8 *)target + PLAYER_FIELD(0x11E));
     }
+#ifdef REGION_JP
+    alias = target;
+    *alias = value;
+#else
     *target = value;
+#endif
 }
 /* [RequestLinkedFieldItemSpawnAtPosition] Builds a 16-byte item record, stores low16(kind) at+0, and for
  * kind10 writes the full value at+4 while leaving other fields uninitialized. Other kinds store low16(value)

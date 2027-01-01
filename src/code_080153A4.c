@@ -1274,7 +1274,7 @@ void sub_080169C8(void) {
         task = (u8 *)&gUnk_03004220 + taskOffset;
         if (sub_08000470((u32)task) != 0) {
             sub_080003A8((s32)task);
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
             { u8 *base = gP030056F4; u32 off = i * ENEMY_SIZE; object = (u8 *)(off + (u32)base); }
 #else
             object = (u8 *)(objectOffset + (u32)gP030056F4);
@@ -1503,7 +1503,7 @@ void sub_08016D40(u8 *object, u16 arg) {
     u32 count;
     u16 *counter;
     if (object[0x201] & 2) {
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
         { u8 **bp = &gP030056F4; u32 off = object[0x1FC] >> 4; off *= ENEMY_SIZE; source = *bp + off; }
 #else
         source = gP030056F4 + (object[0x1FC] >> 4) * ENEMY_SIZE;
@@ -1511,8 +1511,17 @@ void sub_08016D40(u8 *object, u16 arg) {
         *(s32 *)(object + 0x24) = *(s32 *)(source + 0x14) >> 8;
         *(s32 *)(object + 0x28) = *(s32 *)(source + 0x18) >> 8;
     } else {
+#ifdef REGION_JP
+        {
+            u8 *entry = (u8 *)gUnk_03003CE0 + (object[0x1FC] >> 4) * PLAYER_SIZE;
+            source = entry;
+            entry = source + PLAYER_FIELD(0x148);
+            packed = (u16 *volatile *)entry;
+        }
+#else
         source = (u8 *)gUnk_03003CE0 + (object[0x1FC] >> 4) * PLAYER_SIZE;
         packed = (u16 *volatile *)(source + PLAYER_FIELD(0x148));
+#endif
         *(s32 *)(object + 0x24) = (*packed)[0] >> 4;
         *(s32 *)(object + 0x28) = ((u32)(*packed)[1] << 20) >> 20;
     }
@@ -1697,7 +1706,7 @@ end:
     return res;
 }
 
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
 /* Same roll with a real loop: the first test is duplicated in front of it. */
 static inline u8 rollw16F28(struct Roll16F28 *t)
 {
@@ -1759,10 +1768,15 @@ static inline void seek16F28(struct Obj16F28 *self, u16 *range, u32 tx, u32 ty)
  * unchecked. Counter uses ++f8A > 900; zero-start expiry is the 901st update. */
 void sub_08016F28(struct Obj16F28 *self)
 {
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
     u8 act;
     s32 dist;
     u32 active;
+#ifdef REGION_JP
+    struct Plr16F28 *pl2; /* JP reads the player row through a second name */
+#else
+#define pl2 pl
+#endif
     u32 dir;
     struct Obj16F28 *e;
     u32 tx, ty;
@@ -1948,9 +1962,12 @@ void sub_08016F28(struct Obj16F28 *self)
                         u32 prod = self->thi * sizeof(struct Plr16F28);
                         pl = players16F28;
                         pl = (struct Plr16F28 *)((u8 *)pl + prod);
+#ifdef REGION_JP
+                        pl2 = pl;
+#endif
                         if ((s32)(*((u8 *)pl->pos + 4) << 26) < 0)
                             self->flags |= 1;
-                        dir = dir16F28(self, pl->pos->x, pl->pos->y);
+                        dir = dir16F28(self, pl2->pos->x, pl2->pos->y);
                         self->dir = dir;
                     }
                     {
@@ -1990,11 +2007,14 @@ void sub_08016F28(struct Obj16F28 *self)
         u32 prod = self->thi * sizeof(struct Plr16F28);
         pl = players16F28;
         pl = (struct Plr16F28 *)((u8 *)pl + prod);
+#ifdef REGION_JP
+        pl2 = pl;
+#endif
         if ((s32)(*((u8 *)pl->pos + 4) << 26) < 0)
             self->flags |= 1;
         do { dir = dir16F28(self, pl->pos->x, pl->pos->y); } while (0);
-        tx = pl->pos->x;
-        ty = pl->pos->y;
+        tx = pl2->pos->x;
+        ty = pl2->pos->y;
     }
     switch (self->action) {
     case 1:
@@ -2139,6 +2159,7 @@ void sub_08016F28(struct Obj16F28 *self)
             self->flags |= 1;
         break;
     }
+#undef pl2
 #else
     u8 act;
     s32 dist;
@@ -2473,7 +2494,7 @@ extern u16 T015CProbe(u8,s32,s32,s32) asm("sub_0800B118");
  * for nonzero probe result. Advances cursor, resetting to actor id+1 when beyond range; parity mismatch
  * preserves cursor/flags. Radius temporary narrows to byte. */
 void sub_08017C6C(struct T015CEntity *p) {
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
     s32 x, y, px, py, ax, ay;
     s16 c, dx, dy, dist, ang, delta;
     u16 hit;
@@ -2700,9 +2721,16 @@ s32 sub_08017E34(s32 *arg0) {
     i = 0;
     pb = &buf.b;
     if (result < n) {
+#ifdef REGION_JP
+        struct RefE34 { u8 head[PLAYER_FIELD(0x148)]; u8 *position; u8 tail[PLAYER_SIZE - PLAYER_FIELD(0x148) - 4]; };
+        extern struct RefE34 refsE34[] asm("gUnk_03003CE0");
+        do {
+            u8 *p = refsE34[i].position;
+#else
         base = gUnk_03003E28;
         do {
             u8 *p = *(u8 **) (base + i * PLAYER_SIZE);
+#endif
             if (!(((u32) (p[4] << 0x1A) >> 0x1A) & 0x20) && (u16) (buf.a + 0x3F) <= 0x16A) {
                 if (*pb > -0x40) {
                     if (*pb <= 0xC7) {

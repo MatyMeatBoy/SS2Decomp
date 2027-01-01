@@ -293,15 +293,24 @@ void sub_080A4520(void) {
     void *temp_r1_2;
     void *temp_r4_3;
 
+#ifdef REGION_JP
+    temp_r4 = ((s32)(*(s32 *)((u8 *)(object1084520) + (0x14))) >> 8) - ((s32)players1084520[sub_080020F4()].x >> 8);
+#else
     {
         u32 i = sub_080020F4();
         s32 x = (s32)(*(s32 *)((u8 *)(object1084520) + (0x14))) >> 8;
         asm("" : "+r"(x) : "r"(players1084520));
         temp_r4 = x - ((s32)(*(s32 *)((u8 *)(x1084520 + PLAYER_SIZE * i) + (0))) >> 8);
     }
+#endif
+#ifdef REGION_JP
+    temp_r1 = ((s32) (*(s32 *)((u8 *)(object1084520) + (0x18))) >> 8) - ((s32) players1084520[sub_080020F4()].y >> 8);
+    if ((u32) Sqrt((((s16) temp_r4) * ((s16) temp_r4)) + (temp_r1 * temp_r1)) > 0x27U) {
+#else
     temp_r4_2 = (s16) temp_r4;
     temp_r1 = ((s32) (*(s32 *)((u8 *)(object1084520) + (0x18))) >> 8) - ((s32) players1084520[sub_080020F4()].y >> 8);
     if ((u32) Sqrt((temp_r4_2 * temp_r4_2) + (temp_r1 * temp_r1)) > 0x27U) {
+#endif
 
     } else if (sub_0800CDF8() != 0) {
 
@@ -331,7 +340,7 @@ void sub_080A4520(void) {
         {
             register s32 d asm("r0") = damage1084520(temp_r4_3, &players1084520[sub_080020F4()]);
             register u32 i asm("r1") = temp_r5;
-            register u8 *base asm("r7") = (u8 *)players1084520;
+            register u8 *base JP_NOASM("r7") = (u8 *)players1084520;
             u32 t;
             
             i *= PLAYER_SIZE;
@@ -344,7 +353,7 @@ void sub_080A4520(void) {
             *(u16 *)i = d + t;
         }
         players1084520[sub_080020F4()].history[(*(u16 *)((u8 *)(object1084520) + (0)))] = (*(u32 *)((u8 *)(object1084520) + (0x50)));
-        temp_r4_4 = ((s32) (*(s32 *)((u8 *)(x1084520+PLAYER_SIZE*sub_080020F4()) + (0))) >> 8) - ((s32) (*(s32 *)((u8 *)(object1084520) + (0x14))) >> 8);
+        temp_r4_4 = ((s32) JP_ALT((*(s32 *)((u8 *)(x1084520+PLAYER_SIZE*sub_080020F4()) + (0))), players1084520[sub_080020F4()].x) >> 8) - ((s32) (*(s32 *)((u8 *)(object1084520) + (0x14))) >> 8);
         new_var = (((s32) players1084520[sub_080020F4()].y >> 8) - ((s32) (*(s32 *)((u8 *)(object1084520) + (0x18))) >> 8));
         temp_r0 = (u32)angle1084520((s16) temp_r4_4, (s16) new_var) << 0x10;
         {
@@ -359,6 +368,19 @@ void sub_080A4520(void) {
                 }
             }
         }
+#ifdef REGION_JP
+        switch (var_r4) {
+        case 0:
+            players1084520[sub_080020F4()].fCA = 6;
+            break;
+        case 1:
+            players1084520[sub_080020F4()].fCA = 7;
+            break;
+        default:
+            players1084520[sub_080020F4()].fCA = var_r4 - 2;
+            break;
+        }
+#else
         if (var_r4 == 0) goto zero;
         if (var_r4 == 1) goto one;
         {
@@ -406,6 +428,7 @@ one:
         dir = 7;
 store:
         *var_r0 = dir;
+#endif
         players1084520[sub_080020F4()].fCC = 0x400;
         players1084520[sub_080020F4()].fC8 = 0x10;
     }
@@ -755,7 +778,7 @@ extern u32 h1084D05DF38(u32,u32,u32,u32,u32,u32) asm("sub_0805DF38");
  * scaled stats, link barriers and mode-dependent state machine: entrance, timed waits, horizontal passes,
  * captured-player relocation/contact damage, eight falling shots, two turning volleys and optional
  * twelve-target attack. Renders shadow/hit flash/damage, checks death, or scene-exit enters same ending path. */
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
 #define D6_4D08 (res->fD6)
 #else
 #define D6_4D08 (*palIndex)
@@ -771,6 +794,9 @@ void sub_080A4D08(struct Act4D08 *arg0) {
     u16 lastAnim;
     s32 flash;
     u16 hitTimer;
+#ifdef REGION_JP
+    u16 timer;
+#endif
     u16 shotTimer;
     s16 shake;
     s32 animLoop;
@@ -781,11 +807,13 @@ void sub_080A4D08(struct Act4D08 *arg0) {
     s32 shadow;
     s32 healed;
     s32 dead;
-#ifndef REGION_USA
+#if !defined(REGION_USA) && !defined(REGION_JP)
     u16 *palIndex;
 #endif
     s16 i, j;
+#ifndef REGION_JP
     u16 timer;
+#endif
     u16 state;
     u8 mode;
     s32 zero;
@@ -842,7 +870,7 @@ void sub_080A4D08(struct Act4D08 *arg0) {
     healed = 0;
     shadow = 1;
     arg0->f50 = animLoop;
-#ifndef REGION_USA
+#if !defined(REGION_USA) && !defined(REGION_JP)
     palIndex = &res->fD6;
 #endif
     for (i = 0; i <= 3; i++)
@@ -1429,7 +1457,7 @@ s32 sub_080A6258(u8 arg0) {
     first = sub_080020F4();
     objx = t109O6258->x >> 8;
     base = t109P6258;
-    dx = objx - (t109X6258[first*(PLAYER_SIZE / 4)] >> 8);
+    dx = objx - (JP_ALT(t109X6258[first*(PLAYER_SIZE / 4)], t109P6258[first].x) >> 8);
     second = sub_080020F4();
     yy = (t109O6258->y >> 8) + 12;
     y = yy - (t109P6258[second].y >> 8);
@@ -1453,8 +1481,12 @@ s32 sub_080A6258(u8 arg0) {
     value88 = t109P6258[i].f88;
     t109P6258[i].f88 = amount + value88;
     t109P6258[sub_080020F4()].fE4[t109O6258->id] = t109O6258->serial++;
+#ifdef REGION_JP
+    dx = (x = (t109P6258[sub_080020F4()].x >> 8) - (t109O6258->x >> 8));
+#else
     dx = (t109X6258[sub_080020F4()*(PLAYER_SIZE / 4)] >> 8) - (t109O6258->x >> 8);
     x = dx;
+#endif
     y = (t109P6258[sub_080020F4()].y >> 8) - (t109O6258->y >> 8);
     angle = (u16)t109Angle6258(x,y);
     angle3 = (u16)(angle << 3);
@@ -1476,7 +1508,14 @@ s32 sub_080A6258(u8 arg0) {
     }
     t109P6258[sub_080020F4()].fCC = 0x400;
     t109P6258[sub_080020F4()].fC8 = 8;
+#ifdef REGION_JP
+    {
+    register u32 a0 asm("r2") = arg0;
+    asm("" : "+r"(a0));
+    if (a0 != 0) {
+#else
     if (arg0 != 0) {
+#endif
         hp = t109P6258[sub_080020F4()].fC4;
         if (hp > t109P6258[sub_080020F4()].f88) {
             gUnk_03000406 = 0;
@@ -1484,6 +1523,9 @@ s32 sub_080A6258(u8 arg0) {
             if (sub_0800CE68() != 0 || sub_0800CC98() != 0) sub_0800D038();
         }
     }
+#ifdef REGION_JP
+    }
+#endif
     result = 1;
 end:
     return result;
@@ -1503,7 +1545,7 @@ s32 sub_080A6510(void)
   u16 dx;
   s16 x;
   s16 y;
-  s16 hp;
+  JP_ALT(s16, s32) hp;
   s32 i;
   s32 j;
   s32 amount;
@@ -1571,7 +1613,11 @@ s32 sub_080A6510(void)
   value = dst->f88;
   dst->f88 = amount + value;
   t109P6510[sub_080020F4()].fE4[t109O6510->id] = t109O6510->serial++;
+#ifdef REGION_JP
+  { register struct T109P6510 *pl asm("r1") = &t109P6510[sub_080020F4()]; register s32 z asm("r2"); register s32 v asm("r4"); asm("" : "+r"(pl)); pl = (struct T109P6510 *)&pl->fC4; asm("movs %0, #0" : "=l"(z)); asm("ldrsh %0, [%1, %2]" : "=l"(v) : "l"(pl), "l"(z)); hp = v; }
+#else
   hp = t109P6510[sub_080020F4()].fC4;
+#endif
   if (hp > t109P6510[sub_080020F4()].f88)
   {
     gUnk_03000406 = 0;
@@ -1661,6 +1707,85 @@ extern void t109Run68B0(u16) asm("sub_080A68B0");
  * wait counter; after launch optionally drifts x by 0xC0, increases y velocity by 18, conditionally draws and
  * applies distance-15 serial-gated hits. Lifecycle exits clear task control+8; normal timed exit additionally
  * increments object serial after yielding. */
+#ifdef REGION_JP
+void t109Run68B0(u16 arg0) {
+    u8 sprite[0x34];
+    s16 outX, outY;
+    u16 frame, tick;
+    u8 *resource;
+    s32 pos[2];
+    s32 speed, remaining;
+    u8 wait;
+    s32 delay;
+    s16 x, y;
+    s32 i, zero, done;
+    s32 *task;
+
+    resource = (u8 *)t109O68B0 + 0x204;
+    t109Init68B0(sprite,0x5000F,t109Index68B0,-1,1);
+    sprite[0x1C] = t109Index68B0;
+    speed = 0x80;
+    remaining = 240;
+    wait = 0;
+    tick = 0;
+    frame = wait;
+    sub_0805865C(0x1A4);
+    delay = arg0 * 17;
+    do {
+loop68B0:
+        if (delay > wait) {
+            wait++;
+            pos[0] = t109O68B0->x;
+            pos[1] = t109O68B0->y;
+            if (delay <= wait) sub_0805865C(0x1A4);
+        } else {
+            if (arg0 & 1) pos[0] += 0xC0;
+            pos[1] += speed;
+            speed += 18;
+            x = (u16)((pos[0] >> 8) - (t109P68B0[sub_080020F4()].x >> 8));
+            { s32 k = sub_080020F4(); s32 yy = (pos[1] >> 8) + 12; y = yy - (t109P68B0[k].y >> 8); }
+            if ((u16)Sqrt(x*x+y*y) > 15) goto contactDone;
+            if (sub_0800CDF8() != 0) goto contactDone;
+            if (sub_0800CD8C() != 0) goto contactDone;
+            if (sub_0800CCCC() != 0) goto contactDone;
+            if (t109O68B0->fC == 11) goto contactDone;
+            if (t109P68B0[sub_080020F4()].flags & 0x2000) goto contactDone;
+            if (t109P68B0[sub_080020F4()].f68 == 0) goto contactDone;
+            if (t109P68B0[sub_080020F4()].state == 14) goto contactDone;
+            if (t109P68B0[sub_080020F4()].state == 11) goto contactDone;
+            if (t109P68B0[sub_080020F4()].state == 12) goto contactDone;
+            if (t109P68B0[sub_080020F4()].fE4[t109O68B0->id] == t109O68B0->serial) goto contactDone;
+            t109P68B0[sub_080020F4()].state = 10;
+            t109P68B0[sub_080020F4()].fB0 = 0xFFFE;
+            i = sub_080020F4();
+            { int amount = t109Calc68B0(t109O68B0, &t109P68B0[sub_080020F4()]); int sum = amount + t109P68B0[i].f88; t109P68B0[i].f88 = sum; }
+            { s32 k = sub_080020F4(); struct T109Obj68B0 *o = t109O68B0; register u32 id asm("r3"); u32 r = k * (PLAYER_SIZE / 4); asm("" : "+r"(r)); id = o->id; ((u32 *)t109P68B0[0].fE4)[r + id] = o->serial; }
+contactDone:
+            if (sub_0800CCCC() == 0 && sub_0800CC98() == 0 && sub_0800CD8C() == 0) {
+                zero = sub_0800CD34();
+                if (zero == 0) {
+                    t109Screen68B0((s32)(pos[0]<<8)>>16,(s32)(pos[1]<<8)>>16,&outX,&outY,zero,zero);
+                    sub_08000AF0(t109Index68B0+16,*(u8 **)(sprite+0xC)+(*(u16 *)(resource+ENEMY_DATA_FIELD(0xD6))<<5),1);
+                    t109Anim68B0(sprite,2,&frame,&tick,1);
+                    t109Draw68B0(outX,outY,2,frame,zero,sprite+0x1C,*(s32 *)(sprite+8),*(s32 *)sprite);
+                }
+            }
+        }
+    } while (0);
+        sub_080003F0();
+        if (sub_0800CED8() != 0 || sub_0800CB78() != 0 || (done = sub_0800CD00()) != 0) {
+            task = (s32 *)sub_0800048C();
+            task[2] = 0;
+            return;
+        }
+        remaining = (u16)(remaining-1);
+        if (remaining != 0xFFFF) goto loop68B0;
+    sub_080003F0();
+    t109O68B0->serial++;
+    task = (s32 *)sub_0800048C();
+    task[2] = done;
+}
+#else
 void t109Run68B0(u16 arg0) {
     u8 sprite[0x34];
     s16 outX, outY;
@@ -1747,6 +1872,7 @@ contactDone:
     task = (s32 *)sub_0800048C();
     task[2] = zero;
 }
+#endif
 struct Pl6BE8 { u8 p0[PLAYER_FIELD(0x20)]; u16 state; u8 p22[PLAYER_FIELD(0x30) - PLAYER_FIELD(0x22)]; u32 flags; u8 p34[0x34]; u8 f68; u8 p69[0x1F]; u16 f88; u8 p8A[2]; s32 x, y; u8 p94[0x1C]; u16 fB0; u8 pB2[0x32]; u32 hitIds[26]; };
 struct Obj6BE8 { u16 id; u8 p2[10]; u16 fC; u8 pE[6]; s32 x, y; u8 p1C[0x34]; u32 serial; };
 struct Anim6BE8 { u32 f0, f4, f8; u8 *fC; u8 p10[12]; u8 f1C; u8 p1d[0x17]; };
@@ -1828,7 +1954,7 @@ void sub_080A6BE8_v(u16 cw)
             }
             if (sub_0800CCCC() == 0 && sub_0800CC98() == 0 && sub_0800CD8C() == 0 && (z = sub_0800CD34()) == 0) {
                 loadPal6BE8(gTile6BE8 + 0x10, anim.fC + *(u16 *)(res + (ENEMY_FIELD(0x2DA) - 0x204)) * 32, 1);
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
                 { s32 *zAddr; proj6BE8((s16)(p[i].x >> 8), (s16)(p[i].y >> 8), &sx, &sy, z, *(zAddr = &z)); }
 #else
                 proj6BE8((s16)(p[i].x >> 8), (s16)(p[i].y >> 8), &sx, &sy, z, z);
@@ -3079,6 +3205,12 @@ void sub_080A8F90(void)
     table = base->previous;
     if (*(s32 *)((u8 *)table + offset) == *(s32 *)(objTable + 0x50)) return;
     icmp = PLAYER_SIZE * sub_080020F4();
+#ifdef REGION_JP
+    if (*(s32 *)((u8 *)px + icmp) <= *(s32 *)(hitObject111 + 0x14))
+        base[sub_080020F4()].direction = 1;
+    else
+        base[sub_080020F4()].direction = 5;
+#else
     if (*(s32 *)((u8 *)px + icmp) <= *(s32 *)(hitObject111 + 0x14)) {
         target = (s16 *)&base[sub_080020F4()].direction;
         direction = 1;
@@ -3087,6 +3219,7 @@ void sub_080A8F90(void)
         direction = 5;
     }
     *target = direction;
+#endif
     hitPlayers111[sub_080020F4()].power = 0x400;
     hitPlayers111[sub_080020F4()].lock = 8;
 }

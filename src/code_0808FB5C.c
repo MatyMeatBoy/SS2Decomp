@@ -180,6 +180,39 @@ extern s32 installFE0495(u32,void (*)(void)) asm("sub_08057328");
 extern void startFE0495(s32) asm("sub_0802704C");
 extern void modeFE0495(s32) asm("sub_080570DC");
 /* [UpdateCallbackSceneExit] Exit path checks initialized scene and exit predicate; otherwise returns 0. */
+#ifdef REGION_JP
+s32 sub_0808FE04(s32 arg)
+{
+    register s32 junk asm("r4");
+    struct StateFE0495 **pp;
+    u8 *base;
+    u8 *p;
+    u32 zero, one;
+    asm("" : "=r"(junk));
+    pp=&stateFE0495;
+    if ((*pp)->gate != 0) {
+        if (!sub_08056E90()) return 0;
+        sub_08058404(junk);
+        modeFE0495(1);
+        sub_08056FB8(0,0);
+        { u32 i = sub_080020F4(); u8 *q; base=playersFE0495; q=i*PLAYER_SIZE+base;
+        q+=PLAYER_FIELD(0x68);
+        zero=0;
+        one=1;
+        *q=one; }
+        sub_08056E78();
+        (*pp)->f36=zero;
+        { u32 i = sub_080020F4()*PLAYER_SIZE; p=base+PLAYER_FIELD(0x30); *(u32 *)(i+(u32)p)&=~2; }
+        *(u16 *)(sub_080020F4()*PLAYER_SIZE+base+PLAYER_FIELD(0x20))=zero;
+        *(u16 *)(sub_080020F4()*PLAYER_SIZE+base+PLAYER_FIELD(0x1C))=4;
+        { struct StateFE0495 *st=*pp; st->f30=one; st->f24=one; }
+        return 1;
+    }
+    startFE0495(arg);
+    installFE0495(0,callbackFE0495);
+    return 0;
+}
+#else
 s32 sub_0808FE04(s32 arg)
 {
     s32 stride;
@@ -228,6 +261,7 @@ s32 sub_0808FE04(s32 arg)
     installFE0495(0,callbackFE0495);
     return 0;
 }
+#endif
 /* [UpdateMap15SceneExit] Checks scene initialization halfword +0x10 and calls the common initializer when
  * zero. */
 u32 sub_0808FEB8(u32 arg0)
@@ -429,7 +463,7 @@ u32 sub_08090290(u32 arg)
 {
     struct State9029095 **holder=&state9029095;
     u32 zero,one,firstIndex;
-    register struct Player9029095 *base asm("r5");
+    register struct Player9029095 *base asm(JP_ALT("r5","r4"));
     if((*holder)->mode==0) sub_0802704C(arg);
     else if(sub_08056E90()) {
         sub_080570DC(1);
@@ -439,7 +473,11 @@ u32 sub_08090290(u32 arg)
           u8 *active=&player->active;  zero=0;one=1;*active=one; }
         sub_08056E78();
         (*holder)->w36=zero;
+#ifdef REGION_JP
+        { register u32 offset asm("r1"); register u8 *flagsBase asm("r0"); offset=sub_080020F4(); offset*=PLAYER_SIZE; flagsBase=(u8 *)base+PLAYER_FIELD(0x30); offset+=(u32)flagsBase; *(u32 *)offset&=~2; }
+#else
         { register u32 offset asm("r2"); u8 *flagsBase; offset=sub_080020F4()*PLAYER_SIZE;  flagsBase=(u8 *)base+PLAYER_FIELD(0x30);  offset+=(u32)flagsBase; *(u32 *)offset&=~2; }
+#endif
         base[sub_080020F4()].state=zero;
         base[sub_080020F4()].action=4;
         { struct State9029095 *finalState=*holder; finalState->w30=one; finalState->w24=one; }
@@ -553,7 +591,7 @@ extern void palette90495(u32,u32,u32) asm("sub_08000AF0");
  * index when the debounce counter is zero, A starts the selected ID and B stops audio in selection mode or
  * exits the idle mode. These are input-update/task-loop semantics, not fixed elapsed-frame guarantees. */
 void sub_080904A4(void) {
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
     /* USA: each table entry carries its own name; the mode strings sit before the empty one. */
     struct Song90495 { u16 id; u8 name[26]; };
     extern struct Song90495 songsU90495[] asm("gUnk_085181C0");
@@ -2017,8 +2055,9 @@ extern u32 language096F asm("gUnk_03003470");
  * until zero/0xFD. Each branch copies at most 255 bytes. On ordinary termination writes 0xFD; hitting that
  * copy limit returns without appending a terminator. This is not a Unicode decoder or a universal
  * interpretation of the mode global. */
-#ifdef REGION_USA
-/* USA: a single ASCII-to-TextChar path (no language mode); digits map to +0x11. */
+#if defined(REGION_USA) || defined(REGION_JP)
+/* USA/JP: a single ASCII-to-TextChar path (no language mode); USA digits map to +0x11, JP glyphs
+ * are space 0xFF, letters +0x70 and digits +0xBF. */
 s32 sub_08091F9C(u8 *input,u8 *out)
 {
     s8 *source=(s8 *)input;
@@ -2026,10 +2065,10 @@ s32 sub_08091F9C(u8 *input,u8 *out)
     u8 count=0;
     while(*source!=0){
         u32 c=*(u8 *)source;
-        if(*source==0x20) *output=0x51;
-        else if((u8)(c-0x41)<=0x19) *output=*source-0x40;
-        else if((u8)(c-0x61)<=0x19) *output=*source-0x40;
-        else if((u8)(c-0x30)<=9) *output=*source+0x11;
+        if(*source==0x20) *output=JP_VAL(0x51, *source+0xDF);
+        else if((u8)(c-0x41)<=0x19) *output=*source+JP_VAL(-0x40, 0x70);
+        else if((u8)(c-0x61)<=0x19) *output=*source+JP_VAL(-0x40, 0x70);
+        else if((u8)(c-0x30)<=9) *output=*source+JP_VAL(0x11, 0xBF);
         else break;
         source++;output++;count++;
         if(count>0xFE) goto done;

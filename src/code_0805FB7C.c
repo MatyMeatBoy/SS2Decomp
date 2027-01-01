@@ -192,7 +192,7 @@ void sub_0805FC80(struct IconPosition63 pos, u16 *item, u32 flags)
         break;
     }
     if (mode & 1) {
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
         s32 rawY;
         s32 cameraX;
         s32 camera = sub_0800CCCC();
@@ -273,9 +273,9 @@ extern s32 divFF63(s32 *, u32) asm("sub_08000498");
  * independently anchored by original ASM. */
 void sub_0805FFBC(s32 x, s32 y, struct ItemName63 *item, s32 flags)
 {
-#ifdef REGION_USA
-    TextChar buf[30];
-    TextChar numeric[30];
+#if defined(REGION_USA) || defined(REGION_JP)
+    TextChar buf[JP_VAL(30, 20)];
+    TextChar numeric[JP_VAL(30, 20)];
     s32 value;
     u8 *res;
     u8 *suffix;
@@ -380,13 +380,13 @@ void sub_0805FFBC(s32 x, s32 y, struct ItemName63 *item, s32 flags)
             k = 0;
             valuePtr = &value;
             for (; k <= 5; k++, div++) {
-                *out = divFF63(valuePtr, *div) + 0x41;
-                if (started != 0 || *out != 0x41) {
+                *out = divFF63(valuePtr, *div) + DIGIT_GLYPH;
+                if (started != 0 || *out != DIGIT_GLYPH) {
                     out++;
                     started = 1;
                 }
             }
-            out[0] = 7;
+            out[0] = JP_VAL(7, 0xB7);
             out[1] = 0;
             name = numeric;
         } else {
@@ -406,7 +406,7 @@ void sub_0805FFBC(s32 x, s32 y, struct ItemName63 *item, s32 flags)
     case 0:
         if (broken != 0) {
             TextChar *src, *dst;
-            buf[0] = 0x101;
+            buf[0] = JP_VAL(0x101, 0x401);
             n = 0;
             if (*name != 0) {
                 src = name;
@@ -422,15 +422,29 @@ void sub_0805FFBC(s32 x, s32 y, struct ItemName63 *item, s32 flags)
         if (grade != 0) {
             if (grade == 7)
                 grade = 6;
-            buf[0] = grade + 0x101;
+            buf[0] = grade + JP_VAL(0x101, 0x401);
             n = 1;
         } else {
             n = 0;
         }
         if (cursed != 0) {
-            buf[n] = 0x12D;
+            buf[n] = JP_VAL(0x12D, 0x42D);
             n++;
         }
+#ifdef REGION_JP
+        if (suffix != NULL) {
+            i = 0;
+            if (*(TextChar *)(suffix + ({ u32 o = ((gUnk_03003470 << 5) - gUnk_03003470) * 2; o; })) != 0) {
+                do {
+                    buf[i + n] = *(TextChar *)(suffix + ({ u32 o = ((gUnk_03003470 << 5) - gUnk_03003470) * 2; u32 c = i * 2; c += o; c; }));
+                    i++;
+                } while (*(TextChar *)(suffix + ({ u32 o = ((gUnk_03003470 << 5) - gUnk_03003470) * 2; u32 c = i * 2; c += o; c; })) != 0);
+            }
+            n += i;
+        }
+        for (i = 0; name[i] != 0 && i <= 0xF; i++)
+            buf[i + n] = name[i];
+#else
         for (i = 0; name[i] != 0 && i <= 0xF; i++)
             buf[i + n] = name[i];
         n += i;
@@ -445,19 +459,20 @@ void sub_0805FFBC(s32 x, s32 y, struct ItemName63 *item, s32 flags)
                 } while (*(TextChar *)(suffix + ({ u32 o = ((gUnk_03003470 << 5) - gUnk_03003470) * 2; u32 c = i * 2; c += o; c; })) != 0);
             }
         }
+#endif
         i = i + n;
         if (level != 0) {
             if (level <= 9) {
                 u32 tens;
-                buf[i++] = 0x4C;
+                buf[i++] = JP_VAL(0x4C, 0xA3);
                 tens = level / 10;
                 level = level % 10;
                 if (tens != 0)
-                    buf[i++] = tens + 0x41;
-                buf[i++] = level + 0x41;
+                    buf[i++] = tens + DIGIT_GLYPH;
+                buf[i++] = level + DIGIT_GLYPH;
             } else {
-                buf[i++] = 0x4C;
-                buf[i++] = level + 0x10C;
+                buf[i++] = JP_VAL(0x4C, 0xA3);
+                buf[i++] = level + JP_VAL(0x10C, 0x40C);
             }
             buf[i] = TEXT_CTRL(0xFD);
         }
@@ -466,7 +481,7 @@ void sub_0805FFBC(s32 x, s32 y, struct ItemName63 *item, s32 flags)
     case 1:
         i = 0;
         if (broken != 0) {
-            buf[0] = 0x101;
+            buf[0] = JP_VAL(0x101, 0xFE);
             i = 1;
         } else if (item->kind == 1) {
             if (*(u16 *)(res + 0x178) == 1) {
@@ -507,7 +522,7 @@ void sub_0805FFBC(s32 x, s32 y, struct ItemName63 *item, s32 flags)
     case 2:
         i = 0;
         if (broken != 0) {
-            buf[0] = 0x101;
+            buf[0] = JP_VAL(0x101, 0xFE);
             i = 1;
         } else {
             while (name[i] != TEXT_CTRL(0xFD)) {
@@ -520,7 +535,7 @@ void sub_0805FFBC(s32 x, s32 y, struct ItemName63 *item, s32 flags)
     }
     off = 0;
     if (flags < 0) {
-        n = widthFF63((u8 *)buf) >> 1;
+        n = widthFF63((u8 *)buf) >> JP_VAL(1, 0);
         off = -n;
     }
     textFF63((u8 *)buf, off + x, y);
@@ -2054,7 +2069,7 @@ static inline void DrawScaled624(struct Spr624 *p, s32 x, s32 y, u16 id, u16 fra
 void sub_080624D8_(void) asm("sub_080624D8");
 void sub_080624D8_(void)
 {
-#ifdef REGION_USA
+#if defined(REGION_USA) || defined(REGION_JP)
     struct Menu624 m;
     u32 sel;
     u16 k;
@@ -2129,7 +2144,7 @@ void sub_080624D8_(void)
                     Draw624(&m.spr, dst624[i].x >> 8, dy[i * 2] >> 8, i, m.w[i]);
             }
         }
-        w = (u32)sub_0801A638(m.text[sel] + TEXT_HEADER) >> 1;
+        w = (u32)sub_0801A638(m.text[sel] + TEXT_HEADER) >> JP_VAL(1, 0);
         x = -w;
         text624(m.text[sel] + TEXT_HEADER, (u16)(x + 15), 16);
         sub_080003F0();
@@ -2719,11 +2734,17 @@ static inline void t65_measure(u32 id,u16 *w,u16 *h,u8 *data) {
 }
 static inline u16 t65_readLevel(u16 *p) {register u16 *p1 asm("r1")=p; return *p1;}
 static inline void t65_flags(void) {
+#ifdef REGION_JP
+ register u32 offset asm("r1"); register u8 *base asm("r2");
+ offset=sub_080020F4(); base=(u8 *)t65_players; offset*=PLAYER_SIZE; base+=PLAYER_FIELD(0x30); offset+=(u32)base;
+ { u32 *p=(u32 *)offset; *p &= ~0x80; }
+#else
  u32 id=sub_080020F4();
  u8 *base=(u8 *)t65_players;
  u32 offset=PLAYER_SIZE;
  offset*=id; base+=PLAYER_FIELD(0x30); offset+=(u32)base;
  { u32 *p=(u32 *)offset; *p &= ~0x80; }
+#endif
 }
 static inline u16 t65_width(struct T65Pair *p) {register struct T65Pair *p1 asm("r1")=p; return p1->x;}
 /* [RenderSceneEntrySpritePair] When scene area nonzero, selects first sprite id=level+20 (or38 for high
@@ -3067,7 +3088,7 @@ void t65B_impl(s32 index)
     u32 i;
     u32 alternate;
     register u32 one asm("r9");
-    s16 *xPtr;
+    JP_ALT(,register) s16 *xPtr JP_ALT(,asm("r6"));
     s16 *yPtr;
     u16 *sizePtr;
     u16 *heightPtr;
@@ -3078,6 +3099,9 @@ void t65B_impl(s32 index)
     register s32 testedIndex asm("r4");
     u8 *palettePtr;
     register struct T65BPlayer *player asm("r8");
+#ifdef REGION_JP
+    { u32 t65 = index * 4 + playerIndex; t65 += t65 << 4; player = (struct T65BPlayer *)((u8 *)t65B_players + t65 * 4); }
+#else
     {
         u32 stride65 = PLAYER_SIZE;
         register u32 idx65 asm("r2");
@@ -3090,7 +3114,8 @@ void t65B_impl(s32 index)
         
         player = (struct T65BPlayer *)((u8 *)t65B_players + product65);
     }
-    {void *table;
+#endif
+    {JP_ALT(,register) void *table JP_ALT(,asm("r6"));
     u32 resource65=RES_ID(0x5005E);
     u32 style65;
     s32 mode65;
@@ -3102,6 +3127,16 @@ void t65B_impl(s32 index)
     table=t65B_resources;
     draw.resource=resource65;draw.style=style65;draw.mode=mode65;
     first=sub_08006EE0(resource65,table);draw.data=(u8 *)first;
+#ifdef REGION_JP
+    {
+        register u32 busy1 asm("r1");
+        asm("" : "=r"(busy1));
+        boxPtr=box;
+        sizePtr=sizes;
+        heightPtr=&sizes[1];
+        asm("" : : "r"(busy1));
+    }
+#else
     {
         register u32 busy1 asm("r1");
         register u32 busy2 asm("r2");
@@ -3117,6 +3152,7 @@ void t65B_impl(s32 index)
         heightPtr = (u16 *)(heightBase + 74);
         asm("" : : "r"(busy1), "r"(busy2), "r"(busy3), "r"(heightPtr));
     }
+#endif
     if(first) {
         u32 lowResource=RES_ID(0x5E);
         second=sub_08006EE0(RES_ID(0x6005E),table);draw.base=second;
@@ -3137,6 +3173,11 @@ void t65B_impl(s32 index)
     paletteBase=&draw; 
     dialogZero=0; asm("" : "+r"(dialogZero));
     paletteBase->palette[0]=15;
+#ifdef REGION_JP
+    {register u32 idxWorld65 asm("r4")=playerIndex;
+    worldX=0xB8-idxWorld65*24; box[0]=worldX<<8;
+    {register u32 wy asm("r1")=worldY; register u32 sh asm("r0"); asm("" : "+r"(wy)); sh=wy<<8; {register s32 *bp asm("r3")=boxPtr; asm("" : "+r"(bp)); bp[1]=sh;}}}
+#else
     {u32 idxWorld65=playerIndex;
     u32 offsetWorld65;
     u32 worldValue65;
@@ -3156,6 +3197,7 @@ void t65B_impl(s32 index)
     asm("" : "+r"(y65));scaledY65=y65<<8;
     
     ptr65=boxPtr;asm("" : "+r"(ptr65));ptr65[1]=scaledY65;}
+#endif
 
     ((volatile s32 *)box)[2] = 0x80010;
     ((volatile s32 *)box)[3] = 0x1E0018;
@@ -3483,14 +3525,14 @@ void BattleResult441(u16 *arg0, u32 arg1)
     u32 n;
     s32 sx, sy;
     s32 m;
-        struct Obj441 *o = &obj441;
+        JP_ALT(,register) struct Obj441 *o JP_ALT(,asm("r9")) = &obj441;
     struct Ene441 *e;
     s32 dmg;
     s32 r;
     struct Chr441 *chr;
     struct PE441 *pe;
         struct PL441 *plp;
-    
+    JP_ALT(,asm("" : "+r"(o));)
     if (sub_0800BA6C() && !sub_0805F184() && !sub_0800CC98() && !sub_0800CCCC() && !sub_0800CE68() && !sub_0800CDF8() && !sub_0800D11C()) {
         pl441[sub_080020F4()].b68 = 0;
         while (sub_0801AC78() == 0)
@@ -3704,27 +3746,55 @@ void BattleResult441(u16 *arg0, u32 arg1)
         if (sub_0800CC98() == 0)
             sub_08015C14();
         sub_0800CD68();
-        {register u16 *q0 asm("r6"); { u16 *q; u16 z; u8 zb; { u16 *t = wh; asm("" : "+r"(t)); q0 = t; } z = 0; zb = 0;  *q0 = z; q = &wh[1]; asm("" : "+r"(q)); *q = z;
+        {register u16 *q0 asm(JP_ALT("r6", "r5")); { u16 *q; u16 z; u8 zb; { u16 *t = wh; asm("" : "+r"(t)); q0 = t; } z = 0; zb = 0;  *q0 = z; q = &wh[1]; asm("" : "+r"(q)); *q = z;
         pl441[sub_080020F4()].state = z;
         pl441[sub_080020F4()].b68 = zb; }
         while (sub_08058DB0() == 0)
             sub_080003F0();
-{ register int o0 asm("r5"); register int o1 asm("r8"); register int o2 asm("r9");  asm("":"=r"(o0),"=r"(o1),"=r"(o2));
+{
+#ifndef REGION_JP
+ register int o0 asm("r5"); register int o1 asm("r8"); register int o2 asm("r9");  asm("":"=r"(o0),"=r"(o1),"=r"(o2));
+#else
+ register int o0 asm("r6"); register int o1 asm("r8"); asm("":"=r"(o0),"=r"(o1));
+#endif
+
+#ifdef REGION_JP
+        goto flagCheck441;
+flagLoop441:
+        {
+#else
         while (flag) {
+#endif
             if (sub_0800CC98() == 0)
                 sub_08015C14();
-            flag = 0;
+            JP_ALT(flag = 0;, { register u32 z asm("r1") = 0; asm("" : "+r"(z)); flag = z; })
             for (i = 0; i < sub_08002164(); i++) {
                 if (pe441[i].chr->kind == 0xE)
-                    flag = 1;
+                    JP_ALT(flag = 1;, { register u32 one1 asm("r2") = 1; asm("" : "+r"(one1)); flag = one1; })
             }
             if (i == 1)
-                break;
+                JP_ALT(break, goto flagDone441);
+#ifdef REGION_JP
+            { s32 one = 1; struct Obj441 *oc = o; f441_sub_08008CC4(0x21, &wh[0], &wh[1], oc->f8, one);
+            f441_sub_08007CF0(0x78, 0x3C, 0x21, *q0, 0, (s32)o->data, oc->f8, oc->f0); }
+#else
             { s32 one = 1; f441_sub_08008CC4(0x21, &wh[0], &wh[1], o->f8, one); }
             f441_sub_08007CF0(0x78, 0x3C, 0x21, *q0, 0, (s32)o->data, o->f8, o->f0);
+#endif
             sub_080003F0();
         }
-asm("" ::"r"(o0),"r"(o1),"r"(o2)); }}
+#ifdef REGION_JP
+flagCheck441:
+        { register u32 f asm("r0") = flag; asm("" : "+r"(f)); if (f) goto flagLoop441; }
+flagDone441:;
+#endif
+
+#ifndef REGION_JP
+asm("" ::"r"(o0),"r"(o1),"r"(o2));
+#else
+asm("" ::"r"(o0),"r"(o1));
+#endif
+ }}
                 if ((n = sub_0800CF10()) == 0)
             pl441[sub_080020F4()].state = n;
         sub_0806617C();
